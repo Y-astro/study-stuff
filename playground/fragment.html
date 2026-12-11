@@ -1,0 +1,105 @@
+<style id="pg-styles">
+#v-playground{--pg-accent:#69d9ce}
+#v-playground>.wrap{max-width:1440px;width:100%;padding-inline:clamp(12px,2vw,28px)}
+#v-playground [hidden]{display:none!important}
+#v-playground .pg-module-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
+#v-playground .pg-module{display:block;text-align:left;background:rgba(112,112,140,.08);border:1px solid var(--line);border-radius:12px;padding:15px;color:var(--ink);cursor:pointer;min-width:0;font:inherit}
+#v-playground .pg-module strong{display:block;font-size:15px}#v-playground .pg-module small{display:block;color:var(--muted);font-size:11px;margin-top:6px}
+#v-playground .pg-module[aria-pressed=true]{border-color:var(--pg-accent);background:#69d9ce12;box-shadow:inset 0 0 0 1px #69d9ce33}
+#v-playground .pg-module:hover{border-color:var(--pg-accent)}
+#v-playground .pg-workspace{display:grid;grid-template-columns:minmax(290px,.75fr) minmax(0,1.65fr);gap:16px;align-items:start}
+#v-playground .pg-panel{min-width:0;background:rgba(115,105,137,.07);border:1px solid var(--line);border-radius:15px;padding:clamp(14px,2vw,23px)}
+#v-playground h2{font-size:clamp(22px,3vw,30px);margin:5px 0 9px;line-height:1.25}#v-playground h3{font-size:15px;color:var(--pg-accent);margin:18px 0 9px}
+#v-playground p{line-height:1.6;margin:8px 0}#v-playground .pg-muted{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+#v-playground .pg-kicker{font:11px/1.5 'JetBrains Mono',monospace;color:var(--pg-accent);letter-spacing:.07em}
+#v-playground .pg-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+#v-playground .pg-field{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:12px;color:var(--ink2)}
+#v-playground .pg-span{grid-column:1/-1}
+#v-playground input:not([type=range]),#v-playground textarea,#v-playground select{width:100%;min-width:0;color:var(--ink);background:#17141f;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:13px/1.6 'JetBrains Mono',monospace;box-sizing:border-box}
+#v-playground textarea{resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+#v-playground select{font-size:12px}
+#v-playground button.pg-btn{font:12px/1.4 'JetBrains Mono',monospace;color:var(--ink);background:#ffffff09;border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;white-space:normal;min-height:36px}
+#v-playground button.pg-primary{background:var(--pg-accent);border-color:var(--pg-accent);color:#122923;font-weight:700}
+#v-playground button.pg-btn:hover:not(:disabled){border-color:var(--pg-accent)}#v-playground button:disabled{opacity:.35;cursor:default}
+#v-playground :is(button,input,select,textarea):focus-visible{outline:2px solid var(--pg-accent);outline-offset:3px}
+#v-playground .pg-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0}
+#v-playground .pg-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0}
+#v-playground .pg-controls select{width:auto;max-width:100%;padding:7px}
+#v-playground .pg-seek{display:flex;align-items:center;gap:12px;font:11px/1.5 'JetBrains Mono',monospace;color:var(--muted)}
+#v-playground .pg-seek input{flex:1;min-width:0;accent-color:var(--pg-accent)}
+#v-playground .pg-reason{padding:12px;border-left:3px solid var(--pg-accent);background:#69d9ce0c;border-radius:0 8px 8px 0;min-height:50px;overflow-wrap:anywhere}
+#v-playground .pg-error{padding:10px;color:#ff98ad;border:1px solid #ff98ad66;border-radius:8px;overflow-wrap:anywhere}
+#v-playground .pg-visual{padding:12px 0;min-width:0;overflow:hidden}
+#v-playground .pg-visual svg{display:block;width:100%;max-height:500px}
+#v-playground .pg-visual-caption{margin:0 0 10px;font:12px/1.5 'JetBrains Mono',monospace;color:var(--pg-accent)}
+#v-playground .pg-gantt{display:flex;min-height:75px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#15121d;align-items:stretch}
+#v-playground .pg-segment{min-width:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:color-mix(in srgb,var(--pg-cell) 23%,#17141f);border-right:1px solid var(--pg-cell);color:var(--pg-cell);font:12px/1.3 'JetBrains Mono',monospace;white-space:nowrap}
+#v-playground .pg-segment small{font-size:10px;color:var(--ink2)}
+#v-playground .pg-placeholder{color:var(--muted);padding:20px;font-size:13px}
+#v-playground .pg-legend{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+#v-playground .pg-chip{border:1px solid var(--pg-cell);color:var(--pg-cell);font:11px/1.5 'JetBrains Mono',monospace;border-radius:5px;padding:3px 7px}
+#v-playground .pg-frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:8px}
+#v-playground .pg-frame{min-width:0;min-height:77px;border:1px solid color-mix(in srgb,var(--pg-cell) 45%,transparent);background:color-mix(in srgb,var(--pg-cell) 12%,#17141f);border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--pg-cell);padding:8px;font-family:'JetBrains Mono',monospace}
+#v-playground .pg-frame strong{font-size:19px}#v-playground .pg-frame small{font-size:10px;color:var(--ink2)}#v-playground .pg-frame-active{outline:2px solid var(--pg-cell);outline-offset:-2px}
+#v-playground .pg-hole-row{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px;align-items:center;margin:8px 0;font:11px/1.5 'JetBrains Mono',monospace}
+#v-playground .pg-hole{display:flex;min-height:33px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+#v-playground .pg-hole-seg{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;white-space:nowrap;color:var(--pg-cell);background:color-mix(in srgb,var(--pg-cell) 18%,#17141f);border-right:1px solid var(--pg-cell)}
+#v-playground .pg-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:10px 0}
+#v-playground .pg-metric{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);background:#ffffff06;border-radius:8px;padding:10px;min-width:0;overflow-wrap:anywhere}
+#v-playground .pg-metric span{font-size:11px;color:var(--muted)}#v-playground .pg-metric strong{font:600 17px/1.45 'JetBrains Mono',monospace;color:var(--pg-accent)}
+#v-playground .pg-table-wrap{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:440px}
+#v-playground .pg-table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.5}
+#v-playground .pg-table th,#v-playground .pg-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+#v-playground .pg-table th{color:var(--pg-accent);background:#211b2b;position:sticky;top:0;z-index:1;white-space:normal}
+#v-playground .pg-current{background:#69d9ce14}
+#v-playground .pg-scratch{margin-top:22px;border:1px solid var(--line);border-radius:15px;padding:20px;background:rgba(115,105,137,.07)}
+#v-playground .pg-scratch summary{cursor:pointer;font-weight:700;color:var(--ink)}
+#v-playground .pg-code-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+#v-playground .pg-code-grid textarea{height:310px;resize:vertical;font-size:12px}
+#v-playground .pg-output{min-height:90px;max-height:460px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#15121d;padding:12px;border:1px solid var(--line);border-radius:8px;font:12px/1.6 'JetBrains Mono',monospace;color:var(--ink)}
+@media(min-width:1400px){.sleeves>.card{flex-basis:calc((100% - 72px)/4)!important;max-width:360px}}
+@media(max-width:1000px){#v-playground .pg-workspace{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){#v-playground .pg-module-bar{grid-template-columns:repeat(2,minmax(0,1fr))}#v-playground .pg-code-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:400px){#v-playground .pg-fields{grid-template-columns:1fr}#v-playground .pg-module{padding:10px}#v-playground .pg-hole-row{grid-template-columns:70px minmax(0,1fr)}}
+</style>
+<section class="view" data-acc="amber" id="v-playground">
+<div class="wrap">
+<div class="vhead"><button class="back" data-go="home">← All records</button><div class="side">Side G · Tab 7</div><h1>OS <em>Playground</em></h1><p>Experiment with real inputs. Watch each scheduling, allocation and synchronization decision.</p></div>
+<div class="pg-module-bar" role="group" aria-label="Choose simulator">
+<button type="button" class="pg-module" data-pg-module="cpu" aria-pressed="true"><strong>CPU scheduling</strong><small>6 policies · Gantt chart</small></button>
+<button type="button" class="pg-module" data-pg-module="pages" aria-pressed="false"><strong>Page replacement</strong><small>4 policies · page frames</small></button>
+<button type="button" class="pg-module" data-pg-module="disk" aria-pressed="false"><strong>Disk scheduling</strong><small>6 policies · head movement</small></button>
+<button type="button" class="pg-module" data-pg-module="memory" aria-pressed="false"><strong>Memory allocation</strong><small>3 policies · free holes</small></button>
+<button type="button" class="pg-module" data-pg-module="banker" aria-pressed="false"><strong>Banker’s algorithm</strong><small>Safety & resource requests</small></button>
+<button type="button" class="pg-module" data-pg-module="sync" aria-pressed="false"><strong>Bounded buffer</strong><small>Producer / consumer semaphores</small></button>
+</div>
+<div class="pg-workspace">
+<section class="pg-panel" aria-label="Simulator inputs">
+<div class="pg-kicker" id="pg-tag"></div><h2 id="pg-module-title"></h2><p id="pg-module-desc"></p>
+<div class="pg-fields" id="pg-fields"></div>
+<p class="pg-muted" id="pg-help"></p>
+<div class="pg-actions"><button type="button" class="pg-btn pg-primary" id="pg-run">Run simulation</button><button type="button" class="pg-btn" id="pg-compare">Compare policies</button><button type="button" class="pg-btn" id="pg-reset">Reset example</button></div>
+<p id="pg-dirty" class="pg-muted" aria-live="polite"></p><p id="pg-error" class="pg-error" role="alert" hidden></p>
+<div id="pg-compare-result"></div>
+</section>
+<section class="pg-panel" id="pg-results" aria-label="Simulation results">
+<div class="pg-kicker">LIVE TRACE</div><h2 id="pg-trace-title">Simulation</h2><p id="pg-intro" class="pg-muted"></p>
+<div class="pg-controls">
+<button type="button" class="pg-btn" id="pg-start" aria-label="First state">⏮</button><button type="button" class="pg-btn" id="pg-prev" aria-label="Previous decision">←</button><button type="button" class="pg-btn pg-primary" id="pg-play">Play</button><button type="button" class="pg-btn" id="pg-next" aria-label="Next decision">→</button><button type="button" class="pg-btn" id="pg-end" aria-label="Final state">⏭</button>
+<select id="pg-speed" aria-label="Playback speed"><option value="1200">Slow</option><option value="600" selected>Normal</option><option value="220">Fast</option></select>
+</div><div class="pg-seek"><input type="range" id="pg-seek" min="0" max="1" value="0" aria-label="Trace position"><span id="pg-position"></span></div>
+<div class="pg-visual" id="pg-visual"></div><p class="pg-reason" id="pg-reason" aria-live="polite"></p>
+<h3>Decision history</h3><div id="pg-trace"></div><p class="pg-muted" id="pg-trace-note"></p>
+<div class="pg-actions"><button type="button" class="pg-btn" id="pg-all" hidden>Show all</button><button type="button" class="pg-btn" id="pg-csv">Export full trace CSV</button></div>
+<h3>Final results · entire simulation</h3><div id="pg-metrics"></div><div id="pg-detail"></div>
+</section>
+</div>
+<details class="pg-scratch" id="pg-scratch"><summary>Code scratchpad · edit and run algorithm implementations</summary>
+<p>Load the selected simulator’s JavaScript implementation and its current JSON input, change the code, then execute it locally in a Web Worker. Or write your own JavaScript. This is not a C compiler; native OS calls and C programs still run in your Linux terminal.</p>
+<p class="pg-muted">Run only code you trust: this worker is not a security boundary for untrusted scripts. A three-second execution limit stops typical infinite loops. The scratchpad does not modify the built-in simulators.</p>
+<div class="pg-actions"><button type="button" class="pg-btn" id="pg-load-code">Load current algorithm + input</button><button type="button" class="pg-btn pg-primary" id="pg-code-run">Run JavaScript</button><button type="button" class="pg-btn" id="pg-code-stop" disabled>Stop</button></div>
+<div class="pg-code-grid"><label class="pg-field"><span>JavaScript function body · use input and return a value</span><textarea id="pg-code" spellcheck="false" aria-label="JavaScript code"></textarea></label><label class="pg-field"><span>Input JSON</span><textarea id="pg-json" spellcheck="false" aria-label="JSON input"></textarea></label></div>
+<h3>Console and return value</h3><pre id="pg-output" class="pg-output" aria-live="polite">Ready to run.</pre>
+</details>
+</div></section>
+<script defer src="/playground/engine.js"></script><script defer src="/playground/ui.js"></script>

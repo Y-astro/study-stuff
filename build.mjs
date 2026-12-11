@@ -28,3 +28,4 @@ await import('./lab/patch.mjs');
   writeFileSync(path,original.slice(0,end)+'<style id="lab-wide-reader">'+css+'</style>'+original.slice(end));
   console.log('Wide responsive Programming Lab reader: wrapped code, no horizontal scroll');
 }
+await import('./playground/patch.mjs');
