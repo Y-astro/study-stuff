@@ -1,0 +1,1329 @@
+<style id="programming-lab-css">
+#v-lab{--lab-accent:#f4b860}#v-lab .lab-intro{max-width:80ch;color:var(--muted);line-height:1.65}#v-lab .lab-filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0 10px}#v-lab input[type=search],#v-lab select{color:var(--ink);background:var(--panel,#181522);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit;max-width:100%}#v-lab input[type=search]{flex:1;min-width:180px}#v-lab .lab-card{padding:22px;margin:16px 0;border:1px solid var(--line);border-radius:14px;background:rgba(128,128,128,.055);scroll-margin-top:100px;min-width:0}#v-lab .lab-card[hidden]{display:none!important}#v-lab h2{margin:7px 0 10px;font-size:clamp(20px,3vw,28px)}#v-lab h3{font-size:15px;margin:14px 0 8px;color:var(--lab-accent)}#v-lab p{line-height:1.65;margin:8px 0}#v-lab .lab-kicker,#v-lab .lab-path,#v-lab .lab-compile,#v-lab .lab-count{font:12px/1.6 'JetBrains Mono',monospace;color:var(--muted);overflow-wrap:anywhere}#v-lab .lab-kicker{color:var(--lab-accent);text-transform:uppercase;letter-spacing:.06em}#v-lab .lab-flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}#v-lab .lab-flow span:not(.lab-arrow){border:1px solid rgba(244,184,96,.35);background:rgba(244,184,96,.08);padding:9px 13px;border-radius:8px;font:12px/1.5 'JetBrains Mono',monospace}#v-lab .lab-arrow{color:var(--lab-accent)}#v-lab details{border:1px solid var(--line);border-radius:10px;padding:12px;margin:16px 0}#v-lab summary{cursor:pointer;font-weight:700;color:var(--ink)}#v-lab .lab-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}#v-lab pre{max-width:100%;overflow:auto;white-space:pre;background:#0e0c16;border:1px solid var(--line);border-radius:9px;padding:14px;color:#eee7f6;font:13px/1.55 'JetBrains Mono',monospace;tab-size:4}#v-lab .lab-listing{max-height:520px}#v-lab .lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#v-lab .lab-caution{border-left:3px solid var(--lab-accent);padding:10px 14px;background:rgba(244,184,96,.055);margin-top:15px}#v-lab .lab-exercise{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}#v-lab .lab-check{display:inline-flex;align-items:center;gap:8px;margin-right:18px;cursor:pointer}#v-lab .lab-check input{accent-color:var(--lab-accent)}#v-lab .lab-status{color:var(--lab-accent);font-size:12px}#v-lab .lab-progress{height:6px;border-radius:10px;overflow:hidden;background:var(--line);margin:8px 0 16px}#v-lab .lab-progress>i{display:block;height:100%;background:var(--lab-accent);width:0}#v-lab .lab-card a{color:var(--lab-accent)}@media(max-width:700px){#v-lab .lab-grid{grid-template-columns:1fr}#v-lab .lab-card{padding:15px}}@media(min-width:1101px){.sleeves>.card{flex-basis:calc((100% - 120px)/6)!important}}@media(min-width:701px) and (max-width:1100px){.sleeves>.card{flex-basis:calc((100% - 48px)/3)!important}}
+</style>
+<section class="view" data-acc="amber" id="v-lab"><div class="wrap"><div class="vhead"><button class="back" data-go="home">← All records</button><div class="side">Side F · Tab 6</div><h1>Programming <em>Lab</em></h1><p>Course hands-on archive · Labs 1–6 · 26 original C listings</p></div><p class="lab-intro">Work through the supplied source programs on Linux: read the code, predict behavior, compile, run, compare and modify. Original source is retained (downloads preserve bytes); commentary, examples and exercises are study annotations. The supplied archive contains Units 1–2 labs only; no Unit 3–4 source programs were included. No browser-side C execution or remote shell is provided.</p><div class="lab-filters"><input id="lab-search" type="search" aria-label="Search programs" placeholder="Search filenames, topics or APIs"><select id="lab-filter" aria-label="Filter by lab"><option value="all">All labs</option><option value="1">Lab 1 · Linux setup</option><option value="2">Lab 2 · Processes</option><option value="3">Lab 3 · CPU scheduling</option><option value="4">Lab 4 · IPC</option><option value="5">Lab 5 · Pthreads</option><option value="6">Lab 6 · Synchronization</option></select><button type="button" class="pill" id="lab-toggle">Collapse visible code</button></div><div id="lab-count" class="lab-count" aria-live="polite"></div><div class="lab-progress"><i id="lab-progress-fill"></i></div><p id="lab-empty" hidden>No matching programs. Change your search or lab filter.</p><article class="lab-card" data-lab="1" data-find="linux terminal gcc shell hello world commands setup" id="lab-setup"><div class="lab-kicker">Lab 1 · Setup &amp; Linux commands · Guide-derived</div><h2>Compile your first C program</h2><p>Course guide: Ubuntu Desktop LTS in VirtualBox (4 GB RAM, 40 GB disk, 2 CPUs if available), or use your existing Linux environment. Install GCC using your distribution package manager. On Ubuntu:</p><pre><code>sudo apt update
+sudo apt install gcc
+gcc --version
+mkdir -p ~/os-lab
+cd ~/os-lab</code></pre><p>Save this independently authored example as <code>hello.c</code>.</p><pre><code>#include &lt;stdio.h&gt;
+int main(void) {
+    puts("Hello World");
+    return 0;
+}</code></pre><pre><code>gcc hello.c -o hello
+./hello</code></pre><p>Expected output: <code>Hello World</code>. Practice in your lab directory: <code>pwd</code>, <code>ls</code>, <code>ls -l</code>, <code>cd</code>, <code>mkdir</code>, <code>touch</code>, <code>cp</code>, <code>mv</code>, <code>rm</code>, <code>clear</code>, <code>man ls</code>. Use test files, not your personal files.</p><p><b>Practice:</b> make a folder, create a file, copy it, rename the copy, list it, then remove only the copy. Explain the difference between source code, executable and process.</p><label class="lab-check"><input type="checkbox" data-lab-done="setup"> Mark practiced</label></article><article class="lab-card" id="lab-example1" data-lab="2" data-find="example1.c Fork: independent address spaces fork() returns a child PID in the parent, 0 in the child. Both start with y=0. Parent subtracts 1; child adds 1. Each process writes its own copy of y. fork"><div class="lab-kicker">Lab 2 · Unit 1 · Original course listing · 30 lines</div><h2>Fork: independent address spaces</h2><p class="lab-path">Lab-2/Lab-2/example1.c</p><p>fork() returns a child PID in the parent, 0 in the child. Both start with y=0. Parent subtracts 1; child adds 1. Each process writes its own copy of y.</p><div class="lab-flow" aria-label="Execution trace"><span>y = 0</span><span aria-hidden="true" class="lab-arrow">→</span><span>fork()</span><span aria-hidden="true" class="lab-arrow">→</span><span>Parent y = −1  |  Child y = 1</span></div><details class="lab-code" open><summary>Original source · example1.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="example1.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// program to demonstrate fork() and show how parent and child have independent copies of same variable y.
+
+#include &lt;stdio.h&gt;
+#include &lt;unistd.h&gt;
+
+int main()
+{
+    pid_t p1;
+
+    int y = 0;
+
+    p1 = fork();
+
+    if (p1 &gt; 0) //parent process
+    {
+        y = y - 1;
+
+        printf(&quot;This is parent. Process Id = %d, y = %d\n&quot;, getpid(), y);
+    }
+    else if (p1 == 0) // child process 
+    {
+        y = y + 1;
+
+        printf(&quot;This is child. Process Id = %d, Parent Process Id = %d, y = %d\n&quot;, getpid(), getppid(), y);
+    }
+    else //fork failed
+    {
+        printf(&quot;fork creation failed!!!\n&quot;);
+    }
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gcHJvZ3JhbSB0byBkZW1vbnN0cmF0ZSBmb3JrKCkgYW5kIHNob3cgaG93IHBhcmVudCBhbmQgY2hpbGQgaGF2ZSBpbmRlcGVuZGVudCBjb3BpZXMgb2Ygc2FtZSB2YXJpYWJsZSB5LgoKI2luY2x1ZGUgPHN0ZGlvLmg+CiNpbmNsdWRlIDx1bmlzdGQuaD4KCmludCBtYWluKCkKewogICAgcGlkX3QgcDE7CgogICAgaW50IHkgPSAwOwoKICAgIHAxID0gZm9yaygpOwoKICAgIGlmIChwMSA+IDApIC8vcGFyZW50IHByb2Nlc3MKICAgIHsKICAgICAgICB5ID0geSAtIDE7CgogICAgICAgIHByaW50ZigiVGhpcyBpcyBwYXJlbnQuIFByb2Nlc3MgSWQgPSAlZCwgeSA9ICVkXG4iLCBnZXRwaWQoKSwgeSk7CiAgICB9CiAgICBlbHNlIGlmIChwMSA9PSAwKSAvLyBjaGlsZCBwcm9jZXNzIAogICAgewogICAgICAgIHkgPSB5ICsgMTsKCiAgICAgICAgcHJpbnRmKCJUaGlzIGlzIGNoaWxkLiBQcm9jZXNzIElkID0gJWQsIFBhcmVudCBQcm9jZXNzIElkID0gJWQsIHkgPSAlZFxuIiwgZ2V0cGlkKCksIGdldHBwaWQoKSwgeSk7CiAgICB9CiAgICBlbHNlIC8vZm9yayBmYWlsZWQKICAgIHsKICAgICAgICBwcmludGYoImZvcmsgY3JlYXRpb24gZmFpbGVkISEhXG4iKTsKICAgIH0KfQo=</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;example1.c&quot; -o &quot;example1&quot;
+./example1</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Parent y=-1; child y=1. PID/PPID and print order vary.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>No wait: the child may outlive the parent; PPID may change.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Initialize y=10 and predict both values. Add waitpid() in the parent and compare ordering.</p><label class="lab-check"><input type="checkbox" data-lab-done="example1"> Mark practiced</label><a href="#u1-master-09">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-example1a" data-lab="2" data-find="example1a.c Fork and nondeterministic output The two branches execute five independent iterations. Each sleeps i seconds, then increments or decrements its own y. Sleep delays a process, not the other branch. fork"><div class="lab-kicker">Lab 2 · Unit 1 · Original course listing · 40 lines</div><h2>Fork and nondeterministic output</h2><p class="lab-path">Lab-2/Lab-2/example1a.c</p><p>The two branches execute five independent iterations. Each sleeps i seconds, then increments or decrements its own y. Sleep delays a process, not the other branch.</p><div class="lab-flow" aria-label="Execution trace"><span>fork()</span><span aria-hidden="true" class="lab-arrow">→</span><span>Parent: −1 → −5</span><span aria-hidden="true" class="lab-arrow">→</span><span>Child: 1 → 5 (interleaved)</span></div><details class="lab-code" open><summary>Original source · example1a.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="example1a.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// program to demonstrate the non-deterministic console output of the parent and child processes when executing a loop with sleep calls 
+
+#include &lt;stdio.h&gt;
+#include &lt;unistd.h&gt;
+
+int main()
+{
+    pid_t p1;
+
+    int i = 0, y = 0;
+   
+    p1 = fork();
+
+    if (p1 &gt; 0) //parent process
+    {
+       for (i = 0; i &lt; 5; i++)
+       {
+          sleep(i);
+
+          y = y - 1;
+
+          printf(&quot;This is parent. Process Id = %d, y = %d\n&quot;, getpid(), y);
+       }
+    }
+    else if (p1 == 0) // child process 
+    {
+       for (i = 0; i &lt; 5; i++)
+       {
+          sleep(i);
+
+          y = y + 1;
+
+          printf(&quot;This is child. Process Id = %d, Parent Process Id = %d, y = %d\n&quot;, getpid(), getppid(), y);
+       }
+    }
+    else //fork failed
+    {
+        printf(&quot;fork creation failed!!!\n&quot;);
+    }
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gcHJvZ3JhbSB0byBkZW1vbnN0cmF0ZSB0aGUgbm9uLWRldGVybWluaXN0aWMgY29uc29sZSBvdXRwdXQgb2YgdGhlIHBhcmVudCBhbmQgY2hpbGQgcHJvY2Vzc2VzIHdoZW4gZXhlY3V0aW5nIGEgbG9vcCB3aXRoIHNsZWVwIGNhbGxzIAoKI2luY2x1ZGUgPHN0ZGlvLmg+CiNpbmNsdWRlIDx1bmlzdGQuaD4KCmludCBtYWluKCkKewogICAgcGlkX3QgcDE7CgogICAgaW50IGkgPSAwLCB5ID0gMDsKICAgCiAgICBwMSA9IGZvcmsoKTsKCiAgICBpZiAocDEgPiAwKSAvL3BhcmVudCBwcm9jZXNzCiAgICB7CiAgICAgICBmb3IgKGkgPSAwOyBpIDwgNTsgaSsrKQogICAgICAgewogICAgICAgICAgc2xlZXAoaSk7CgogICAgICAgICAgeSA9IHkgLSAxOwoKICAgICAgICAgIHByaW50ZigiVGhpcyBpcyBwYXJlbnQuIFByb2Nlc3MgSWQgPSAlZCwgeSA9ICVkXG4iLCBnZXRwaWQoKSwgeSk7CiAgICAgICB9CiAgICB9CiAgICBlbHNlIGlmIChwMSA9PSAwKSAvLyBjaGlsZCBwcm9jZXNzIAogICAgewogICAgICAgZm9yIChpID0gMDsgaSA8IDU7IGkrKykKICAgICAgIHsKICAgICAgICAgIHNsZWVwKGkpOwoKICAgICAgICAgIHkgPSB5ICsgMTsKCiAgICAgICAgICBwcmludGYoIlRoaXMgaXMgY2hpbGQuIFByb2Nlc3MgSWQgPSAlZCwgUGFyZW50IFByb2Nlc3MgSWQgPSAlZCwgeSA9ICVkXG4iLCBnZXRwaWQoKSwgZ2V0cHBpZCgpLCB5KTsKICAgICAgIH0KICAgIH0KICAgIGVsc2UgLy9mb3JrIGZhaWxlZAogICAgewogICAgICAgIHByaW50ZigiZm9yayBjcmVhdGlvbiBmYWlsZWQhISFcbiIpOwogICAgfQp9Cg==</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;example1a.c&quot; -o &quot;example1a&quot;
+./example1a</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Parent prints -1,-2,-3,-4,-5; child prints 1,2,3,4,5. Their combined order is not fixed.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>About 10 seconds of intentional sleeps; sleep does not enforce ordering.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Run twice; record one interleaving. Add wait(NULL) before the parent loop (include sys/wait.h).</p><label class="lab-check"><input type="checkbox" data-lab-done="example1a"> Mark practiced</label><a href="#u1-master-09">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-example2" data-lab="2" data-find="example2.c Fork, wait and array sum The child sums indices 0–3 (5+10+15+20=50). The parent sums indices 4–7 (25+30+35+40=130). wait(&amp;status) reaps the child; WEXITSTATUS extracts its exit code. fork"><div class="lab-kicker">Lab 2 · Unit 1 · Original course listing · 64 lines</div><h2>Fork, wait and array sum</h2><p class="lab-path">Lab-2/Lab-2/example2.c</p><p>The child sums indices 0–3 (5+10+15+20=50). The parent sums indices 4–7 (25+30+35+40=130). wait(&amp;status) reaps the child; WEXITSTATUS extracts its exit code.</p><div class="lab-flow" aria-label="Execution trace"><span>Array: 5 10 15 20 | 25 30 35 40</span><span aria-hidden="true" class="lab-arrow">→</span><span>Child = 50  |  Parent = 130</span><span aria-hidden="true" class="lab-arrow">→</span><span>wait + exit status → 180</span></div><details class="lab-code" open><summary>Original source · example2.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="example2.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// program to demonstrate fork() and wait() 
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+
+int main() {
+    int arr[] = {5, 10, 15, 20, 25, 30, 35, 40};
+    int n = sizeof(arr) / sizeof(arr[0]);
+
+    pid_t pid = fork();
+
+    if (pid &lt; 0) {
+        perror(&quot;Fork Failed&quot;);
+        return 1;
+    }
+
+    if (pid == 0) {
+        // Child Process
+        int childSum = 0;
+
+        printf(&quot;\nChild Process (PID: %d)\n&quot;, getpid());
+
+        for (int i = 0; i &lt; n / 2; i++) {
+            childSum += arr[i];
+            printf(&quot;Child adding %d -&gt; Partial Sum = %d\n&quot;,
+                   arr[i], childSum);
+            sleep(1);
+        }
+
+        printf(&quot;Child Final Sum = %d\n&quot;, childSum);
+
+        // Exit code should be &lt;=255
+        exit(childSum);
+    }
+    else {
+        // Parent Process
+        int parentSum = 0;
+        int status;
+
+        printf(&quot;Parent Process (PID: %d)\n&quot;, getpid());
+
+        for (int i = n / 2; i &lt; n; i++) {
+            parentSum += arr[i];
+            printf(&quot;Parent adding %d -&gt; Partial Sum = %d\n&quot;,
+                   arr[i], parentSum);
+            sleep(1);
+        }
+
+        printf(&quot;\nParent waiting for child...\n&quot;);
+
+        wait(&amp;status);
+
+        int childSum = WEXITSTATUS(status);
+
+        printf(&quot;Child returned Sum = %d\n&quot;, childSum);
+        printf(&quot;Parent Sum = %d\n&quot;, parentSum);
+
+        printf(&quot;\nTotal Array Sum = %d\n&quot;, childSum + parentSum);
+    }
+
+    return 0;
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gcHJvZ3JhbSB0byBkZW1vbnN0cmF0ZSBmb3JrKCkgYW5kIHdhaXQoKSAKCiNpbmNsdWRlIDxzdGRpby5oPgojaW5jbHVkZSA8c3RkbGliLmg+CiNpbmNsdWRlIDx1bmlzdGQuaD4KI2luY2x1ZGUgPHN5cy93YWl0Lmg+CgppbnQgbWFpbigpIHsKICAgIGludCBhcnJbXSA9IHs1LCAxMCwgMTUsIDIwLCAyNSwgMzAsIDM1LCA0MH07CiAgICBpbnQgbiA9IHNpemVvZihhcnIpIC8gc2l6ZW9mKGFyclswXSk7CgogICAgcGlkX3QgcGlkID0gZm9yaygpOwoKICAgIGlmIChwaWQgPCAwKSB7CiAgICAgICAgcGVycm9yKCJGb3JrIEZhaWxlZCIpOwogICAgICAgIHJldHVybiAxOwogICAgfQoKICAgIGlmIChwaWQgPT0gMCkgewogICAgICAgIC8vIENoaWxkIFByb2Nlc3MKICAgICAgICBpbnQgY2hpbGRTdW0gPSAwOwoKICAgICAgICBwcmludGYoIlxuQ2hpbGQgUHJvY2VzcyAoUElEOiAlZClcbiIsIGdldHBpZCgpKTsKCiAgICAgICAgZm9yIChpbnQgaSA9IDA7IGkgPCBuIC8gMjsgaSsrKSB7CiAgICAgICAgICAgIGNoaWxkU3VtICs9IGFycltpXTsKICAgICAgICAgICAgcHJpbnRmKCJDaGlsZCBhZGRpbmcgJWQgLT4gUGFydGlhbCBTdW0gPSAlZFxuIiwKICAgICAgICAgICAgICAgICAgIGFycltpXSwgY2hpbGRTdW0pOwogICAgICAgICAgICBzbGVlcCgxKTsKICAgICAgICB9CgogICAgICAgIHByaW50ZigiQ2hpbGQgRmluYWwgU3VtID0gJWRcbiIsIGNoaWxkU3VtKTsKCiAgICAgICAgLy8gRXhpdCBjb2RlIHNob3VsZCBiZSA8PTI1NQogICAgICAgIGV4aXQoY2hpbGRTdW0pOwogICAgfQogICAgZWxzZSB7CiAgICAgICAgLy8gUGFyZW50IFByb2Nlc3MKICAgICAgICBpbnQgcGFyZW50U3VtID0gMDsKICAgICAgICBpbnQgc3RhdHVzOwoKICAgICAgICBwcmludGYoIlBhcmVudCBQcm9jZXNzIChQSUQ6ICVkKVxuIiwgZ2V0cGlkKCkpOwoKICAgICAgICBmb3IgKGludCBpID0gbiAvIDI7IGkgPCBuOyBpKyspIHsKICAgICAgICAgICAgcGFyZW50U3VtICs9IGFycltpXTsKICAgICAgICAgICAgcHJpbnRmKCJQYXJlbnQgYWRkaW5nICVkIC0+IFBhcnRpYWwgU3VtID0gJWRcbiIsCiAgICAgICAgICAgICAgICAgICBhcnJbaV0sIHBhcmVudFN1bSk7CiAgICAgICAgICAgIHNsZWVwKDEpOwogICAgICAgIH0KCiAgICAgICAgcHJpbnRmKCJcblBhcmVudCB3YWl0aW5nIGZvciBjaGlsZC4uLlxuIik7CgogICAgICAgIHdhaXQoJnN0YXR1cyk7CgogICAgICAgIGludCBjaGlsZFN1bSA9IFdFWElUU1RBVFVTKHN0YXR1cyk7CgogICAgICAgIHByaW50ZigiQ2hpbGQgcmV0dXJuZWQgU3VtID0gJWRcbiIsIGNoaWxkU3VtKTsKICAgICAgICBwcmludGYoIlBhcmVudCBTdW0gPSAlZFxuIiwgcGFyZW50U3VtKTsKCiAgICAgICAgcHJpbnRmKCJcblRvdGFsIEFycmF5IFN1bSA9ICVkXG4iLCBjaGlsZFN1bSArIHBhcmVudFN1bSk7CiAgICB9CgogICAgcmV0dXJuIDA7Cn0K</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;example2.c&quot; -o &quot;example2&quot;
+./example2</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Child partial sums 5,15,30,50; parent 25,55,90,130. Final total = 180.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Exit status conveys only the low 8 bits; do not use it for arbitrary sums. Use a pipe for general data.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Change the values, predict each partial sum and test. Use WIFEXITED before WEXITSTATUS.</p><label class="lab-check"><input type="checkbox" data-lab-done="example2"> Mark practiced</label><a href="#u1-master-09">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-example3" data-lab="2" data-find="example3.c Child and grandchild First fork creates child. Only child executes second fork. Grandchild adds 5 and exits; child waits, adds 1 and exits; parent waits then subtracts 1. fork"><div class="lab-kicker">Lab 2 · Unit 1 · Original course listing · 51 lines</div><h2>Child and grandchild</h2><p class="lab-path">Lab-2/Lab-2/example3.c</p><p>First fork creates child. Only child executes second fork. Grandchild adds 5 and exits; child waits, adds 1 and exits; parent waits then subtracts 1.</p><div class="lab-flow" aria-label="Execution trace"><span>Parent forks child</span><span aria-hidden="true" class="lab-arrow">→</span><span>Child forks grandchild</span><span aria-hidden="true" class="lab-arrow">→</span><span>Grandchild 5 → Child 1 → Parent −1</span></div><details class="lab-code" open><summary>Original source · example3.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="example3.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// program to demonstrate creation of child and grandchild processes using fork() and wait() 
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+
+int main()
+{
+    pid_t p1, p2;
+
+    int y = 0;
+
+    p1 = fork();
+
+    if (p1 &gt; 0) //parent process
+    {
+        wait(NULL);
+
+        y = y - 1;
+
+        printf(&quot;This is parent. Process Id = %d, y = %d\n&quot;, getpid(), y);
+    }
+    else if (p1 == 0) // child process 
+    {
+        p2 = fork();
+
+        if (p2 &gt; 0)
+        {
+           wait(NULL);
+        }
+        else if (p2 == 0)
+        {
+           y = y + 5;
+
+           printf(&quot;This is grandchild. Process Id = %d, Parent Process Id = %d, y = %d\n&quot;, getpid(), getppid(), y);
+
+           exit(0);
+        }
+
+        y = y + 1;
+
+        printf(&quot;This is child. Process Id = %d, Parent Process Id = %d, y = %d\n&quot;, getpid(), getppid(), y);
+
+        exit(0);
+    }
+    else //fork failed
+    {
+        printf(&quot;fork creation failed!!!\n&quot;);
+    }
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gcHJvZ3JhbSB0byBkZW1vbnN0cmF0ZSBjcmVhdGlvbiBvZiBjaGlsZCBhbmQgZ3JhbmRjaGlsZCBwcm9jZXNzZXMgdXNpbmcgZm9yaygpIGFuZCB3YWl0KCkgCgojaW5jbHVkZSA8c3RkaW8uaD4KI2luY2x1ZGUgPHN0ZGxpYi5oPgojaW5jbHVkZSA8dW5pc3RkLmg+CiNpbmNsdWRlIDxzeXMvd2FpdC5oPgoKaW50IG1haW4oKQp7CiAgICBwaWRfdCBwMSwgcDI7CgogICAgaW50IHkgPSAwOwoKICAgIHAxID0gZm9yaygpOwoKICAgIGlmIChwMSA+IDApIC8vcGFyZW50IHByb2Nlc3MKICAgIHsKICAgICAgICB3YWl0KE5VTEwpOwoKICAgICAgICB5ID0geSAtIDE7CgogICAgICAgIHByaW50ZigiVGhpcyBpcyBwYXJlbnQuIFByb2Nlc3MgSWQgPSAlZCwgeSA9ICVkXG4iLCBnZXRwaWQoKSwgeSk7CiAgICB9CiAgICBlbHNlIGlmIChwMSA9PSAwKSAvLyBjaGlsZCBwcm9jZXNzIAogICAgewogICAgICAgIHAyID0gZm9yaygpOwoKICAgICAgICBpZiAocDIgPiAwKQogICAgICAgIHsKICAgICAgICAgICB3YWl0KE5VTEwpOwogICAgICAgIH0KICAgICAgICBlbHNlIGlmIChwMiA9PSAwKQogICAgICAgIHsKICAgICAgICAgICB5ID0geSArIDU7CgogICAgICAgICAgIHByaW50ZigiVGhpcyBpcyBncmFuZGNoaWxkLiBQcm9jZXNzIElkID0gJWQsIFBhcmVudCBQcm9jZXNzIElkID0gJWQsIHkgPSAlZFxuIiwgZ2V0cGlkKCksIGdldHBwaWQoKSwgeSk7CgogICAgICAgICAgIGV4aXQoMCk7CiAgICAgICAgfQoKICAgICAgICB5ID0geSArIDE7CgogICAgICAgIHByaW50ZigiVGhpcyBpcyBjaGlsZC4gUHJvY2VzcyBJZCA9ICVkLCBQYXJlbnQgUHJvY2VzcyBJZCA9ICVkLCB5ID0gJWRcbiIsIGdldHBpZCgpLCBnZXRwcGlkKCksIHkpOwoKICAgICAgICBleGl0KDApOwogICAgfQogICAgZWxzZSAvL2ZvcmsgZmFpbGVkCiAgICB7CiAgICAgICAgcHJpbnRmKCJmb3JrIGNyZWF0aW9uIGZhaWxlZCEhIVxuIik7CiAgICB9Cn0K</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;example3.c&quot; -o &quot;example3&quot;
+./example3</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Grandchild y=5 → child y=1 → parent y=-1. Each has its own y.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>The second fork failure is not handled explicitly.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Draw a process tree. Remove the child wait and predict which ordering is no longer guaranteed.</p><label class="lab-check"><input type="checkbox" data-lab-done="example3"> Mark practiced</label><a href="#u1-master-09">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-example4" data-lab="2" data-find="example4.c Fork, wait and exec Grandchild attempts execl(/bin/ls,...,-r,...), child waits then attempts execv(welcome.exe), parent waits then attempts execl(/bin/ls,...). A successful exec replaces the process image, not its PID. fork"><div class="lab-kicker">Lab 2 · Unit 1 · Original course listing · 59 lines</div><h2>Fork, wait and exec</h2><p class="lab-path">Lab-2/Lab-2/example4.c</p><p>Grandchild attempts execl(/bin/ls,...,-r,...), child waits then attempts execv(welcome.exe), parent waits then attempts execl(/bin/ls,...). A successful exec replaces the process image, not its PID.</p><div class="lab-flow" aria-label="Execution trace"><span>fork</span><span aria-hidden="true" class="lab-arrow">→</span><span>grandchild exec → child wait</span><span aria-hidden="true" class="lab-arrow">→</span><span>child exec → parent wait → parent exec</span></div><details class="lab-code" open><summary>Original source · example4.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="example4.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// program to demonstrate creation of child processes and executing commands using fork(), execl() and wait() 
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+
+int main()
+{
+    pid_t p1, p2;
+
+    int y = 0;
+
+    p1 = fork();
+
+    if (p1 &gt; 0) //parent process
+    {
+        wait(NULL);
+
+        y = y - 1;
+
+        printf(&quot;This is parent. Process Id = %d, y = %d\n&quot;, getpid(), y);
+
+        execl(&quot;/bin/ls&quot;, &quot;/home/suresh/OS&quot;, NULL);
+    }
+    else if (p1 == 0) // child process 
+    {
+        p2 = fork();
+
+        if (p2 &gt; 0)
+        {
+           wait(NULL);
+        }
+        else if (p2 == 0)
+        {
+           y = y + 5;
+           
+           printf(&quot;This is grandchild. Process Id = %d, Parent Process Id = %d, y = %d\n&quot;, getpid(), getppid(), y);
+
+           execl(&quot;/bin/ls&quot;, &quot;/home/suresh/OS&quot;, &quot;-r&quot;, NULL);
+
+           exit(0);
+        }
+
+        y = y + 1;
+
+        printf(&quot;This is child. Process Id = %d, Parent Process Id = %d, y = %d\n&quot;, getpid(), getppid(), y);
+
+        char *a[] = {NULL};
+
+        execv(&quot;/home/suresh/OS/welcome.exe&quot;, a);
+
+        exit(0);
+    }
+    else //fork failed
+    {
+        printf(&quot;fork creation failed!!!\n&quot;);
+    }
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gcHJvZ3JhbSB0byBkZW1vbnN0cmF0ZSBjcmVhdGlvbiBvZiBjaGlsZCBwcm9jZXNzZXMgYW5kIGV4ZWN1dGluZyBjb21tYW5kcyB1c2luZyBmb3JrKCksIGV4ZWNsKCkgYW5kIHdhaXQoKSAKCiNpbmNsdWRlIDxzdGRpby5oPgojaW5jbHVkZSA8c3RkbGliLmg+CiNpbmNsdWRlIDx1bmlzdGQuaD4KI2luY2x1ZGUgPHN5cy93YWl0Lmg+CgppbnQgbWFpbigpCnsKICAgIHBpZF90IHAxLCBwMjsKCiAgICBpbnQgeSA9IDA7CgogICAgcDEgPSBmb3JrKCk7CgogICAgaWYgKHAxID4gMCkgLy9wYXJlbnQgcHJvY2VzcwogICAgewogICAgICAgIHdhaXQoTlVMTCk7CgogICAgICAgIHkgPSB5IC0gMTsKCiAgICAgICAgcHJpbnRmKCJUaGlzIGlzIHBhcmVudC4gUHJvY2VzcyBJZCA9ICVkLCB5ID0gJWRcbiIsIGdldHBpZCgpLCB5KTsKCiAgICAgICAgZXhlY2woIi9iaW4vbHMiLCAiL2hvbWUvc3VyZXNoL09TIiwgTlVMTCk7CiAgICB9CiAgICBlbHNlIGlmIChwMSA9PSAwKSAvLyBjaGlsZCBwcm9jZXNzIAogICAgewogICAgICAgIHAyID0gZm9yaygpOwoKICAgICAgICBpZiAocDIgPiAwKQogICAgICAgIHsKICAgICAgICAgICB3YWl0KE5VTEwpOwogICAgICAgIH0KICAgICAgICBlbHNlIGlmIChwMiA9PSAwKQogICAgICAgIHsKICAgICAgICAgICB5ID0geSArIDU7CiAgICAgICAgICAgCiAgICAgICAgICAgcHJpbnRmKCJUaGlzIGlzIGdyYW5kY2hpbGQuIFByb2Nlc3MgSWQgPSAlZCwgUGFyZW50IFByb2Nlc3MgSWQgPSAlZCwgeSA9ICVkXG4iLCBnZXRwaWQoKSwgZ2V0cHBpZCgpLCB5KTsKCiAgICAgICAgICAgZXhlY2woIi9iaW4vbHMiLCAiL2hvbWUvc3VyZXNoL09TIiwgIi1yIiwgTlVMTCk7CgogICAgICAgICAgIGV4aXQoMCk7CiAgICAgICAgfQoKICAgICAgICB5ID0geSArIDE7CgogICAgICAgIHByaW50ZigiVGhpcyBpcyBjaGlsZC4gUHJvY2VzcyBJZCA9ICVkLCBQYXJlbnQgUHJvY2VzcyBJZCA9ICVkLCB5ID0gJWRcbiIsIGdldHBpZCgpLCBnZXRwcGlkKCksIHkpOwoKICAgICAgICBjaGFyICphW10gPSB7TlVMTH07CgogICAgICAgIGV4ZWN2KCIvaG9tZS9zdXJlc2gvT1Mvd2VsY29tZS5leGUiLCBhKTsKCiAgICAgICAgZXhpdCgwKTsKICAgIH0KICAgIGVsc2UgLy9mb3JrIGZhaWxlZAogICAgewogICAgICAgIHByaW50ZigiZm9yayBjcmVhdGlvbiBmYWlsZWQhISFcbiIpOwogICAgfQp9Cg==</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;example4.c&quot; -o &quot;example4&quot;
+./example4</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Reverse directory listing, then child command (if available), then parent directory listing. Exact files and PIDs vary.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Original hard-coded /home/suresh/OS/welcome.exe is not supplied; argv[0] is misused as a directory, and execv arguments are nonportable. Do not assume printed lines survive buffered exec.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Replace calls with execl(&quot;/bin/ls&quot;,&quot;ls&quot;,&quot;-r&quot;,(char *)NULL) and execl(&quot;/bin/echo&quot;,&quot;echo&quot;,&quot;hello&quot;,(char *)NULL). Add perror after each exec.</p><label class="lab-check"><input type="checkbox" data-lab-done="example4"> Mark practiced</label><a href="#u1-master-09">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-demo-vfork" data-lab="2" data-find="demo_vfork.c vfork: shared address-space demonstration The original calls vfork, then changes y in the child before _exit. Linux typically suspends the parent during vfork, but child modification of ordinary variables and calls other than exec/_exit violate the vfork contract. fork"><div class="lab-kicker">Lab 2 · Unit 1 · Original course listing · 42 lines</div><h2>vfork: shared address-space demonstration</h2><p class="lab-path">Lab-2/Lab-2/demo_vfork.c</p><p>The original calls vfork, then changes y in the child before _exit. Linux typically suspends the parent during vfork, but child modification of ordinary variables and calls other than exec/_exit violate the vfork contract.</p><div class="lab-flow" aria-label="Execution trace"><span>Parent suspended</span><span aria-hidden="true" class="lab-arrow">→</span><span>Child must exec or _exit</span><span aria-hidden="true" class="lab-arrow">→</span><span>Parent resumes</span></div><details class="lab-code" open><summary>Original source · demo_vfork.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="demo_vfork.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// program to demonstrate difference between fork() and vfork(). show how changing the variable y in child also reflects in parent.
+
+#include &lt;stdio.h&gt;
+#include &lt;unistd.h&gt;
+
+int main()
+{
+    pid_t p1;
+
+    int i = 0, y = 0;
+   
+    p1 = vfork();
+
+    if (p1 &gt; 0) //parent process
+    {
+       for (i = 0; i &lt; 5; i++)
+       {
+          sleep(i);
+          y = y - 1;
+
+          printf(&quot;This is parent. Process Id = %d, y = %d\n&quot;, getpid(), y);
+       }
+
+    }
+    else if (p1 == 0) // child process 
+    {
+       for (i = 0; i &lt; 5; i++)
+       {
+          sleep(i);
+
+          y = y + 1;
+
+          printf(&quot;This is child. Process Id = %d, Parent Process Id = %d, y = %d\n&quot;, getpid(), getppid(), y);
+       }
+
+       _exit(0);
+    }
+    else //fork failed
+    {
+        printf(&quot;fork creation failed!!!\n&quot;);
+    }
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gcHJvZ3JhbSB0byBkZW1vbnN0cmF0ZSBkaWZmZXJlbmNlIGJldHdlZW4gZm9yaygpIGFuZCB2Zm9yaygpLiBzaG93IGhvdyBjaGFuZ2luZyB0aGUgdmFyaWFibGUgeSBpbiBjaGlsZCBhbHNvIHJlZmxlY3RzIGluIHBhcmVudC4KCiNpbmNsdWRlIDxzdGRpby5oPgojaW5jbHVkZSA8dW5pc3RkLmg+CgppbnQgbWFpbigpCnsKICAgIHBpZF90IHAxOwoKICAgIGludCBpID0gMCwgeSA9IDA7CiAgIAogICAgcDEgPSB2Zm9yaygpOwoKICAgIGlmIChwMSA+IDApIC8vcGFyZW50IHByb2Nlc3MKICAgIHsKICAgICAgIGZvciAoaSA9IDA7IGkgPCA1OyBpKyspCiAgICAgICB7CiAgICAgICAgICBzbGVlcChpKTsKICAgICAgICAgIHkgPSB5IC0gMTsKCiAgICAgICAgICBwcmludGYoIlRoaXMgaXMgcGFyZW50LiBQcm9jZXNzIElkID0gJWQsIHkgPSAlZFxuIiwgZ2V0cGlkKCksIHkpOwogICAgICAgfQoKICAgIH0KICAgIGVsc2UgaWYgKHAxID09IDApIC8vIGNoaWxkIHByb2Nlc3MgCiAgICB7CiAgICAgICBmb3IgKGkgPSAwOyBpIDwgNTsgaSsrKQogICAgICAgewogICAgICAgICAgc2xlZXAoaSk7CgogICAgICAgICAgeSA9IHkgKyAxOwoKICAgICAgICAgIHByaW50ZigiVGhpcyBpcyBjaGlsZC4gUHJvY2VzcyBJZCA9ICVkLCBQYXJlbnQgUHJvY2VzcyBJZCA9ICVkLCB5ID0gJWRcbiIsIGdldHBpZCgpLCBnZXRwcGlkKCksIHkpOwogICAgICAgfQoKICAgICAgIF9leGl0KDApOwogICAgfQogICAgZWxzZSAvL2ZvcmsgZmFpbGVkCiAgICB7CiAgICAgICAgcHJpbnRmKCJmb3JrIGNyZWF0aW9uIGZhaWxlZCEhIVxuIik7CiAgICB9Cn0K</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;demo_vfork.c&quot; -o &quot;demo_vfork&quot;
+# Do not run the original: undefined behavior. Compare the fork example.</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>No portable output can be predicted. Treat this as an unsafe historical demonstration, not a valid way to share variables.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Do not execute the original demo as a correctness example: behavior is undefined. Use fork for independent work.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Compare with fork. For a valid vfork pattern use child execl(...) and _exit(127) if exec fails.</p><label class="lab-check"><input type="checkbox" data-lab-done="demo-vfork"> Mark practiced</label><a href="#u1-master-09">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-orphan" data-lab="2" data-find="orphan.c Orphan process Parent exits immediately. Child sleeps 30 seconds before printing its PID and PPID; an orphan is adopted by a reaper/subreaper. fork"><div class="lab-kicker">Lab 2 · Unit 1 · Original course listing · 25 lines</div><h2>Orphan process</h2><p class="lab-path">Lab-2/Lab-2/orphan.c</p><p>Parent exits immediately. Child sleeps 30 seconds before printing its PID and PPID; an orphan is adopted by a reaper/subreaper.</p><div class="lab-flow" aria-label="Execution trace"><span>Parent exits</span><span aria-hidden="true" class="lab-arrow">→</span><span>Child still running</span><span aria-hidden="true" class="lab-arrow">→</span><span>Reaper adopts child</span></div><details class="lab-code" open><summary>Original source · orphan.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="orphan.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// Program to demonstrate Orphan Process.
+// Parent process finishes execution while the child process is running. The child process becomes orphan.
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;sys/types.h&gt;
+#include &lt;unistd.h&gt;
+
+int main()
+{
+    int pid = fork();
+
+    if (pid &gt; 0) // parent process
+    {
+	printf(&quot;In parent process process id = %d\n&quot;, getpid());
+        exit(0);
+    }
+    else if (pid == 0) //child process
+    {
+	sleep(30);
+	printf(&quot;In child process. process id = %d, parent process id = %d\n&quot;, getpid(), getppid());
+    }
+
+    return 0;
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gUHJvZ3JhbSB0byBkZW1vbnN0cmF0ZSBPcnBoYW4gUHJvY2Vzcy4NCi8vIFBhcmVudCBwcm9jZXNzIGZpbmlzaGVzIGV4ZWN1dGlvbiB3aGlsZSB0aGUgY2hpbGQgcHJvY2VzcyBpcyBydW5uaW5nLiBUaGUgY2hpbGQgcHJvY2VzcyBiZWNvbWVzIG9ycGhhbi4NCg0KI2luY2x1ZGUgPHN0ZGlvLmg+DQojaW5jbHVkZSA8c3RkbGliLmg+DQojaW5jbHVkZSA8c3lzL3R5cGVzLmg+DQojaW5jbHVkZSA8dW5pc3RkLmg+DQoNCmludCBtYWluKCkNCnsNCiAgICBpbnQgcGlkID0gZm9yaygpOw0KDQogICAgaWYgKHBpZCA+IDApIC8vIHBhcmVudCBwcm9jZXNzDQogICAgew0KCXByaW50ZigiSW4gcGFyZW50IHByb2Nlc3MgcHJvY2VzcyBpZCA9ICVkXG4iLCBnZXRwaWQoKSk7DQogICAgICAgIGV4aXQoMCk7DQogICAgfQ0KICAgIGVsc2UgaWYgKHBpZCA9PSAwKSAvL2NoaWxkIHByb2Nlc3MNCiAgICB7DQoJc2xlZXAoMzApOw0KCXByaW50ZigiSW4gY2hpbGQgcHJvY2Vzcy4gcHJvY2VzcyBpZCA9ICVkLCBwYXJlbnQgcHJvY2VzcyBpZCA9ICVkXG4iLCBnZXRwaWQoKSwgZ2V0cHBpZCgpKTsNCiAgICB9DQoNCiAgICByZXR1cm4gMDsNCn0NCg==</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;orphan.c&quot; -o &quot;orphan&quot;
+./orphan</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Parent prints first; child later prints a possibly different PPID (often 1, not guaranteed).</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Child lives for 30 seconds after parent exit. PPID is environment-dependent.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>In another terminal use ps -o pid,ppid,stat,cmd -C orphan. Observe before and after the parent exits.</p><label class="lab-check"><input type="checkbox" data-lab-done="orphan"> Mark practiced</label><a href="#u1-master-09">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-zombie" data-lab="2" data-find="zombie.c Zombie process Child prints and exits; parent sleeps 50 seconds without wait. The child is terminated but retains a process-table entry until reaped. fork"><div class="lab-kicker">Lab 2 · Unit 1 · Original course listing · 25 lines</div><h2>Zombie process</h2><p class="lab-path">Lab-2/Lab-2/zombie.c</p><p>Child prints and exits; parent sleeps 50 seconds without wait. The child is terminated but retains a process-table entry until reaped.</p><div class="lab-flow" aria-label="Execution trace"><span>Child exits</span><span aria-hidden="true" class="lab-arrow">→</span><span>Parent sleeps; child Z</span><span aria-hidden="true" class="lab-arrow">→</span><span>Reap after wait or adoption</span></div><details class="lab-code" open><summary>Original source · zombie.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="zombie.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// Program to demonstrate Zombie Process. 
+// Child becomes Zombie as parent is sleeping when child process exits.
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;sys/types.h&gt;
+#include &lt;unistd.h&gt;
+
+int main()
+{
+    pid_t pid = fork();
+
+    if (pid &gt; 0) //Parent process
+    {
+       sleep(50);
+       printf(&quot;In parent\n&quot;);
+    }
+    else if (pid == 0) //Child process          
+    {
+       printf(&quot;In child\n&quot;);
+       exit(0);
+    }
+
+    return 0;
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gUHJvZ3JhbSB0byBkZW1vbnN0cmF0ZSBab21iaWUgUHJvY2Vzcy4gDQovLyBDaGlsZCBiZWNvbWVzIFpvbWJpZSBhcyBwYXJlbnQgaXMgc2xlZXBpbmcgd2hlbiBjaGlsZCBwcm9jZXNzIGV4aXRzLg0KDQojaW5jbHVkZSA8c3RkaW8uaD4NCiNpbmNsdWRlIDxzdGRsaWIuaD4NCiNpbmNsdWRlIDxzeXMvdHlwZXMuaD4NCiNpbmNsdWRlIDx1bmlzdGQuaD4NCg0KaW50IG1haW4oKQ0Kew0KICAgIHBpZF90IHBpZCA9IGZvcmsoKTsNCg0KICAgIGlmIChwaWQgPiAwKSAvL1BhcmVudCBwcm9jZXNzDQogICAgew0KICAgICAgIHNsZWVwKDUwKTsNCiAgICAgICBwcmludGYoIkluIHBhcmVudFxuIik7DQogICAgfQ0KICAgIGVsc2UgaWYgKHBpZCA9PSAwKSAvL0NoaWxkIHByb2Nlc3MgICAgICAgICAgDQogICAgew0KICAgICAgIHByaW50ZigiSW4gY2hpbGRcbiIpOw0KICAgICAgIGV4aXQoMCk7DQogICAgfQ0KDQogICAgcmV0dXJuIDA7DQp9DQo=</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;zombie.c&quot; -o &quot;zombie&quot;
+./zombie</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>During the parent sleep, ps may show Z for the child; after parent exits the reaper can collect it.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Intentional 50-second wait. Use Ctrl+C if needed and ensure no demo process remains.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Run ps -o pid,ppid,stat,cmd -C zombie in another terminal; add waitpid() and repeat.</p><label class="lab-check"><input type="checkbox" data-lab-done="zombie"> Mark practiced</label><a href="#u1-master-09">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-fcfs" data-lab="3" data-find="FCFS.txt FCFS scheduling Sort arrivals while swapping process names and bursts together. For each process start=max(time,arrival); wait=start-arrival; finish=start+burst; TAT=finish-arrival. Accumulate averages. scheduling"><div class="lab-kicker">Lab 3 · Unit 1 · Original course listing · 50 lines</div><h2>FCFS scheduling</h2><p class="lab-path">Lab-3/9.Demo of CPU Scheduling Algorithms/FCFS.txt</p><p>Sort arrivals while swapping process names and bursts together. For each process start=max(time,arrival); wait=start-arrival; finish=start+burst; TAT=finish-arrival. Accumulate averages.</p><div class="lab-flow" aria-label="Execution trace"><span>P1 0–5</span><span aria-hidden="true" class="lab-arrow">→</span><span>P2 5–8</span><span aria-hidden="true" class="lab-arrow">→</span><span>P3 8–9</span></div><details class="lab-code" open><summary>Original source · FCFS.txt</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="FCFS.txt">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main()
+{
+    char pn[10][10],t[10];
+    int arr[10],bur[10],star[10],finish[10],tat[10],wt[10],i,j,n,temp;
+    int totwt = 0, tottat = 0, time = 0;
+    printf(&quot;Enter the number of processes to schedule:&quot;);
+    scanf(&quot;%d&quot;, &amp;n);
+    for (i = 0; i &lt; n; i++)
+    {
+        printf(&quot;Enter the Process Name, Arrival Time and Burst Time of the processes:&quot;);
+        scanf(&quot;%s %d %d&quot;, pn[i], &amp;arr[i], &amp;bur[i]);
+    }
+    for (i = 0; i &lt; n; i++)
+    {
+        for (j = 0; j &lt; n; j++)
+        {
+            if (arr[i] &lt; arr[j])
+            {
+	            temp = arr[i];    
+	            arr[i] = arr[j];
+	            arr[j] = temp;
+	            temp = bur[i];
+	            bur[i] = bur[j];
+	            bur[j] = temp;
+	            strcpy(t, pn[i]);
+	            strcpy(pn[i],pn[j]);
+	            strcpy(pn[j],t);
+	        }
+	    }
+    }
+    printf(&quot;\nProcessName\tArrivalTime\tBurstTime\tWaitTime\tStart\tTurnAroundTime\tFinish&quot;);
+    printf(&quot;\n-----------\t-----------\t---------\t--------\t-----\t--------------\t------&quot;);
+    for (i = 0; i &lt; n; i++)
+    {
+        star[i] = (time &lt; arr[i]) ? arr[i] : time;
+        wt[i] = star[i] - arr[i];
+        finish[i] = star[i] + bur[i];
+        tat[i] = finish[i] - arr[i];
+        time = finish[i];
+        printf(&quot;\n%s\t\t%3d\t\t%3d\t\t%3d\t\t%3d\t%6d\t\t%6d&quot;,pn[i],arr[i],bur[i],wt[i],star[i],tat[i],finish[i]);
+        totwt += wt[i];
+        tottat += tat[i];
+    }
+    printf(&quot;\n\nAverage Waiting time:%f&quot;,(float)totwt/n);
+    printf(&quot;\nAverage Turn Around Time:%f\n&quot;,(float)tottat/n);
+    return 0;
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">I2luY2x1ZGUgPHN0ZGlvLmg+DQojaW5jbHVkZSA8c3RyaW5nLmg+DQoNCmludCBtYWluKCkNCnsNCiAgICBjaGFyIHBuWzEwXVsxMF0sdFsxMF07DQogICAgaW50IGFyclsxMF0sYnVyWzEwXSxzdGFyWzEwXSxmaW5pc2hbMTBdLHRhdFsxMF0sd3RbMTBdLGksaixuLHRlbXA7DQogICAgaW50IHRvdHd0ID0gMCwgdG90dGF0ID0gMCwgdGltZSA9IDA7DQogICAgcHJpbnRmKCJFbnRlciB0aGUgbnVtYmVyIG9mIHByb2Nlc3NlcyB0byBzY2hlZHVsZToiKTsNCiAgICBzY2FuZigiJWQiLCAmbik7DQogICAgZm9yIChpID0gMDsgaSA8IG47IGkrKykNCiAgICB7DQogICAgICAgIHByaW50ZigiRW50ZXIgdGhlIFByb2Nlc3MgTmFtZSwgQXJyaXZhbCBUaW1lIGFuZCBCdXJzdCBUaW1lIG9mIHRoZSBwcm9jZXNzZXM6Iik7DQogICAgICAgIHNjYW5mKCIlcyAlZCAlZCIsIHBuW2ldLCAmYXJyW2ldLCAmYnVyW2ldKTsNCiAgICB9DQogICAgZm9yIChpID0gMDsgaSA8IG47IGkrKykNCiAgICB7DQogICAgICAgIGZvciAoaiA9IDA7IGogPCBuOyBqKyspDQogICAgICAgIHsNCiAgICAgICAgICAgIGlmIChhcnJbaV0gPCBhcnJbal0pDQogICAgICAgICAgICB7DQoJICAgICAgICAgICAgdGVtcCA9IGFycltpXTsgICAgDQoJICAgICAgICAgICAgYXJyW2ldID0gYXJyW2pdOw0KCSAgICAgICAgICAgIGFycltqXSA9IHRlbXA7DQoJICAgICAgICAgICAgdGVtcCA9IGJ1cltpXTsNCgkgICAgICAgICAgICBidXJbaV0gPSBidXJbal07DQoJICAgICAgICAgICAgYnVyW2pdID0gdGVtcDsNCgkgICAgICAgICAgICBzdHJjcHkodCwgcG5baV0pOw0KCSAgICAgICAgICAgIHN0cmNweShwbltpXSxwbltqXSk7DQoJICAgICAgICAgICAgc3RyY3B5KHBuW2pdLHQpOw0KCSAgICAgICAgfQ0KCSAgICB9DQogICAgfQ0KICAgIHByaW50ZigiXG5Qcm9jZXNzTmFtZVx0QXJyaXZhbFRpbWVcdEJ1cnN0VGltZVx0V2FpdFRpbWVcdFN0YXJ0XHRUdXJuQXJvdW5kVGltZVx0RmluaXNoIik7DQogICAgcHJpbnRmKCJcbi0tLS0tLS0tLS0tXHQtLS0tLS0tLS0tLVx0LS0tLS0tLS0tXHQtLS0tLS0tLVx0LS0tLS1cdC0tLS0tLS0tLS0tLS0tXHQtLS0tLS0iKTsNCiAgICBmb3IgKGkgPSAwOyBpIDwgbjsgaSsrKQ0KICAgIHsNCiAgICAgICAgc3RhcltpXSA9ICh0aW1lIDwgYXJyW2ldKSA/IGFycltpXSA6IHRpbWU7DQogICAgICAgIHd0W2ldID0gc3RhcltpXSAtIGFycltpXTsNCiAgICAgICAgZmluaXNoW2ldID0gc3RhcltpXSArIGJ1cltpXTsNCiAgICAgICAgdGF0W2ldID0gZmluaXNoW2ldIC0gYXJyW2ldOw0KICAgICAgICB0aW1lID0gZmluaXNoW2ldOw0KICAgICAgICBwcmludGYoIlxuJXNcdFx0JTNkXHRcdCUzZFx0XHQlM2RcdFx0JTNkXHQlNmRcdFx0JTZkIixwbltpXSxhcnJbaV0sYnVyW2ldLHd0W2ldLHN0YXJbaV0sdGF0W2ldLGZpbmlzaFtpXSk7DQogICAgICAgIHRvdHd0ICs9IHd0W2ldOw0KICAgICAgICB0b3R0YXQgKz0gdGF0W2ldOw0KICAgIH0NCiAgICBwcmludGYoIlxuXG5BdmVyYWdlIFdhaXRpbmcgdGltZTolZiIsKGZsb2F0KXRvdHd0L24pOw0KICAgIHByaW50ZigiXG5BdmVyYWdlIFR1cm4gQXJvdW5kIFRpbWU6JWZcbiIsKGZsb2F0KXRvdHRhdC9uKTsNCiAgICByZXR1cm4gMDsNCn0NCg==</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra -x c &quot;FCFS.txt&quot; -o &quot;FCFS&quot;
+./FCFS
+
+Sample stdin:
+3
+P1 0 5
+P2 1 3
+P3 2 1</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Input P1 0 5; P2 1 3; P3 2 1. Gantt: P1 0–5, P2 5–8, P3 8–9. WT 0,4,6; TAT 5,7,7; averages 3.333333 and 6.333333.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Array capacity is 10; unbounded %s and unchecked n can overflow. Use 1≤n≤10 and short names; validate inputs.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Change P1 arrival to 4 and observe the ordering; use stable arrival ordering for ties.</p><label class="lab-check"><input type="checkbox" data-lab-done="fcfs"> Mark practiced</label><a href="#u1-master-12">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-sjf" data-lab="3" data-find="SJF.txt SJF: sort by burst length The code sorts all processes by execution time and then calculates starts, waiting and turnaround times. This matches nonpreemptive SJF for simultaneous arrivals but can choose a future job while another is ready. scheduling"><div class="lab-kicker">Lab 3 · Unit 1 · Original course listing · 42 lines</div><h2>SJF: sort by burst length</h2><p class="lab-path">Lab-3/9.Demo of CPU Scheduling Algorithms/SJF.txt</p><p>The code sorts all processes by execution time and then calculates starts, waiting and turnaround times. This matches nonpreemptive SJF for simultaneous arrivals but can choose a future job while another is ready.</p><div class="lab-flow" aria-label="Execution trace"><span>P3 0–1</span><span aria-hidden="true" class="lab-arrow">→</span><span>P2 1–4</span><span aria-hidden="true" class="lab-arrow">→</span><span>P1 4–9</span></div><details class="lab-code" open><summary>Original source · SJF.txt</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="SJF.txt">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+void main()
+{
+    int et[20],at[10],n,i,j,temp,st[10],ft[10],wt[10],ta[10], totwt = 0, totta = 0;
+    char pn[10][10], t[10];    
+    printf(&quot;Enter the number of processes to schedule:&quot;);
+    scanf(&quot;%d&quot;,&amp;n);
+    for (i = 0; i &lt; n; i++)
+    {
+        printf(&quot;Enter the process name, arrival time and execution time of each process:&quot;);
+        scanf(&quot;%s %d %d&quot;, pn[i], &amp;at[i], &amp;et[i]);
+    }
+    for(i=0; i&lt;n; i++) {
+        for(j=i+1; j&lt;n; j++) {
+            if(et[i] &gt; et[j]) { 
+	            temp=at[i];
+                at[i]=at[j];
+                at[j]=temp;
+	            temp=et[i];
+                et[i]=et[j];
+                et[j]=temp;
+	            strcpy(t,pn[i]);
+                strcpy(pn[i],pn[j]);
+                strcpy(pn[j],t);
+	        }   
+	    }
+    }
+    printf(&quot;\nProcess\tArrivalTime\tExecutionTime\tWaitingTime\tTurnAroundTime&quot;);
+    printf(&quot;\n-------\t-----------\t-------------\t-----------\t--------------&quot;);
+    for(i=0; i&lt;n; i++) {
+        st[i] = (i==0) ? at[i] : (ft[i-1] &gt; at[i] ? ft[i-1] : at[i]);
+	    wt[i] = st[i] - at[i];
+	    ft[i] = st[i] + et[i];
+	    ta[i] = ft[i] - at[i];
+	    totwt += wt[i]; totta += ta[i];
+        printf(&quot;\n%s\t%5d\t\t%5d\t\t%5d\t\t%5d&quot;, pn[i], at[i], et[i], wt[i], ta[i]);
+    }
+    printf(&quot;\nAverage waiting time is: %f&quot;, (float)totwt/n);
+    printf(&quot;\nAverage turnaround time is: %f\n&quot;, (float)totta/n);
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">I2luY2x1ZGUgPHN0ZGlvLmg+DQojaW5jbHVkZSA8c3RyaW5nLmg+DQoNCnZvaWQgbWFpbigpDQp7DQogICAgaW50IGV0WzIwXSxhdFsxMF0sbixpLGosdGVtcCxzdFsxMF0sZnRbMTBdLHd0WzEwXSx0YVsxMF0sIHRvdHd0ID0gMCwgdG90dGEgPSAwOw0KICAgIGNoYXIgcG5bMTBdWzEwXSwgdFsxMF07ICAgIA0KICAgIHByaW50ZigiRW50ZXIgdGhlIG51bWJlciBvZiBwcm9jZXNzZXMgdG8gc2NoZWR1bGU6Iik7DQogICAgc2NhbmYoIiVkIiwmbik7DQogICAgZm9yIChpID0gMDsgaSA8IG47IGkrKykNCiAgICB7DQogICAgICAgIHByaW50ZigiRW50ZXIgdGhlIHByb2Nlc3MgbmFtZSwgYXJyaXZhbCB0aW1lIGFuZCBleGVjdXRpb24gdGltZSBvZiBlYWNoIHByb2Nlc3M6Iik7DQogICAgICAgIHNjYW5mKCIlcyAlZCAlZCIsIHBuW2ldLCAmYXRbaV0sICZldFtpXSk7DQogICAgfQ0KICAgIGZvcihpPTA7IGk8bjsgaSsrKSB7DQogICAgICAgIGZvcihqPWkrMTsgajxuOyBqKyspIHsNCiAgICAgICAgICAgIGlmKGV0W2ldID4gZXRbal0pIHsgDQoJICAgICAgICAgICAgdGVtcD1hdFtpXTsNCiAgICAgICAgICAgICAgICBhdFtpXT1hdFtqXTsNCiAgICAgICAgICAgICAgICBhdFtqXT10ZW1wOw0KCSAgICAgICAgICAgIHRlbXA9ZXRbaV07DQogICAgICAgICAgICAgICAgZXRbaV09ZXRbal07DQogICAgICAgICAgICAgICAgZXRbal09dGVtcDsNCgkgICAgICAgICAgICBzdHJjcHkodCxwbltpXSk7DQogICAgICAgICAgICAgICAgc3RyY3B5KHBuW2ldLHBuW2pdKTsNCiAgICAgICAgICAgICAgICBzdHJjcHkocG5bal0sdCk7DQoJICAgICAgICB9ICAgDQoJICAgIH0NCiAgICB9DQogICAgcHJpbnRmKCJcblByb2Nlc3NcdEFycml2YWxUaW1lXHRFeGVjdXRpb25UaW1lXHRXYWl0aW5nVGltZVx0VHVybkFyb3VuZFRpbWUiKTsNCiAgICBwcmludGYoIlxuLS0tLS0tLVx0LS0tLS0tLS0tLS1cdC0tLS0tLS0tLS0tLS1cdC0tLS0tLS0tLS0tXHQtLS0tLS0tLS0tLS0tLSIpOw0KICAgIGZvcihpPTA7IGk8bjsgaSsrKSB7DQogICAgICAgIHN0W2ldID0gKGk9PTApID8gYXRbaV0gOiAoZnRbaS0xXSA+IGF0W2ldID8gZnRbaS0xXSA6IGF0W2ldKTsNCgkgICAgd3RbaV0gPSBzdFtpXSAtIGF0W2ldOw0KCSAgICBmdFtpXSA9IHN0W2ldICsgZXRbaV07DQoJICAgIHRhW2ldID0gZnRbaV0gLSBhdFtpXTsNCgkgICAgdG90d3QgKz0gd3RbaV07IHRvdHRhICs9IHRhW2ldOw0KICAgICAgICBwcmludGYoIlxuJXNcdCU1ZFx0XHQlNWRcdFx0JTVkXHRcdCU1ZCIsIHBuW2ldLCBhdFtpXSwgZXRbaV0sIHd0W2ldLCB0YVtpXSk7DQogICAgfQ0KICAgIHByaW50ZigiXG5BdmVyYWdlIHdhaXRpbmcgdGltZSBpczogJWYiLCAoZmxvYXQpdG90d3Qvbik7DQogICAgcHJpbnRmKCJcbkF2ZXJhZ2UgdHVybmFyb3VuZCB0aW1lIGlzOiAlZlxuIiwgKGZsb2F0KXRvdHRhL24pOw0KfQ0K</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra -x c &quot;SJF.txt&quot; -o &quot;SJF&quot;
+./SJF
+
+Sample stdin:
+3
+P1 0 5
+P2 0 3
+P3 0 1</code></pre><p class="lab-compile">Local GCC compile: passed · 1 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>All arrivals 0; P1=5, P2=3, P3=1. Order P3 0–1, P2 1–4, P1 4–9. WT 0,1,4; TAT 1,4,9; averages 1.666667 and 4.666667.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>void main() is nonstandard (sample printed correct values but exited with nonzero status); fixed-size arrays and unchecked scanf. For staggered arrivals this is not general SJF.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Set P3 arrival=10. Explain why the original unnecessarily idles; fix by selecting shortest burst among arrived jobs.</p><label class="lab-check"><input type="checkbox" data-lab-done="sjf"> Mark practiced</label><a href="#u1-master-13">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-srtf" data-lab="3" data-find="SRTF.txt SRTF: shortest remaining time b stores remaining bursts and x original bursts. Each tick finds the arrived unfinished process with the smallest positive b. On completion CT=time+1, TAT=CT−AT, WT=TAT−BT. scheduling"><div class="lab-kicker">Lab 3 · Unit 1 · Original course listing · 34 lines</div><h2>SRTF: shortest remaining time</h2><p class="lab-path">Lab-3/9.Demo of CPU Scheduling Algorithms/SRTF.txt</p><p>b stores remaining bursts and x original bursts. Each tick finds the arrived unfinished process with the smallest positive b. On completion CT=time+1, TAT=CT−AT, WT=TAT−BT.</p><div class="lab-flow" aria-label="Execution trace"><span>P1 0–1</span><span aria-hidden="true" class="lab-arrow">→</span><span>P2 1–2</span><span aria-hidden="true" class="lab-arrow">→</span><span>P3 2–3</span><span aria-hidden="true" class="lab-arrow">→</span><span>P2 3–5</span><span aria-hidden="true" class="lab-arrow">→</span><span>P1 5–9</span></div><details class="lab-code" open><summary>Original source · SRTF.txt</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="SRTF.txt">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>#include &lt;stdio.h&gt;
+
+int main() 
+{
+    int a[10], b[10], x[10], i, smallest, count=0, time, n, wait=0, tat=0, end;
+    char pn[10][10];
+    printf(&quot;Enter the number of processes to schedule:\n&quot;);
+    scanf(&quot;%d&quot;,&amp;n); 
+    for (i = 0; i &lt; n; i++)
+    {
+        printf(&quot;Enter the process name, arrival time and burst time for each process:\n&quot;);
+        scanf(&quot;%s %d %d&quot;, pn[i], &amp;a[i], &amp;b[i]);
+        x[i] = b[i];
+    }
+    b[9] = 9999;
+    printf(&quot;Process\tburst-time\tarrival-time\twaiting-time\tturnaround-time\tcompletion-time\n&quot;);
+    printf(&quot;-------\t----------\t------------\t------------\t---------------\t---------------\n&quot;);
+    for(time=0; count!=n; time++) {
+        smallest = 9;
+        for(i=0; i&lt;n; i++) {
+            if(a[i] &lt;= time &amp;&amp; b[i] &lt; b[smallest] &amp;&amp; b[i] &gt; 0) smallest = i;
+        }
+        if(--b[smallest] == 0) {
+            count++;
+            end = time + 1;
+	        wait += end - a[smallest] - x[smallest];
+	        tat += end - a[smallest];
+           printf(&quot;%s\t\t%d\t\t%d\t\t%d\t\t%d\t\t%d\n&quot;, pn[smallest], x[smallest], a[smallest], end - a[smallest] - x[smallest], end - a[smallest], end);
+        }
+    }
+    printf(&quot;\n\nAverage waiting time = %lf\n&quot;, (float)wait/n);
+    printf(&quot;Average Turnaround time = %lf\n&quot;, (float)tat/n);
+    return 0;
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">I2luY2x1ZGUgPHN0ZGlvLmg+DQoNCmludCBtYWluKCkgDQp7DQogICAgaW50IGFbMTBdLCBiWzEwXSwgeFsxMF0sIGksIHNtYWxsZXN0LCBjb3VudD0wLCB0aW1lLCBuLCB3YWl0PTAsIHRhdD0wLCBlbmQ7DQogICAgY2hhciBwblsxMF1bMTBdOw0KICAgIHByaW50ZigiRW50ZXIgdGhlIG51bWJlciBvZiBwcm9jZXNzZXMgdG8gc2NoZWR1bGU6XG4iKTsNCiAgICBzY2FuZigiJWQiLCZuKTsgDQogICAgZm9yIChpID0gMDsgaSA8IG47IGkrKykNCiAgICB7DQogICAgICAgIHByaW50ZigiRW50ZXIgdGhlIHByb2Nlc3MgbmFtZSwgYXJyaXZhbCB0aW1lIGFuZCBidXJzdCB0aW1lIGZvciBlYWNoIHByb2Nlc3M6XG4iKTsNCiAgICAgICAgc2NhbmYoIiVzICVkICVkIiwgcG5baV0sICZhW2ldLCAmYltpXSk7DQogICAgICAgIHhbaV0gPSBiW2ldOw0KICAgIH0NCiAgICBiWzldID0gOTk5OTsNCiAgICBwcmludGYoIlByb2Nlc3NcdGJ1cnN0LXRpbWVcdGFycml2YWwtdGltZVx0d2FpdGluZy10aW1lXHR0dXJuYXJvdW5kLXRpbWVcdGNvbXBsZXRpb24tdGltZVxuIik7DQogICAgcHJpbnRmKCItLS0tLS0tXHQtLS0tLS0tLS0tXHQtLS0tLS0tLS0tLS1cdC0tLS0tLS0tLS0tLVx0LS0tLS0tLS0tLS0tLS0tXHQtLS0tLS0tLS0tLS0tLS1cbiIpOw0KICAgIGZvcih0aW1lPTA7IGNvdW50IT1uOyB0aW1lKyspIHsNCiAgICAgICAgc21hbGxlc3QgPSA5Ow0KICAgICAgICBmb3IoaT0wOyBpPG47IGkrKykgew0KICAgICAgICAgICAgaWYoYVtpXSA8PSB0aW1lICYmIGJbaV0gPCBiW3NtYWxsZXN0XSAmJiBiW2ldID4gMCkgc21hbGxlc3QgPSBpOw0KICAgICAgICB9DQogICAgICAgIGlmKC0tYltzbWFsbGVzdF0gPT0gMCkgew0KICAgICAgICAgICAgY291bnQrKzsNCiAgICAgICAgICAgIGVuZCA9IHRpbWUgKyAxOw0KCSAgICAgICAgd2FpdCArPSBlbmQgLSBhW3NtYWxsZXN0XSAtIHhbc21hbGxlc3RdOw0KCSAgICAgICAgdGF0ICs9IGVuZCAtIGFbc21hbGxlc3RdOw0KICAgICAgICAgICBwcmludGYoIiVzXHRcdCVkXHRcdCVkXHRcdCVkXHRcdCVkXHRcdCVkXG4iLCBwbltzbWFsbGVzdF0sIHhbc21hbGxlc3RdLCBhW3NtYWxsZXN0XSwgZW5kIC0gYVtzbWFsbGVzdF0gLSB4W3NtYWxsZXN0XSwgZW5kIC0gYVtzbWFsbGVzdF0sIGVuZCk7DQogICAgICAgIH0NCiAgICB9DQogICAgcHJpbnRmKCJcblxuQXZlcmFnZSB3YWl0aW5nIHRpbWUgPSAlbGZcbiIsIChmbG9hdCl3YWl0L24pOw0KICAgIHByaW50ZigiQXZlcmFnZSBUdXJuYXJvdW5kIHRpbWUgPSAlbGZcbiIsIChmbG9hdCl0YXQvbik7DQogICAgcmV0dXJuIDA7DQp9DQo=</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra -x c &quot;SRTF.txt&quot; -o &quot;SRTF&quot;
+./SRTF
+
+Sample stdin:
+3
+P1 0 5
+P2 1 3
+P3 2 1</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>P1 0 5; P2 1 3; P3 2 1. Gantt P1 0–1, P2 1–2, P3 2–3, P2 3–5, P1 5–9. WT P1=4,P2=1,P3=0; TAT 9,4,1. Averages 1.666667 and 4.666667.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>b[9]=9999 reserves slot 9; use at most 9 processes, positive bursts &lt;9999. Idle ticks decrement the sentinel; long idle periods can break it.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Trace remaining times at each tick. Replace sentinel index 9 with a separate “none ready” case.</p><label class="lab-check"><input type="checkbox" data-lab-done="srtf"> Mark practiced</label><a href="#u1-master-12">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-round-robin" data-lab="3" data-find="Round_robin.txt Round Robin scheduling temp holds remaining burst. Run up to quantum, advance sum, and if a process finishes calculate TAT=sum−AT and WT=TAT−BT. Cycle indices according to arrival checks. scheduling"><div class="lab-kicker">Lab 3 · Unit 1 · Original course listing · 46 lines</div><h2>Round Robin scheduling</h2><p class="lab-path">Lab-3/9.Demo of CPU Scheduling Algorithms/Round_robin.txt</p><p>temp holds remaining burst. Run up to quantum, advance sum, and if a process finishes calculate TAT=sum−AT and WT=TAT−BT. Cycle indices according to arrival checks.</p><div class="lab-flow" aria-label="Execution trace"><span>P1 0–2</span><span aria-hidden="true" class="lab-arrow">→</span><span>P2 2–4</span><span aria-hidden="true" class="lab-arrow">→</span><span>P3 4–5</span><span aria-hidden="true" class="lab-arrow">→</span><span>P1 5–7</span><span aria-hidden="true" class="lab-arrow">→</span><span>P2 7–8</span><span aria-hidden="true" class="lab-arrow">→</span><span>P1 8–9</span></div><details class="lab-code" open><summary>Original source · Round_robin.txt</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="Round_robin.txt">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>#include&lt;stdio.h&gt;  
+  
+void main()  
+{  
+   int i, NOP, sum = 0, count=0, y, quant, wt = 0, tat = 0, at[10], bt[10], temp[10];  
+   float avg_wt, avg_tat;  
+   printf(&quot;Enter the total number of process to schedule: &quot;);  
+   scanf(&quot;%d&quot;, &amp;NOP);  
+   y = NOP;
+   for (i = 0; i &lt; NOP; i++)  
+   {  
+      printf(&quot;\n Enter the Arrival and Burst time of the Process[%d]: &quot;, i+1);  
+      scanf(&quot;%d %d&quot;, &amp;at[i], &amp;bt[i]);  
+      temp[i] = bt[i];
+   }  
+   printf(&quot;Enter the Time Quantum for the process: &quot;);  
+   scanf(&quot;%d&quot;, &amp;quant);  
+   printf(&quot;\nProcess No\t\tBurst Time\t\tTAT\t\tWaiting Time &quot;);  
+   for (sum = 0, i = 0; y != 0; )  
+   {  
+      if (temp[i] &lt;= quant &amp;&amp; temp[i] &gt; 0)
+      {  
+         sum = sum + temp[i];  
+         temp[i] = 0;  
+         count=1;  
+      }     
+      else if(temp[i] &gt; 0)
+      {  
+         temp[i] = temp[i] - quant;  
+         sum = sum + quant;    
+      }  
+      if(temp[i]==0 &amp;&amp; count==1)
+      {  
+         y--;
+         printf(&quot;\nProcess No[%d]\t\t%d\t\t\t%d\t\t\t%d&quot;, i+1, bt[i], sum-at[i], sum-at[i]-bt[i]);
+         wt = wt+sum-at[i]-bt[i];  
+         tat = tat+sum-at[i];
+         count =0;     
+      }  
+      if(i == NOP-1) i=0;  
+      else if(at[i+1] &lt;= sum) i++;  
+      else i=0;
+   }
+   printf(&quot;\nAverage Turn Around Time: %f&quot;, (float)tat/NOP);  
+   printf(&quot;\nAverage Waiting Time: %f\n&quot;, (float)wt/NOP);    
+}  </code></pre><script type="application/octet-stream" class="lab-bytes">I2luY2x1ZGU8c3RkaW8uaD4gIA0KICANCnZvaWQgbWFpbigpICANCnsgIA0KICAgaW50IGksIE5PUCwgc3VtID0gMCwgY291bnQ9MCwgeSwgcXVhbnQsIHd0ID0gMCwgdGF0ID0gMCwgYXRbMTBdLCBidFsxMF0sIHRlbXBbMTBdOyAgDQogICBmbG9hdCBhdmdfd3QsIGF2Z190YXQ7ICANCiAgIHByaW50ZigiRW50ZXIgdGhlIHRvdGFsIG51bWJlciBvZiBwcm9jZXNzIHRvIHNjaGVkdWxlOiAiKTsgIA0KICAgc2NhbmYoIiVkIiwgJk5PUCk7ICANCiAgIHkgPSBOT1A7DQogICBmb3IgKGkgPSAwOyBpIDwgTk9QOyBpKyspICANCiAgIHsgIA0KICAgICAgcHJpbnRmKCJcbiBFbnRlciB0aGUgQXJyaXZhbCBhbmQgQnVyc3QgdGltZSBvZiB0aGUgUHJvY2Vzc1slZF06ICIsIGkrMSk7ICANCiAgICAgIHNjYW5mKCIlZCAlZCIsICZhdFtpXSwgJmJ0W2ldKTsgIA0KICAgICAgdGVtcFtpXSA9IGJ0W2ldOw0KICAgfSAgDQogICBwcmludGYoIkVudGVyIHRoZSBUaW1lIFF1YW50dW0gZm9yIHRoZSBwcm9jZXNzOiAiKTsgIA0KICAgc2NhbmYoIiVkIiwgJnF1YW50KTsgIA0KICAgcHJpbnRmKCJcblByb2Nlc3MgTm9cdFx0QnVyc3QgVGltZVx0XHRUQVRcdFx0V2FpdGluZyBUaW1lICIpOyAgDQogICBmb3IgKHN1bSA9IDAsIGkgPSAwOyB5ICE9IDA7ICkgIA0KICAgeyAgDQogICAgICBpZiAodGVtcFtpXSA8PSBxdWFudCAmJiB0ZW1wW2ldID4gMCkNCiAgICAgIHsgIA0KICAgICAgICAgc3VtID0gc3VtICsgdGVtcFtpXTsgIA0KICAgICAgICAgdGVtcFtpXSA9IDA7ICANCiAgICAgICAgIGNvdW50PTE7ICANCiAgICAgIH0gICAgIA0KICAgICAgZWxzZSBpZih0ZW1wW2ldID4gMCkNCiAgICAgIHsgIA0KICAgICAgICAgdGVtcFtpXSA9IHRlbXBbaV0gLSBxdWFudDsgIA0KICAgICAgICAgc3VtID0gc3VtICsgcXVhbnQ7ICAgIA0KICAgICAgfSAgDQogICAgICBpZih0ZW1wW2ldPT0wICYmIGNvdW50PT0xKQ0KICAgICAgeyAgDQogICAgICAgICB5LS07DQogICAgICAgICBwcmludGYoIlxuUHJvY2VzcyBOb1slZF1cdFx0JWRcdFx0XHQlZFx0XHRcdCVkIiwgaSsxLCBidFtpXSwgc3VtLWF0W2ldLCBzdW0tYXRbaV0tYnRbaV0pOw0KICAgICAgICAgd3QgPSB3dCtzdW0tYXRbaV0tYnRbaV07ICANCiAgICAgICAgIHRhdCA9IHRhdCtzdW0tYXRbaV07DQogICAgICAgICBjb3VudCA9MDsgICAgIA0KICAgICAgfSAgDQogICAgICBpZihpID09IE5PUC0xKSBpPTA7ICANCiAgICAgIGVsc2UgaWYoYXRbaSsxXSA8PSBzdW0pIGkrKzsgIA0KICAgICAgZWxzZSBpPTA7DQogICB9DQogICBwcmludGYoIlxuQXZlcmFnZSBUdXJuIEFyb3VuZCBUaW1lOiAlZiIsIChmbG9hdCl0YXQvTk9QKTsgIA0KICAgcHJpbnRmKCJcbkF2ZXJhZ2UgV2FpdGluZyBUaW1lOiAlZlxuIiwgKGZsb2F0KXd0L05PUCk7ICAgIA0KfSAg</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra -x c &quot;Round_robin.txt&quot; -o &quot;Round_robin&quot;
+./Round_robin
+
+Sample stdin:
+3
+0 5
+0 3
+0 1
+2</code></pre><p class="lab-compile">Local GCC compile: passed · 3 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>All arrivals 0; bursts 5,3,1; q=2. Order P1 0–2,P2 2–4,P3 4–5,P1 5–7,P2 7–8,P1 8–9. CT 9,8,5; WT 4,5,4; TAT 9,8,5; averages 4.333333 and 7.333333.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Original assumes convenient arrival ordering; does not handle all idle/late arrival cases correctly, and void main is nonstandard (sample printed correct values but exited with nonzero status). Use positive quantum and bursts; stop with Ctrl+C if it stalls.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Change quantum from 2 to 1. Implement a real FIFO ready queue with idle intervals and compare.</p><label class="lab-check"><input type="checkbox" data-lab-done="round-robin"> Mark practiced</label><a href="#u1-master-12">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-priority" data-lab="3" data-find="Priority.txt Priority (supplied file is FCFS) The supplied Priority.txt is byte-identical to FCFS.txt: it reads arrival and burst only, sorts by arrival and has no priority field. scheduling"><div class="lab-kicker">Lab 3 · Unit 1 · Original course listing · 50 lines</div><h2>Priority (supplied file is FCFS)</h2><p class="lab-path">Lab-3/9.Demo of CPU Scheduling Algorithms/Priority.txt</p><p>The supplied Priority.txt is byte-identical to FCFS.txt: it reads arrival and burst only, sorts by arrival and has no priority field.</p><div class="lab-flow" aria-label="Execution trace"><span>Arrival sort</span><span aria-hidden="true" class="lab-arrow">→</span><span>No priority input</span><span aria-hidden="true" class="lab-arrow">→</span><span>Same output as FCFS</span></div><details class="lab-code" open><summary>Original source · Priority.txt</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="Priority.txt">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main()
+{
+    char pn[10][10],t[10];
+    int arr[10],bur[10],star[10],finish[10],tat[10],wt[10],i,j,n,temp;
+    int totwt = 0, tottat = 0, time = 0;
+    printf(&quot;Enter the number of processes to schedule:&quot;);
+    scanf(&quot;%d&quot;, &amp;n);
+    for (i = 0; i &lt; n; i++)
+    {
+        printf(&quot;Enter the Process Name, Arrival Time and Burst Time of the processes:&quot;);
+        scanf(&quot;%s %d %d&quot;, pn[i], &amp;arr[i], &amp;bur[i]);
+    }
+    for (i = 0; i &lt; n; i++)
+    {
+        for (j = 0; j &lt; n; j++)
+        {
+            if (arr[i] &lt; arr[j])
+            {
+	            temp = arr[i];    
+	            arr[i] = arr[j];
+	            arr[j] = temp;
+	            temp = bur[i];
+	            bur[i] = bur[j];
+	            bur[j] = temp;
+	            strcpy(t, pn[i]);
+	            strcpy(pn[i],pn[j]);
+	            strcpy(pn[j],t);
+	        }
+	    }
+    }
+    printf(&quot;\nProcessName\tArrivalTime\tBurstTime\tWaitTime\tStart\tTurnAroundTime\tFinish&quot;);
+    printf(&quot;\n-----------\t-----------\t---------\t--------\t-----\t--------------\t------&quot;);
+    for (i = 0; i &lt; n; i++)
+    {
+        star[i] = (time &lt; arr[i]) ? arr[i] : time;
+        wt[i] = star[i] - arr[i];
+        finish[i] = star[i] + bur[i];
+        tat[i] = finish[i] - arr[i];
+        time = finish[i];
+        printf(&quot;\n%s\t\t%3d\t\t%3d\t\t%3d\t\t%3d\t%6d\t\t%6d&quot;,pn[i],arr[i],bur[i],wt[i],star[i],tat[i],finish[i]);
+        totwt += wt[i];
+        tottat += tat[i];
+    }
+    printf(&quot;\n\nAverage Waiting time:%f&quot;,(float)totwt/n);
+    printf(&quot;\nAverage Turn Around Time:%f\n&quot;,(float)tottat/n);
+    return 0;
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">I2luY2x1ZGUgPHN0ZGlvLmg+DQojaW5jbHVkZSA8c3RyaW5nLmg+DQoNCmludCBtYWluKCkNCnsNCiAgICBjaGFyIHBuWzEwXVsxMF0sdFsxMF07DQogICAgaW50IGFyclsxMF0sYnVyWzEwXSxzdGFyWzEwXSxmaW5pc2hbMTBdLHRhdFsxMF0sd3RbMTBdLGksaixuLHRlbXA7DQogICAgaW50IHRvdHd0ID0gMCwgdG90dGF0ID0gMCwgdGltZSA9IDA7DQogICAgcHJpbnRmKCJFbnRlciB0aGUgbnVtYmVyIG9mIHByb2Nlc3NlcyB0byBzY2hlZHVsZToiKTsNCiAgICBzY2FuZigiJWQiLCAmbik7DQogICAgZm9yIChpID0gMDsgaSA8IG47IGkrKykNCiAgICB7DQogICAgICAgIHByaW50ZigiRW50ZXIgdGhlIFByb2Nlc3MgTmFtZSwgQXJyaXZhbCBUaW1lIGFuZCBCdXJzdCBUaW1lIG9mIHRoZSBwcm9jZXNzZXM6Iik7DQogICAgICAgIHNjYW5mKCIlcyAlZCAlZCIsIHBuW2ldLCAmYXJyW2ldLCAmYnVyW2ldKTsNCiAgICB9DQogICAgZm9yIChpID0gMDsgaSA8IG47IGkrKykNCiAgICB7DQogICAgICAgIGZvciAoaiA9IDA7IGogPCBuOyBqKyspDQogICAgICAgIHsNCiAgICAgICAgICAgIGlmIChhcnJbaV0gPCBhcnJbal0pDQogICAgICAgICAgICB7DQoJICAgICAgICAgICAgdGVtcCA9IGFycltpXTsgICAgDQoJICAgICAgICAgICAgYXJyW2ldID0gYXJyW2pdOw0KCSAgICAgICAgICAgIGFycltqXSA9IHRlbXA7DQoJICAgICAgICAgICAgdGVtcCA9IGJ1cltpXTsNCgkgICAgICAgICAgICBidXJbaV0gPSBidXJbal07DQoJICAgICAgICAgICAgYnVyW2pdID0gdGVtcDsNCgkgICAgICAgICAgICBzdHJjcHkodCwgcG5baV0pOw0KCSAgICAgICAgICAgIHN0cmNweShwbltpXSxwbltqXSk7DQoJICAgICAgICAgICAgc3RyY3B5KHBuW2pdLHQpOw0KCSAgICAgICAgfQ0KCSAgICB9DQogICAgfQ0KICAgIHByaW50ZigiXG5Qcm9jZXNzTmFtZVx0QXJyaXZhbFRpbWVcdEJ1cnN0VGltZVx0V2FpdFRpbWVcdFN0YXJ0XHRUdXJuQXJvdW5kVGltZVx0RmluaXNoIik7DQogICAgcHJpbnRmKCJcbi0tLS0tLS0tLS0tXHQtLS0tLS0tLS0tLVx0LS0tLS0tLS0tXHQtLS0tLS0tLVx0LS0tLS1cdC0tLS0tLS0tLS0tLS0tXHQtLS0tLS0iKTsNCiAgICBmb3IgKGkgPSAwOyBpIDwgbjsgaSsrKQ0KICAgIHsNCiAgICAgICAgc3RhcltpXSA9ICh0aW1lIDwgYXJyW2ldKSA/IGFycltpXSA6IHRpbWU7DQogICAgICAgIHd0W2ldID0gc3RhcltpXSAtIGFycltpXTsNCiAgICAgICAgZmluaXNoW2ldID0gc3RhcltpXSArIGJ1cltpXTsNCiAgICAgICAgdGF0W2ldID0gZmluaXNoW2ldIC0gYXJyW2ldOw0KICAgICAgICB0aW1lID0gZmluaXNoW2ldOw0KICAgICAgICBwcmludGYoIlxuJXNcdFx0JTNkXHRcdCUzZFx0XHQlM2RcdFx0JTNkXHQlNmRcdFx0JTZkIixwbltpXSxhcnJbaV0sYnVyW2ldLHd0W2ldLHN0YXJbaV0sdGF0W2ldLGZpbmlzaFtpXSk7DQogICAgICAgIHRvdHd0ICs9IHd0W2ldOw0KICAgICAgICB0b3R0YXQgKz0gdGF0W2ldOw0KICAgIH0NCiAgICBwcmludGYoIlxuXG5BdmVyYWdlIFdhaXRpbmcgdGltZTolZiIsKGZsb2F0KXRvdHd0L24pOw0KICAgIHByaW50ZigiXG5BdmVyYWdlIFR1cm4gQXJvdW5kIFRpbWU6JWZcbiIsKGZsb2F0KXRvdHRhdC9uKTsNCiAgICByZXR1cm4gMDsNCn0NCg==</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra -x c &quot;Priority.txt&quot; -o &quot;Priority&quot;
+./Priority
+
+Sample stdin:
+3
+P1 0 5
+P2 1 3
+P3 2 1</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>With the FCFS sample, output is identical. This is not priority scheduling.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Source mistake preserved deliberately; do not memorize this listing as priority scheduling.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Add an explicit priority per process, select the highest-priority arrived unfinished process at dispatch, and define tie-breaking. See the Learn priority lesson.</p><label class="lab-check"><input type="checkbox" data-lab-done="priority"> Mark practiced</label><a href="#u1-master-12">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-demo-pipe" data-lab="4" data-find="demo_pipe.c Ordinary pipe: parent → child pipe(fd) creates read end fd[0] and write end fd[1]. fork inherits both ends. Parent closes read end, writes Greetings plus NUL, closes write end and waits. Child closes write end, reads and prints. ipc"><div class="lab-kicker">Lab 4 · Unit 2 · Original course listing · 61 lines</div><h2>Ordinary pipe: parent → child</h2><p class="lab-path">Lab_4/demo_pipe.c</p><p>pipe(fd) creates read end fd[0] and write end fd[1]. fork inherits both ends. Parent closes read end, writes Greetings plus NUL, closes write end and waits. Child closes write end, reads and prints.</p><div class="lab-flow" aria-label="Execution trace"><span>Parent writes fd[1]</span><span aria-hidden="true" class="lab-arrow">→</span><span>Kernel pipe buffer</span><span aria-hidden="true" class="lab-arrow">→</span><span>Child reads fd[0]</span></div><details class="lab-code" open><summary>Original source · demo_pipe.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="demo_pipe.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// Program to demo pipes
+
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/types.h&gt;
+#include &lt;sys/wait.h&gt;
+
+#define BUFFER_SIZE 25
+#define READ_END 0
+#define WRITE_END 1
+
+int main()
+{
+	char write_msg[BUFFER_SIZE] = &quot;Greetings&quot;;
+	char read_msg[BUFFER_SIZE] = &quot;&quot;;
+	int fd[2];
+	pid_t  pid;
+
+	// create a pipe 
+	if (pipe(fd) == -1) 
+	{
+		printf(&quot;Pipe failed\n&quot;);
+		return 1;
+	}
+
+	// fork a child process 
+	pid = fork();
+
+	if (pid &gt; 0)  // parent process
+	{	
+		/* close the unused end of the pipe */
+		close(fd[READ_END]);
+
+		/* write to the pipe */
+		write(fd[WRITE_END], write_msg, strlen(write_msg)+1);
+
+		/* close the write end of the pipe */
+		close(fd[WRITE_END]);
+
+		wait(NULL);
+	}
+	else if (pid == 0)  // child process 
+	{
+		/* close the unused end of the pipe */
+		close(fd[WRITE_END]);
+
+		/* read from the pipe */
+		read(fd[READ_END], read_msg, BUFFER_SIZE);
+		printf(&quot;child process read -%s\n&quot;, read_msg);
+
+		/* close the write end of the pipe */
+		close(fd[READ_END]);
+	}
+	else //error while forking
+	{ 
+		printf(&quot;Fork failed\n&quot;);
+		return 1;
+	}
+
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gUHJvZ3JhbSB0byBkZW1vIHBpcGVzCgojaW5jbHVkZSA8c3RkaW8uaD4KI2luY2x1ZGUgPHN0cmluZy5oPgojaW5jbHVkZSA8dW5pc3RkLmg+CiNpbmNsdWRlIDxzeXMvdHlwZXMuaD4KI2luY2x1ZGUgPHN5cy93YWl0Lmg+CgojZGVmaW5lIEJVRkZFUl9TSVpFIDI1CiNkZWZpbmUgUkVBRF9FTkQgMAojZGVmaW5lIFdSSVRFX0VORCAxCgppbnQgbWFpbigpCnsKCWNoYXIgd3JpdGVfbXNnW0JVRkZFUl9TSVpFXSA9ICJHcmVldGluZ3MiOwoJY2hhciByZWFkX21zZ1tCVUZGRVJfU0laRV0gPSAiIjsKCWludCBmZFsyXTsKCXBpZF90ICBwaWQ7CgoJLy8gY3JlYXRlIGEgcGlwZSAKCWlmIChwaXBlKGZkKSA9PSAtMSkgCgl7CgkJcHJpbnRmKCJQaXBlIGZhaWxlZFxuIik7CgkJcmV0dXJuIDE7Cgl9CgoJLy8gZm9yayBhIGNoaWxkIHByb2Nlc3MgCglwaWQgPSBmb3JrKCk7CgoJaWYgKHBpZCA+IDApICAvLyBwYXJlbnQgcHJvY2VzcwoJewkKCQkvKiBjbG9zZSB0aGUgdW51c2VkIGVuZCBvZiB0aGUgcGlwZSAqLwoJCWNsb3NlKGZkW1JFQURfRU5EXSk7CgoJCS8qIHdyaXRlIHRvIHRoZSBwaXBlICovCgkJd3JpdGUoZmRbV1JJVEVfRU5EXSwgd3JpdGVfbXNnLCBzdHJsZW4od3JpdGVfbXNnKSsxKTsKCgkJLyogY2xvc2UgdGhlIHdyaXRlIGVuZCBvZiB0aGUgcGlwZSAqLwoJCWNsb3NlKGZkW1dSSVRFX0VORF0pOwoKCQl3YWl0KE5VTEwpOwoJfQoJZWxzZSBpZiAocGlkID09IDApICAvLyBjaGlsZCBwcm9jZXNzIAoJewoJCS8qIGNsb3NlIHRoZSB1bnVzZWQgZW5kIG9mIHRoZSBwaXBlICovCgkJY2xvc2UoZmRbV1JJVEVfRU5EXSk7CgoJCS8qIHJlYWQgZnJvbSB0aGUgcGlwZSAqLwoJCXJlYWQoZmRbUkVBRF9FTkRdLCByZWFkX21zZywgQlVGRkVSX1NJWkUpOwoJCXByaW50ZigiY2hpbGQgcHJvY2VzcyByZWFkIC0lc1xuIiwgcmVhZF9tc2cpOwoKCQkvKiBjbG9zZSB0aGUgd3JpdGUgZW5kIG9mIHRoZSBwaXBlICovCgkJY2xvc2UoZmRbUkVBRF9FTkRdKTsKCX0KCWVsc2UgLy9lcnJvciB3aGlsZSBmb3JraW5nCgl7IAoJCXByaW50ZigiRm9yayBmYWlsZWRcbiIpOwoJCXJldHVybiAxOwoJfQoKfQo=</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;demo_pipe.c&quot; -o &quot;demo_pipe&quot;
+./demo_pipe</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>child process read -Greetings</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Example assumes a short successful transfer; production code must handle partial transfers and errors.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Change the message. Explain why closing unused ends matters for EOF. Use read/write return counts for longer messages.</p><label class="lab-check"><input type="checkbox" data-lab-done="demo-pipe"> Mark practiced</label><a href="#u2-master-04">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-fifo-read" data-lab="4" data-find="fifo_read.c Named pipe: reader mkfifo creates /tmp/myfifo; open(O_RDONLY) blocks until a writer connects. read receives the payload, printf displays it and close releases the descriptor. ipc"><div class="lab-kicker">Lab 4 · Unit 2 · Original course listing · 32 lines</div><h2>Named pipe: reader</h2><p class="lab-path">Lab_4/fifo_read.c</p><p>mkfifo creates /tmp/myfifo; open(O_RDONLY) blocks until a writer connects. read receives the payload, printf displays it and close releases the descriptor.</p><div class="lab-flow" aria-label="Execution trace"><span>Writer</span><span aria-hidden="true" class="lab-arrow">→</span><span>/tmp/myfifo</span><span aria-hidden="true" class="lab-arrow">→</span><span>Reader: read()</span></div><details class="lab-code" open><summary>Original source · fifo_read.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="fifo_read.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// Program to demo FIFO - read 
+
+#include &lt;stdio.h&gt; 
+#include &lt;string.h&gt; 
+#include &lt;fcntl.h&gt; 
+#include &lt;sys/stat.h&gt; 
+#include &lt;sys/types.h&gt; 
+#include &lt;unistd.h&gt; 
+  
+#define BUFFER_SIZE 100
+
+int main() 
+{ 
+    int fd1; 
+    char buff[BUFFER_SIZE] = &quot;&quot;;
+
+    // FIFO file path 
+    char myfifo[BUFFER_SIZE] = &quot;/tmp/myfifo&quot;; 
+       
+    // Creating a named file(FIFO) 
+    mkfifo(myfifo, 0666); 
+                 
+    // First open in read only and read 
+    fd1 = open(myfifo, O_RDONLY); 
+    read(fd1, buff, BUFFER_SIZE); 
+                               
+    // Print the read string and close 
+    printf(&quot;Information read: %s&quot;, buff); 
+    close(fd1); 
+                                             
+    return 0; 
+} 
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gUHJvZ3JhbSB0byBkZW1vIEZJRk8gLSByZWFkIAoKI2luY2x1ZGUgPHN0ZGlvLmg+IAojaW5jbHVkZSA8c3RyaW5nLmg+IAojaW5jbHVkZSA8ZmNudGwuaD4gCiNpbmNsdWRlIDxzeXMvc3RhdC5oPiAKI2luY2x1ZGUgPHN5cy90eXBlcy5oPiAKI2luY2x1ZGUgPHVuaXN0ZC5oPiAKICAKI2RlZmluZSBCVUZGRVJfU0laRSAxMDAKCmludCBtYWluKCkgCnsgCiAgICBpbnQgZmQxOyAKICAgIGNoYXIgYnVmZltCVUZGRVJfU0laRV0gPSAiIjsKCiAgICAvLyBGSUZPIGZpbGUgcGF0aCAKICAgIGNoYXIgbXlmaWZvW0JVRkZFUl9TSVpFXSA9ICIvdG1wL215ZmlmbyI7IAogICAgICAgCiAgICAvLyBDcmVhdGluZyBhIG5hbWVkIGZpbGUoRklGTykgCiAgICBta2ZpZm8obXlmaWZvLCAwNjY2KTsgCiAgICAgICAgICAgICAgICAgCiAgICAvLyBGaXJzdCBvcGVuIGluIHJlYWQgb25seSBhbmQgcmVhZCAKICAgIGZkMSA9IG9wZW4obXlmaWZvLCBPX1JET05MWSk7IAogICAgcmVhZChmZDEsIGJ1ZmYsIEJVRkZFUl9TSVpFKTsgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgIC8vIFByaW50IHRoZSByZWFkIHN0cmluZyBhbmQgY2xvc2UgCiAgICBwcmludGYoIkluZm9ybWF0aW9uIHJlYWQ6ICVzIiwgYnVmZik7IAogICAgY2xvc2UoZmQxKTsgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgcmV0dXJuIDA7IAp9IAo=</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;fifo_read.c&quot; -o &quot;fifo_read&quot;
+Terminal 1: ./fifo_read
+Terminal 2: ./fifo_write (enter hello)
+After both finish, remove your own FIFO if needed.</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Reader blocks until writer opens the FIFO; then Information read: hello (if hello was entered).</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Fixed /tmp name can collide; use an isolated environment or unique private directory. Remove only your own FIFO after both close. The code does not check failures.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Run reader and writer in separate terminals. Reverse startup order and observe blocking.</p><label class="lab-check"><input type="checkbox" data-lab-done="fifo-read"> Mark practiced</label><a href="#u2-master-04">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-fifo-write" data-lab="4" data-find="fifo_write.c Named pipe: writer Read stdin into buff, create /tmp/myfifo, open write-only (waits for reader), write the NUL-terminated message and close. The final sleep is unrelated to delivery. ipc"><div class="lab-kicker">Lab 4 · Unit 2 · Original course listing · 34 lines</div><h2>Named pipe: writer</h2><p class="lab-path">Lab_4/fifo_write.c</p><p>Read stdin into buff, create /tmp/myfifo, open write-only (waits for reader), write the NUL-terminated message and close. The final sleep is unrelated to delivery.</p><div class="lab-flow" aria-label="Execution trace"><span>stdin</span><span aria-hidden="true" class="lab-arrow">→</span><span>Writer: write()</span><span aria-hidden="true" class="lab-arrow">→</span><span>FIFO → reader</span></div><details class="lab-code" open><summary>Original source · fifo_write.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="fifo_write.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// Program to demo FIFO - write 
+
+#include &lt;stdio.h&gt; 
+#include &lt;string.h&gt; 
+#include &lt;fcntl.h&gt; 
+#include &lt;sys/stat.h&gt; 
+#include &lt;sys/types.h&gt; 
+#include &lt;unistd.h&gt; 
+   
+#define BUFFER_SIZE 100
+
+int main() 
+{ 
+    int fd; 
+    char buff[BUFFER_SIZE] = &quot;&quot;;
+
+    // FIFO file path 
+    char myfifo[BUFFER_SIZE] = &quot;/tmp/myfifo&quot;; 
+                     
+    printf(&quot;Enter the message to be passed\n&quot;);
+    read(0, buff, BUFFER_SIZE); 
+
+    // Creating a named file(FIFO) 
+    mkfifo(myfifo, 0666); 
+                              
+    fd = open(myfifo, O_WRONLY); 
+                                    
+    // Write the input to FIFO and close it 
+    write(fd, buff, strlen(buff)+1); 
+    close(fd); 
+
+    sleep(100);
+    return 0; 
+} 
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gUHJvZ3JhbSB0byBkZW1vIEZJRk8gLSB3cml0ZSAKCiNpbmNsdWRlIDxzdGRpby5oPiAKI2luY2x1ZGUgPHN0cmluZy5oPiAKI2luY2x1ZGUgPGZjbnRsLmg+IAojaW5jbHVkZSA8c3lzL3N0YXQuaD4gCiNpbmNsdWRlIDxzeXMvdHlwZXMuaD4gCiNpbmNsdWRlIDx1bmlzdGQuaD4gCiAgIAojZGVmaW5lIEJVRkZFUl9TSVpFIDEwMAoKaW50IG1haW4oKSAKeyAKICAgIGludCBmZDsgCiAgICBjaGFyIGJ1ZmZbQlVGRkVSX1NJWkVdID0gIiI7CgogICAgLy8gRklGTyBmaWxlIHBhdGggCiAgICBjaGFyIG15Zmlmb1tCVUZGRVJfU0laRV0gPSAiL3RtcC9teWZpZm8iOyAKICAgICAgICAgICAgICAgICAgICAgCiAgICBwcmludGYoIkVudGVyIHRoZSBtZXNzYWdlIHRvIGJlIHBhc3NlZFxuIik7CiAgICByZWFkKDAsIGJ1ZmYsIEJVRkZFUl9TSVpFKTsgCgogICAgLy8gQ3JlYXRpbmcgYSBuYW1lZCBmaWxlKEZJRk8pIAogICAgbWtmaWZvKG15ZmlmbywgMDY2Nik7IAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgIGZkID0gb3BlbihteWZpZm8sIE9fV1JPTkxZKTsgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgLy8gV3JpdGUgdGhlIGlucHV0IHRvIEZJRk8gYW5kIGNsb3NlIGl0IAogICAgd3JpdGUoZmQsIGJ1ZmYsIHN0cmxlbihidWZmKSsxKTsgCiAgICBjbG9zZShmZCk7IAoKICAgIHNsZWVwKDEwMCk7CiAgICByZXR1cm4gMDsgCn0gCg==</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;fifo_write.c&quot; -o &quot;fifo_write&quot;
+Terminal 1: ./fifo_read
+Terminal 2: ./fifo_write (enter hello; Ctrl+C after delivery)</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Writer prompts Enter the message to be passed; reader receives the text. Writer sleeps 100 seconds after sending.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Do not enter 100+ bytes: read may fill buff without a NUL, making strlen unsafe. Fixed /tmp path and unchecked errors; stop the sleeping writer after delivery.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Send a short line to fifo_read; remove the sleep in a copy and compare.</p><label class="lab-check"><input type="checkbox" data-lab-done="fifo-write"> Mark practiced</label><a href="#u2-master-04">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-server-socket" data-lab="4" data-find="Server-Socket.txt UNIX domain socket: server socket → unlink old path → bind → listen → accept; read request, write reply, close both descriptors, unlink socket. accept blocks until a client connects. ipc"><div class="lab-kicker">Lab 4 · Unit 2 · Original course listing · 52 lines</div><h2>UNIX domain socket: server</h2><p class="lab-path">Lab_4/Server-Socket.txt</p><p>socket → unlink old path → bind → listen → accept; read request, write reply, close both descriptors, unlink socket. accept blocks until a client connects.</p><div class="lab-flow" aria-label="Execution trace"><span>bind → listen</span><span aria-hidden="true" class="lab-arrow">→</span><span>accept → read</span><span aria-hidden="true" class="lab-arrow">→</span><span>write → close → unlink</span></div><details class="lab-code" open><summary>Original source · Server-Socket.txt</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="Server-Socket.txt">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/socket.h&gt;
+#include &lt;sys/un.h&gt;
+
+#define SOCKET_PATH &quot;/tmp/mysocket&quot;
+
+int main()
+{
+    int server_fd, client_fd;
+    struct sockaddr_un addr;
+    char buffer[100];
+
+    // Create socket
+    server_fd = socket(AF_UNIX, SOCK_STREAM, 0);
+
+    // Configure socket address
+    addr.sun_family = AF_UNIX;
+    strcpy(addr.sun_path, SOCKET_PATH);
+
+    // Remove old socket file if it exists
+    unlink(SOCKET_PATH);
+
+    // Bind socket
+    bind(server_fd, (struct sockaddr *)&amp;addr, sizeof(addr));
+
+    // Listen for client
+    listen(server_fd, 5);
+
+    printf(&quot;Server is waiting...\n&quot;);
+
+    // Accept client connection
+    client_fd = accept(server_fd, NULL, NULL);
+
+    // Read message from client
+    read(client_fd, buffer, sizeof(buffer));
+    printf(&quot;Message from Client: %s\n&quot;, buffer);
+
+    // Send reply
+    strcpy(buffer, &quot;Hello Client&quot;);
+    write(client_fd, buffer, strlen(buffer) + 1);
+
+    // Close sockets
+    close(client_fd);
+    close(server_fd);
+
+    // Remove socket file
+    unlink(SOCKET_PATH);
+
+    return 0;
+}</code></pre><script type="application/octet-stream" class="lab-bytes">I2luY2x1ZGUgPHN0ZGlvLmg+DQojaW5jbHVkZSA8c3RyaW5nLmg+DQojaW5jbHVkZSA8dW5pc3RkLmg+DQojaW5jbHVkZSA8c3lzL3NvY2tldC5oPg0KI2luY2x1ZGUgPHN5cy91bi5oPg0KDQojZGVmaW5lIFNPQ0tFVF9QQVRIICIvdG1wL215c29ja2V0Ig0KDQppbnQgbWFpbigpDQp7DQogICAgaW50IHNlcnZlcl9mZCwgY2xpZW50X2ZkOw0KICAgIHN0cnVjdCBzb2NrYWRkcl91biBhZGRyOw0KICAgIGNoYXIgYnVmZmVyWzEwMF07DQoNCiAgICAvLyBDcmVhdGUgc29ja2V0DQogICAgc2VydmVyX2ZkID0gc29ja2V0KEFGX1VOSVgsIFNPQ0tfU1RSRUFNLCAwKTsNCg0KICAgIC8vIENvbmZpZ3VyZSBzb2NrZXQgYWRkcmVzcw0KICAgIGFkZHIuc3VuX2ZhbWlseSA9IEFGX1VOSVg7DQogICAgc3RyY3B5KGFkZHIuc3VuX3BhdGgsIFNPQ0tFVF9QQVRIKTsNCg0KICAgIC8vIFJlbW92ZSBvbGQgc29ja2V0IGZpbGUgaWYgaXQgZXhpc3RzDQogICAgdW5saW5rKFNPQ0tFVF9QQVRIKTsNCg0KICAgIC8vIEJpbmQgc29ja2V0DQogICAgYmluZChzZXJ2ZXJfZmQsIChzdHJ1Y3Qgc29ja2FkZHIgKikmYWRkciwgc2l6ZW9mKGFkZHIpKTsNCg0KICAgIC8vIExpc3RlbiBmb3IgY2xpZW50DQogICAgbGlzdGVuKHNlcnZlcl9mZCwgNSk7DQoNCiAgICBwcmludGYoIlNlcnZlciBpcyB3YWl0aW5nLi4uXG4iKTsNCg0KICAgIC8vIEFjY2VwdCBjbGllbnQgY29ubmVjdGlvbg0KICAgIGNsaWVudF9mZCA9IGFjY2VwdChzZXJ2ZXJfZmQsIE5VTEwsIE5VTEwpOw0KDQogICAgLy8gUmVhZCBtZXNzYWdlIGZyb20gY2xpZW50DQogICAgcmVhZChjbGllbnRfZmQsIGJ1ZmZlciwgc2l6ZW9mKGJ1ZmZlcikpOw0KICAgIHByaW50ZigiTWVzc2FnZSBmcm9tIENsaWVudDogJXNcbiIsIGJ1ZmZlcik7DQoNCiAgICAvLyBTZW5kIHJlcGx5DQogICAgc3RyY3B5KGJ1ZmZlciwgIkhlbGxvIENsaWVudCIpOw0KICAgIHdyaXRlKGNsaWVudF9mZCwgYnVmZmVyLCBzdHJsZW4oYnVmZmVyKSArIDEpOw0KDQogICAgLy8gQ2xvc2Ugc29ja2V0cw0KICAgIGNsb3NlKGNsaWVudF9mZCk7DQogICAgY2xvc2Uoc2VydmVyX2ZkKTsNCg0KICAgIC8vIFJlbW92ZSBzb2NrZXQgZmlsZQ0KICAgIHVubGluayhTT0NLRVRfUEFUSCk7DQoNCiAgICByZXR1cm4gMDsNCn0=</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra -x c &quot;Server-Socket.txt&quot; -o &quot;Server-Socket&quot;
+Terminal 1: ./Server-Socket
+Terminal 2: ./Client-Socket</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Server is waiting... then Message from Client: Hello Server.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Use a private temporary directory instead of a fixed /tmp path; unlink removes an existing entry. Only run in an isolated lab with no conflicting socket. Handle all errors in production.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Start server, inspect with ss -xl, run client, observe cleanup.</p><label class="lab-check"><input type="checkbox" data-lab-done="server-socket"> Mark practiced</label><a href="#u2-master-05">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-client-socket" data-lab="4" data-find="Client-Socket.txt UNIX domain socket: client socket(AF_UNIX,SOCK_STREAM,0) creates a local stream endpoint. connect targets /tmp/mysocket; write sends Hello Server, read receives Hello Client, then close. ipc"><div class="lab-kicker">Lab 4 · Unit 2 · Original course listing · 37 lines</div><h2>UNIX domain socket: client</h2><p class="lab-path">Lab_4/Client-Socket.txt</p><p>socket(AF_UNIX,SOCK_STREAM,0) creates a local stream endpoint. connect targets /tmp/mysocket; write sends Hello Server, read receives Hello Client, then close.</p><div class="lab-flow" aria-label="Execution trace"><span>connect</span><span aria-hidden="true" class="lab-arrow">→</span><span>Hello Server →</span><span aria-hidden="true" class="lab-arrow">→</span><span>← Hello Client</span></div><details class="lab-code" open><summary>Original source · Client-Socket.txt</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="Client-Socket.txt">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/socket.h&gt;
+#include &lt;sys/un.h&gt;
+
+#define SOCKET_PATH &quot;/tmp/mysocket&quot;
+
+int main()
+{
+    int sockfd;
+    struct sockaddr_un addr;
+    char buffer[100];
+
+    // Create socket
+    sockfd = socket(AF_UNIX, SOCK_STREAM, 0);
+
+    // Configure socket address
+    addr.sun_family = AF_UNIX;
+    strcpy(addr.sun_path, SOCKET_PATH);
+
+    // Connect to server
+    connect(sockfd, (struct sockaddr *)&amp;addr, sizeof(addr));
+
+    // Send message
+    strcpy(buffer, &quot;Hello Server&quot;);
+    write(sockfd, buffer, strlen(buffer) + 1);
+
+    // Receive reply
+    read(sockfd, buffer, sizeof(buffer));
+    printf(&quot;Reply from Server: %s\n&quot;, buffer);
+
+    // Close socket
+    close(sockfd);
+
+    return 0;
+}</code></pre><script type="application/octet-stream" class="lab-bytes">I2luY2x1ZGUgPHN0ZGlvLmg+DQojaW5jbHVkZSA8c3RyaW5nLmg+DQojaW5jbHVkZSA8dW5pc3RkLmg+DQojaW5jbHVkZSA8c3lzL3NvY2tldC5oPg0KI2luY2x1ZGUgPHN5cy91bi5oPg0KDQojZGVmaW5lIFNPQ0tFVF9QQVRIICIvdG1wL215c29ja2V0Ig0KDQppbnQgbWFpbigpDQp7DQogICAgaW50IHNvY2tmZDsNCiAgICBzdHJ1Y3Qgc29ja2FkZHJfdW4gYWRkcjsNCiAgICBjaGFyIGJ1ZmZlclsxMDBdOw0KDQogICAgLy8gQ3JlYXRlIHNvY2tldA0KICAgIHNvY2tmZCA9IHNvY2tldChBRl9VTklYLCBTT0NLX1NUUkVBTSwgMCk7DQoNCiAgICAvLyBDb25maWd1cmUgc29ja2V0IGFkZHJlc3MNCiAgICBhZGRyLnN1bl9mYW1pbHkgPSBBRl9VTklYOw0KICAgIHN0cmNweShhZGRyLnN1bl9wYXRoLCBTT0NLRVRfUEFUSCk7DQoNCiAgICAvLyBDb25uZWN0IHRvIHNlcnZlcg0KICAgIGNvbm5lY3Qoc29ja2ZkLCAoc3RydWN0IHNvY2thZGRyICopJmFkZHIsIHNpemVvZihhZGRyKSk7DQoNCiAgICAvLyBTZW5kIG1lc3NhZ2UNCiAgICBzdHJjcHkoYnVmZmVyLCAiSGVsbG8gU2VydmVyIik7DQogICAgd3JpdGUoc29ja2ZkLCBidWZmZXIsIHN0cmxlbihidWZmZXIpICsgMSk7DQoNCiAgICAvLyBSZWNlaXZlIHJlcGx5DQogICAgcmVhZChzb2NrZmQsIGJ1ZmZlciwgc2l6ZW9mKGJ1ZmZlcikpOw0KICAgIHByaW50ZigiUmVwbHkgZnJvbSBTZXJ2ZXI6ICVzXG4iLCBidWZmZXIpOw0KDQogICAgLy8gQ2xvc2Ugc29ja2V0DQogICAgY2xvc2Uoc29ja2ZkKTsNCg0KICAgIHJldHVybiAwOw0KfQ==</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra -x c &quot;Client-Socket.txt&quot; -o &quot;Client-Socket&quot;
+Terminal 1: ./Server-Socket
+Terminal 2: ./Client-Socket</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Reply from Server: Hello Client (when server is running).</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>The source lacks connect/read/write error checks and assumes complete NUL-terminated messages; do not run against an unrelated socket path.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Start server first, then client in another terminal. Change the greeting and inspect server output.</p><label class="lab-check"><input type="checkbox" data-lab-done="client-socket"> Mark practiced</label><a href="#u2-master-05">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-demo-threads" data-lab="5" data-find="demo_threads.c Pthreads: local, static and global main creates one thread then immediately joins it, repeated three times. Local l is new each invocation; static s and global g persist. No concurrent increments because each join finishes before next create. threads"><div class="lab-kicker">Lab 5 · Unit 2 · Original course listing · 45 lines</div><h2>Pthreads: local, static and global</h2><p class="lab-path">Lab_5/demo_threads.c</p><p>main creates one thread then immediately joins it, repeated three times. Local l is new each invocation; static s and global g persist. No concurrent increments because each join finishes before next create.</p><div class="lab-flow" aria-label="Execution trace"><span>Create T1 → join</span><span aria-hidden="true" class="lab-arrow">→</span><span>Create T2 → join</span><span aria-hidden="true" class="lab-arrow">→</span><span>Create T3 → join</span></div><details class="lab-code" open><summary>Original source · demo_threads.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="demo_threads.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// program to demo threads
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;pthread.h&gt;
+
+// create a global variable which will be changed in the threads
+int g = 0;
+
+// The function to be executed by all threads
+void *myThreadFunction(void *vargp)
+{
+    // Store the value argument passed to this thread
+    int *myid = (int *)vargp;
+
+    // Let us create a static variable to observe its changes
+    static int s = 0;
+
+    // Let us create a local variable to observe its changes
+    int l = 0;
+    
+    // Change local, static and global variables
+    ++l; ++s; ++g;
+
+    // Print the argument, static and global variables
+    printf(&quot;Thread ID: %d, Local: %d, Static: %d, Global: %d\n&quot;, *myid, l, s, g);
+
+    pthread_exit(NULL);
+}
+
+int main()
+{
+    int i;
+    pthread_t tid;
+
+    // Let us create three threads
+    for (i = 0; i &lt; 3; i++)
+    {
+	pthread_create(&amp;tid, NULL, myThreadFunction, (void *)&amp;tid);
+        pthread_join(tid, NULL);
+    }
+
+    printf(&quot;In main()\n&quot;);
+    return 0;
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gcHJvZ3JhbSB0byBkZW1vIHRocmVhZHMKI2luY2x1ZGUgPHN0ZGlvLmg+CiNpbmNsdWRlIDxzdGRsaWIuaD4KI2luY2x1ZGUgPHVuaXN0ZC5oPgojaW5jbHVkZSA8cHRocmVhZC5oPgoKLy8gY3JlYXRlIGEgZ2xvYmFsIHZhcmlhYmxlIHdoaWNoIHdpbGwgYmUgY2hhbmdlZCBpbiB0aGUgdGhyZWFkcwppbnQgZyA9IDA7CgovLyBUaGUgZnVuY3Rpb24gdG8gYmUgZXhlY3V0ZWQgYnkgYWxsIHRocmVhZHMKdm9pZCAqbXlUaHJlYWRGdW5jdGlvbih2b2lkICp2YXJncCkKewogICAgLy8gU3RvcmUgdGhlIHZhbHVlIGFyZ3VtZW50IHBhc3NlZCB0byB0aGlzIHRocmVhZAogICAgaW50ICpteWlkID0gKGludCAqKXZhcmdwOwoKICAgIC8vIExldCB1cyBjcmVhdGUgYSBzdGF0aWMgdmFyaWFibGUgdG8gb2JzZXJ2ZSBpdHMgY2hhbmdlcwogICAgc3RhdGljIGludCBzID0gMDsKCiAgICAvLyBMZXQgdXMgY3JlYXRlIGEgbG9jYWwgdmFyaWFibGUgdG8gb2JzZXJ2ZSBpdHMgY2hhbmdlcwogICAgaW50IGwgPSAwOwogICAgCiAgICAvLyBDaGFuZ2UgbG9jYWwsIHN0YXRpYyBhbmQgZ2xvYmFsIHZhcmlhYmxlcwogICAgKytsOyArK3M7ICsrZzsKCiAgICAvLyBQcmludCB0aGUgYXJndW1lbnQsIHN0YXRpYyBhbmQgZ2xvYmFsIHZhcmlhYmxlcwogICAgcHJpbnRmKCJUaHJlYWQgSUQ6ICVkLCBMb2NhbDogJWQsIFN0YXRpYzogJWQsIEdsb2JhbDogJWRcbiIsICpteWlkLCBsLCBzLCBnKTsKCiAgICBwdGhyZWFkX2V4aXQoTlVMTCk7Cn0KCmludCBtYWluKCkKewogICAgaW50IGk7CiAgICBwdGhyZWFkX3QgdGlkOwoKICAgIC8vIExldCB1cyBjcmVhdGUgdGhyZWUgdGhyZWFkcwogICAgZm9yIChpID0gMDsgaSA8IDM7IGkrKykKICAgIHsKCXB0aHJlYWRfY3JlYXRlKCZ0aWQsIE5VTEwsIG15VGhyZWFkRnVuY3Rpb24sICh2b2lkICopJnRpZCk7CiAgICAgICAgcHRocmVhZF9qb2luKHRpZCwgTlVMTCk7CiAgICB9CgogICAgcHJpbnRmKCJJbiBtYWluKClcbiIpOwogICAgcmV0dXJuIDA7Cn0K</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;demo_threads.c&quot; -o &quot;demo_threads&quot; -pthread
+./demo_threads</code></pre><p class="lab-compile">Local GCC compile: passed · 1 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Local=1 every time; Static/Global=1,2,3; then In main(). The printed ID is not reliable.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Casting pthread_t* to int* and dereferencing is nonportable and may violate aliasing; not a valid thread ID technique. Removing joins introduces races without synchronization.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Use pthread_self() and an appropriate platform-specific display, or pass an independent int index. Move joins after creates only after protecting shared counters.</p><label class="lab-check"><input type="checkbox" data-lab-done="demo-threads"> Mark practiced</label><a href="#u2-master-09">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-demo-threads-tb" data-lab="5" data-find="demo_threads_tb.c Textbook thread: summation main checks argc, initializes attributes, creates runner with argv[1], joins it, then reads global sum. runner sums 1..upper and exits. threads"><div class="lab-kicker">Lab 5 · Unit 2 · Original course listing · 49 lines</div><h2>Textbook thread: summation</h2><p class="lab-path">Lab_5/demo_threads_tb.c</p><p>main checks argc, initializes attributes, creates runner with argv[1], joins it, then reads global sum. runner sums 1..upper and exits.</p><div class="lab-flow" aria-label="Execution trace"><span>main: pthread_create</span><span aria-hidden="true" class="lab-arrow">→</span><span>runner: sum 1…5</span><span aria-hidden="true" class="lab-arrow">→</span><span>join → sum=15</span></div><details class="lab-code" open><summary>Original source · demo_threads_tb.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="demo_threads_tb.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// Sample program provided in the text book to demo threads
+
+#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int sum; /* this data is shared by the thread(s) */
+
+void *runner(void *param); /* threads call this function */
+
+int main(int argc, char *argv[])
+{
+	pthread_t tid; /* the thread identifier */
+	pthread_attr_t attr; /* set of thread attributes */
+
+	if (argc != 2) 
+	{
+		fprintf(stderr,&quot;usage: a.out &lt;integer value&gt;\n&quot;);
+		return -1;
+	}
+
+	if (atoi(argv[1]) &lt; 0) 
+	{
+		fprintf(stderr,&quot;%d must be &gt;= 0\n&quot;,atoi(argv[1]));
+		return -1;
+	}
+
+	/* get the default attributes */
+	pthread_attr_init(&amp;attr);
+
+	/* create the thread */
+	pthread_create(&amp;tid,&amp;attr,runner,argv[1]);
+
+	/* wait for the thread to exit */
+	pthread_join(tid,NULL);
+	printf(&quot;sum = %d\n&quot;,sum);
+}
+
+/* The thread will begin control in this function */
+void *runner(void *param)
+{
+	int i, upper = atoi(param);
+	sum = 0;
+
+	for (i = 1; i &lt;= upper; i++)
+		sum += i;
+
+	pthread_exit(0);
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gU2FtcGxlIHByb2dyYW0gcHJvdmlkZWQgaW4gdGhlIHRleHQgYm9vayB0byBkZW1vIHRocmVhZHMKCiNpbmNsdWRlIDxwdGhyZWFkLmg+CiNpbmNsdWRlIDxzdGRpby5oPgojaW5jbHVkZSA8c3RkbGliLmg+CgppbnQgc3VtOyAvKiB0aGlzIGRhdGEgaXMgc2hhcmVkIGJ5IHRoZSB0aHJlYWQocykgKi8KCnZvaWQgKnJ1bm5lcih2b2lkICpwYXJhbSk7IC8qIHRocmVhZHMgY2FsbCB0aGlzIGZ1bmN0aW9uICovCgppbnQgbWFpbihpbnQgYXJnYywgY2hhciAqYXJndltdKQp7CglwdGhyZWFkX3QgdGlkOyAvKiB0aGUgdGhyZWFkIGlkZW50aWZpZXIgKi8KCXB0aHJlYWRfYXR0cl90IGF0dHI7IC8qIHNldCBvZiB0aHJlYWQgYXR0cmlidXRlcyAqLwoKCWlmIChhcmdjICE9IDIpIAoJewoJCWZwcmludGYoc3RkZXJyLCJ1c2FnZTogYS5vdXQgPGludGVnZXIgdmFsdWU+XG4iKTsKCQlyZXR1cm4gLTE7Cgl9CgoJaWYgKGF0b2koYXJndlsxXSkgPCAwKSAKCXsKCQlmcHJpbnRmKHN0ZGVyciwiJWQgbXVzdCBiZSA+PSAwXG4iLGF0b2koYXJndlsxXSkpOwoJCXJldHVybiAtMTsKCX0KCgkvKiBnZXQgdGhlIGRlZmF1bHQgYXR0cmlidXRlcyAqLwoJcHRocmVhZF9hdHRyX2luaXQoJmF0dHIpOwoKCS8qIGNyZWF0ZSB0aGUgdGhyZWFkICovCglwdGhyZWFkX2NyZWF0ZSgmdGlkLCZhdHRyLHJ1bm5lcixhcmd2WzFdKTsKCgkvKiB3YWl0IGZvciB0aGUgdGhyZWFkIHRvIGV4aXQgKi8KCXB0aHJlYWRfam9pbih0aWQsTlVMTCk7CglwcmludGYoInN1bSA9ICVkXG4iLHN1bSk7Cn0KCi8qIFRoZSB0aHJlYWQgd2lsbCBiZWdpbiBjb250cm9sIGluIHRoaXMgZnVuY3Rpb24gKi8Kdm9pZCAqcnVubmVyKHZvaWQgKnBhcmFtKQp7CglpbnQgaSwgdXBwZXIgPSBhdG9pKHBhcmFtKTsKCXN1bSA9IDA7CgoJZm9yIChpID0gMTsgaSA8PSB1cHBlcjsgaSsrKQoJCXN1bSArPSBpOwoKCXB0aHJlYWRfZXhpdCgwKTsKfQo=</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;demo_threads_tb.c&quot; -o &quot;demo_threads_tb&quot; -pthread
+./demo_threads_tb 5</code></pre><p class="lab-compile">Local GCC compile: passed · 0 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>./demo_threads_tb 5 → sum = 15; missing argument prints usage.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>atoi does not validate malformed input; int sum can overflow. Destroy attributes after use.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Try 10, verify n(n+1)/2. Use strtol and check bounds in a robust variant.</p><label class="lab-check"><input type="checkbox" data-lab-done="demo-threads-tb"> Mark practiced</label><a href="#u2-master-09">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-demo-mutex" data-lab="6" data-find="demo_mutex.c Mutex-protected critical section Two threads share counter. Each acquires lock, increments counter, prints start/finish around a busy loop, unlocks. main joins and destroys the mutex. sync"><div class="lab-kicker">Lab 6 · Unit 2 · Original course listing · 63 lines</div><h2>Mutex-protected critical section</h2><p class="lab-path">Lab_6/demo_mutex.c</p><p>Two threads share counter. Each acquires lock, increments counter, prints start/finish around a busy loop, unlocks. main joins and destroys the mutex.</p><div class="lab-flow" aria-label="Execution trace"><span>lock</span><span aria-hidden="true" class="lab-arrow">→</span><span>counter + protected work</span><span aria-hidden="true" class="lab-arrow">→</span><span>unlock → next thread</span></div><details class="lab-code" open><summary>Original source · demo_mutex.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="demo_mutex.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>//Program to demo mutex
+
+#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;unistd.h&gt;
+
+pthread_t tid[2];
+int counter;
+pthread_mutex_t lock;
+
+void *thread_function(void *arg)
+{
+    pthread_mutex_lock(&amp;lock);
+
+    unsigned long i = 0;
+    counter += 1;
+    printf(&quot;\n Job %d has started\n&quot;, counter);
+
+    for (i = 0; i &lt; (0xFFFFFFFF); i++)
+	;
+
+    printf(&quot;\n Job %d has finished\n&quot;, counter);
+
+    pthread_mutex_unlock(&amp;lock);
+
+    return NULL;
+}
+
+int main(void)
+{
+    int i = 0;
+    int error;
+
+    if (pthread_mutex_init(&amp;lock, NULL) != 0) 
+    {
+       printf(&quot;\n mutex init has failed\n&quot;);
+       return 1;
+    }
+
+    while (i &lt; 2) 
+    {
+       error = pthread_create(&amp;(tid[i]), NULL, &amp;thread_function, NULL);
+       
+       if (error != 0)
+          printf(&quot;\nThread can&#x27;t be created :[%s]&quot;, strerror(error));
+							
+       i++;
+    }
+
+    pthread_join(tid[0], NULL);
+    pthread_join(tid[1], NULL);
+
+    pthread_mutex_destroy(&amp;lock);
+
+    return 0;
+}
+
+
+
+
+
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly9Qcm9ncmFtIHRvIGRlbW8gbXV0ZXgKCiNpbmNsdWRlIDxwdGhyZWFkLmg+CiNpbmNsdWRlIDxzdGRpby5oPgojaW5jbHVkZSA8c3RkbGliLmg+CiNpbmNsdWRlIDxzdHJpbmcuaD4KI2luY2x1ZGUgPHVuaXN0ZC5oPgoKcHRocmVhZF90IHRpZFsyXTsKaW50IGNvdW50ZXI7CnB0aHJlYWRfbXV0ZXhfdCBsb2NrOwoKdm9pZCAqdGhyZWFkX2Z1bmN0aW9uKHZvaWQgKmFyZykKewogICAgcHRocmVhZF9tdXRleF9sb2NrKCZsb2NrKTsKCiAgICB1bnNpZ25lZCBsb25nIGkgPSAwOwogICAgY291bnRlciArPSAxOwogICAgcHJpbnRmKCJcbiBKb2IgJWQgaGFzIHN0YXJ0ZWRcbiIsIGNvdW50ZXIpOwoKICAgIGZvciAoaSA9IDA7IGkgPCAoMHhGRkZGRkZGRik7IGkrKykKCTsKCiAgICBwcmludGYoIlxuIEpvYiAlZCBoYXMgZmluaXNoZWRcbiIsIGNvdW50ZXIpOwoKICAgIHB0aHJlYWRfbXV0ZXhfdW5sb2NrKCZsb2NrKTsKCiAgICByZXR1cm4gTlVMTDsKfQoKaW50IG1haW4odm9pZCkKewogICAgaW50IGkgPSAwOwogICAgaW50IGVycm9yOwoKICAgIGlmIChwdGhyZWFkX211dGV4X2luaXQoJmxvY2ssIE5VTEwpICE9IDApIAogICAgewogICAgICAgcHJpbnRmKCJcbiBtdXRleCBpbml0IGhhcyBmYWlsZWRcbiIpOwogICAgICAgcmV0dXJuIDE7CiAgICB9CgogICAgd2hpbGUgKGkgPCAyKSAKICAgIHsKICAgICAgIGVycm9yID0gcHRocmVhZF9jcmVhdGUoJih0aWRbaV0pLCBOVUxMLCAmdGhyZWFkX2Z1bmN0aW9uLCBOVUxMKTsKICAgICAgIAogICAgICAgaWYgKGVycm9yICE9IDApCiAgICAgICAgICBwcmludGYoIlxuVGhyZWFkIGNhbid0IGJlIGNyZWF0ZWQgOlslc10iLCBzdHJlcnJvcihlcnJvcikpOwoJCQkJCQkJCiAgICAgICBpKys7CiAgICB9CgogICAgcHRocmVhZF9qb2luKHRpZFswXSwgTlVMTCk7CiAgICBwdGhyZWFkX2pvaW4odGlkWzFdLCBOVUxMKTsKCiAgICBwdGhyZWFkX211dGV4X2Rlc3Ryb3koJmxvY2spOwoKICAgIHJldHVybiAwOwp9CgoKCgoK</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;demo_mutex.c&quot; -o &quot;demo_mutex&quot; -pthread
+./demo_mutex</code></pre><p class="lab-compile">Local GCC compile: passed · 1 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Job 1 has started → Job 1 has finished → Job 2 has started → Job 2 has finished; which thread wins is variable.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>0xFFFFFFFF loop iterations can be very slow without optimization. Unsynchronized counter access is a C data race; not a guaranteed result.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Lab guide: remove lock/unlock in a copy, compare output. Use a much shorter busy loop for testing.</p><label class="lab-check"><input type="checkbox" data-lab-done="demo-mutex"> Mark practiced</label><a href="#u2-master-14">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-demo-semaphore-1" data-lab="6" data-find="demo_semaphore_1.c Binary semaphore sem_init(...,0,1) sets one permit shared among threads in the process. sem_wait acquires it, thread sleeps in critical section, sem_post releases it. main starts t2 two seconds after t1. sync"><div class="lab-kicker">Lab 6 · Unit 2 · Original course listing · 44 lines</div><h2>Binary semaphore</h2><p class="lab-path">Lab_6/demo_semaphore_1.c</p><p>sem_init(...,0,1) sets one permit shared among threads in the process. sem_wait acquires it, thread sleeps in critical section, sem_post releases it. main starts t2 two seconds after t1.</p><div class="lab-flow" aria-label="Execution trace"><span>1 permit</span><span aria-hidden="true" class="lab-arrow">→</span><span>wait → critical section</span><span aria-hidden="true" class="lab-arrow">→</span><span>post → permit restored</span></div><details class="lab-code" open><summary>Original source · demo_semaphore_1.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="demo_semaphore_1.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// Program to demonstrate semaphores
+
+#include &lt;stdio.h&gt;
+#include &lt;pthread.h&gt;
+#include &lt;semaphore.h&gt;
+#include &lt;unistd.h&gt;
+
+sem_t mutex;
+
+void *my_thread(void *arg)
+{
+   //wait
+   sem_wait(&amp;mutex);
+
+   printf(&quot;\nEntered...\n&quot;);
+
+   //critical section
+   sleep(4);
+					
+   //signal
+   printf(&quot;\nExiting...\n&quot;);
+
+   sem_post(&amp;mutex);
+}
+
+int main()
+{
+    pthread_t t1,t2;
+
+    sem_init(&amp;mutex, 0, 1);
+
+    pthread_create(&amp;t1, NULL, my_thread, NULL);
+	
+    sleep(2);
+	
+    pthread_create(&amp;t2, NULL, my_thread, NULL);
+	
+    pthread_join(t1, NULL);
+    pthread_join(t2, NULL);
+	
+    sem_destroy(&amp;mutex);
+	
+    return 0;
+}	
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gUHJvZ3JhbSB0byBkZW1vbnN0cmF0ZSBzZW1hcGhvcmVzCgojaW5jbHVkZSA8c3RkaW8uaD4KI2luY2x1ZGUgPHB0aHJlYWQuaD4KI2luY2x1ZGUgPHNlbWFwaG9yZS5oPgojaW5jbHVkZSA8dW5pc3RkLmg+CgpzZW1fdCBtdXRleDsKCnZvaWQgKm15X3RocmVhZCh2b2lkICphcmcpCnsKICAgLy93YWl0CiAgIHNlbV93YWl0KCZtdXRleCk7CgogICBwcmludGYoIlxuRW50ZXJlZC4uLlxuIik7CgogICAvL2NyaXRpY2FsIHNlY3Rpb24KICAgc2xlZXAoNCk7CgkJCQkJCiAgIC8vc2lnbmFsCiAgIHByaW50ZigiXG5FeGl0aW5nLi4uXG4iKTsKCiAgIHNlbV9wb3N0KCZtdXRleCk7Cn0KCmludCBtYWluKCkKewogICAgcHRocmVhZF90IHQxLHQyOwoKICAgIHNlbV9pbml0KCZtdXRleCwgMCwgMSk7CgogICAgcHRocmVhZF9jcmVhdGUoJnQxLCBOVUxMLCBteV90aHJlYWQsIE5VTEwpOwoJCiAgICBzbGVlcCgyKTsKCQogICAgcHRocmVhZF9jcmVhdGUoJnQyLCBOVUxMLCBteV90aHJlYWQsIE5VTEwpOwoJCiAgICBwdGhyZWFkX2pvaW4odDEsIE5VTEwpOwogICAgcHRocmVhZF9qb2luKHQyLCBOVUxMKTsKCQogICAgc2VtX2Rlc3Ryb3koJm11dGV4KTsKCQogICAgcmV0dXJuIDA7Cn0JCg==</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;demo_semaphore_1.c&quot; -o &quot;demo_semaphore_1&quot; -pthread
+./demo_semaphore_1</code></pre><p class="lab-compile">Local GCC compile: passed · 2 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Entered → Exiting → Entered → Exiting (under successful semaphore calls).</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Worker should return NULL or call pthread_exit; original falls off a non-void function. Handle interrupted sem_wait.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Lab guide: change initial value from 1 to 2; the second thread can enter while the first is inside.</p><label class="lab-check"><input type="checkbox" data-lab-done="demo-semaphore-1"> Mark practiced</label><a href="#u2-master-15">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-demo-semaphore-2" data-lab="6" data-find="demo_semaphore_2.c Unsynchronized character output Two threads loop through lowercase and uppercase strings; each putchar/fflush then sleeps 2 seconds. There is no application-level synchronization around the sequence. sync"><div class="lab-kicker">Lab 6 · Unit 2 · Original course listing · 49 lines</div><h2>Unsynchronized character output</h2><p class="lab-path">Lab_6/demo_semaphore_2.c</p><p>Two threads loop through lowercase and uppercase strings; each putchar/fflush then sleeps 2 seconds. There is no application-level synchronization around the sequence.</p><div class="lab-flow" aria-label="Execution trace"><span>Thread a…h</span><span aria-hidden="true" class="lab-arrow">→</span><span>Scheduler interleaves</span><span aria-hidden="true" class="lab-arrow">→</span><span>Thread A…H</span></div><details class="lab-code" open><summary>Original source · demo_semaphore_2.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="demo_semaphore_2.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// Program to demonstrate semaphores
+
+#include &lt;stdio.h&gt;
+#include &lt;pthread.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;string.h&gt;
+
+void *my_thread_1(void *arg)
+{
+   char s[] = &quot;abcdefgh&quot;;
+   int l = strlen(s);
+
+   for(int i = 0; i &lt; l; ++i)
+   {
+      putchar(s[i]);
+      fflush(stdout); 
+      sleep(2);
+   }
+}
+
+void *my_thread_2(void *arg)
+{
+   char s[] = &quot;ABCDEFGH&quot;;
+   int l = strlen(s);
+
+   for(int i = 0; i &lt; l; ++i)
+   {
+      putchar(s[i]);
+      fflush(stdout); 
+      sleep(2);
+   }
+}
+
+int main()
+{
+    pthread_t t1,t2;
+
+    pthread_create(&amp;t1, NULL, my_thread_1, NULL);
+	
+    //sleep(2);
+	
+    pthread_create(&amp;t2, NULL, my_thread_2, NULL);
+	
+    pthread_join(t1, NULL);
+    pthread_join(t2, NULL);
+	
+    printf(&quot;\n&quot;);    
+    return 0;
+}	
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gUHJvZ3JhbSB0byBkZW1vbnN0cmF0ZSBzZW1hcGhvcmVzCgojaW5jbHVkZSA8c3RkaW8uaD4KI2luY2x1ZGUgPHB0aHJlYWQuaD4KI2luY2x1ZGUgPHVuaXN0ZC5oPgojaW5jbHVkZSA8c3RyaW5nLmg+Cgp2b2lkICpteV90aHJlYWRfMSh2b2lkICphcmcpCnsKICAgY2hhciBzW10gPSAiYWJjZGVmZ2giOwogICBpbnQgbCA9IHN0cmxlbihzKTsKCiAgIGZvcihpbnQgaSA9IDA7IGkgPCBsOyArK2kpCiAgIHsKICAgICAgcHV0Y2hhcihzW2ldKTsKICAgICAgZmZsdXNoKHN0ZG91dCk7IAogICAgICBzbGVlcCgyKTsKICAgfQp9Cgp2b2lkICpteV90aHJlYWRfMih2b2lkICphcmcpCnsKICAgY2hhciBzW10gPSAiQUJDREVGR0giOwogICBpbnQgbCA9IHN0cmxlbihzKTsKCiAgIGZvcihpbnQgaSA9IDA7IGkgPCBsOyArK2kpCiAgIHsKICAgICAgcHV0Y2hhcihzW2ldKTsKICAgICAgZmZsdXNoKHN0ZG91dCk7IAogICAgICBzbGVlcCgyKTsKICAgfQp9CgppbnQgbWFpbigpCnsKICAgIHB0aHJlYWRfdCB0MSx0MjsKCiAgICBwdGhyZWFkX2NyZWF0ZSgmdDEsIE5VTEwsIG15X3RocmVhZF8xLCBOVUxMKTsKCQogICAgLy9zbGVlcCgyKTsKCQogICAgcHRocmVhZF9jcmVhdGUoJnQyLCBOVUxMLCBteV90aHJlYWRfMiwgTlVMTCk7CgkKICAgIHB0aHJlYWRfam9pbih0MSwgTlVMTCk7CiAgICBwdGhyZWFkX2pvaW4odDIsIE5VTEwpOwoJCiAgICBwcmludGYoIlxuIik7ICAgIAogICAgcmV0dXJuIDA7Cn0JCg==</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;demo_semaphore_2.c&quot; -o &quot;demo_semaphore_2&quot; -pthread
+./demo_semaphore_2</code></pre><p class="lab-compile">Local GCC compile: passed · 4 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Possible aAbBcCdDeEfFgGhH, but order is not fixed; within each thread its own characters retain order.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>About 16 seconds. Worker functions should return NULL. No fixed output order.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Lab guide: run more than once and record interleavings. Compare demo_semaphore_3.</p><label class="lab-check"><input type="checkbox" data-lab-done="demo-semaphore-2"> Mark practiced</label><a href="#u2-master-15">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-demo-semaphore-3" data-lab="6" data-find="demo_semaphore_3.c Semaphore-protected character output Both workers call sem_wait before printing one character and sleeping, then sem_post. Each critical section protects one character, not the entire string. sync"><div class="lab-kicker">Lab 6 · Unit 2 · Original course listing · 70 lines</div><h2>Semaphore-protected character output</h2><p class="lab-path">Lab_6/demo_semaphore_3.c</p><p>Both workers call sem_wait before printing one character and sleeping, then sem_post. Each critical section protects one character, not the entire string.</p><div class="lab-flow" aria-label="Execution trace"><span>wait</span><span aria-hidden="true" class="lab-arrow">→</span><span>print 1 char + sleep</span><span aria-hidden="true" class="lab-arrow">→</span><span>post; order variable</span></div><details class="lab-code" open><summary>Original source · demo_semaphore_3.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="demo_semaphore_3.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// Program to demonstrate semaphores
+
+#include &lt;stdio.h&gt;
+#include &lt;pthread.h&gt;
+#include &lt;semaphore.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;string.h&gt;
+
+sem_t mutex;
+
+void *my_thread_1(void *arg)
+{
+   char s[] = &quot;abcdefgh&quot;;
+   int l = strlen(s);
+
+   for(int i = 0; i &lt; l; ++i)
+   {
+      //wait
+      sem_wait(&amp;mutex);
+
+      //critical section
+      putchar(s[i]);
+      fflush(stdout); 
+      sleep(2);
+					
+      //signal
+      sem_post(&amp;mutex);
+   }
+}
+
+void *my_thread_2(void *arg)
+{
+   char s[] = &quot;ABCDEFGH&quot;;
+   int l = strlen(s);
+
+   for(int i = 0; i &lt; l; ++i)
+   {
+      //wait
+      sem_wait(&amp;mutex);
+
+      //critical section
+      putchar(s[i]);
+      fflush(stdout); 
+      sleep(2);
+					
+      //signal
+      sem_post(&amp;mutex);
+   }
+}
+
+int main()
+{
+    pthread_t t1,t2;
+
+    sem_init(&amp;mutex, 0, 1);
+
+    pthread_create(&amp;t1, NULL, my_thread_1, NULL);
+	
+    //sleep(2);
+	
+    pthread_create(&amp;t2, NULL, my_thread_2, NULL);
+	
+    pthread_join(t1, NULL);
+    pthread_join(t2, NULL);
+	
+    sem_destroy(&amp;mutex);
+
+    printf(&quot;\n&quot;);    
+    return 0;
+}	
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gUHJvZ3JhbSB0byBkZW1vbnN0cmF0ZSBzZW1hcGhvcmVzCgojaW5jbHVkZSA8c3RkaW8uaD4KI2luY2x1ZGUgPHB0aHJlYWQuaD4KI2luY2x1ZGUgPHNlbWFwaG9yZS5oPgojaW5jbHVkZSA8dW5pc3RkLmg+CiNpbmNsdWRlIDxzdHJpbmcuaD4KCnNlbV90IG11dGV4OwoKdm9pZCAqbXlfdGhyZWFkXzEodm9pZCAqYXJnKQp7CiAgIGNoYXIgc1tdID0gImFiY2RlZmdoIjsKICAgaW50IGwgPSBzdHJsZW4ocyk7CgogICBmb3IoaW50IGkgPSAwOyBpIDwgbDsgKytpKQogICB7CiAgICAgIC8vd2FpdAogICAgICBzZW1fd2FpdCgmbXV0ZXgpOwoKICAgICAgLy9jcml0aWNhbCBzZWN0aW9uCiAgICAgIHB1dGNoYXIoc1tpXSk7CiAgICAgIGZmbHVzaChzdGRvdXQpOyAKICAgICAgc2xlZXAoMik7CgkJCQkJCiAgICAgIC8vc2lnbmFsCiAgICAgIHNlbV9wb3N0KCZtdXRleCk7CiAgIH0KfQoKdm9pZCAqbXlfdGhyZWFkXzIodm9pZCAqYXJnKQp7CiAgIGNoYXIgc1tdID0gIkFCQ0RFRkdIIjsKICAgaW50IGwgPSBzdHJsZW4ocyk7CgogICBmb3IoaW50IGkgPSAwOyBpIDwgbDsgKytpKQogICB7CiAgICAgIC8vd2FpdAogICAgICBzZW1fd2FpdCgmbXV0ZXgpOwoKICAgICAgLy9jcml0aWNhbCBzZWN0aW9uCiAgICAgIHB1dGNoYXIoc1tpXSk7CiAgICAgIGZmbHVzaChzdGRvdXQpOyAKICAgICAgc2xlZXAoMik7CgkJCQkJCiAgICAgIC8vc2lnbmFsCiAgICAgIHNlbV9wb3N0KCZtdXRleCk7CiAgIH0KfQoKaW50IG1haW4oKQp7CiAgICBwdGhyZWFkX3QgdDEsdDI7CgogICAgc2VtX2luaXQoJm11dGV4LCAwLCAxKTsKCiAgICBwdGhyZWFkX2NyZWF0ZSgmdDEsIE5VTEwsIG15X3RocmVhZF8xLCBOVUxMKTsKCQogICAgLy9zbGVlcCgyKTsKCQogICAgcHRocmVhZF9jcmVhdGUoJnQyLCBOVUxMLCBteV90aHJlYWRfMiwgTlVMTCk7CgkKICAgIHB0aHJlYWRfam9pbih0MSwgTlVMTCk7CiAgICBwdGhyZWFkX2pvaW4odDIsIE5VTEwpOwoJCiAgICBzZW1fZGVzdHJveSgmbXV0ZXgpOwoKICAgIHByaW50ZigiXG4iKTsgICAgCiAgICByZXR1cm4gMDsKfQkK</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;demo_semaphore_3.c&quot; -o &quot;demo_semaphore_3&quot; -pthread
+./demo_semaphore_3</code></pre><p class="lab-compile">Local GCC compile: passed · 4 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>One character operation at a time, but lowercase/uppercase ordering remains nondeterministic.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>About 32 seconds. Semaphore alone does not guarantee alternation or fairness. Workers should return NULL.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Lab guide: compare to unsynchronized demo. Move wait/post outside the loop in a copy to protect the entire string.</p><label class="lab-check"><input type="checkbox" data-lab-done="demo-semaphore-3"> Mark practiced</label><a href="#u2-master-15">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-demo-deadlock" data-lab="6" data-find="demo_deadlock.c Deadlock: conflicting lock order Thread 1 locks first_mutex and then attempts second_mutex. Thread 2 locks second_mutex and then attempts first_mutex. Both sleep after acquiring their first mutex, making circular wait likely. main joins both. deadlock"><div class="lab-kicker">Lab 6 · Unit 2 · Original course listing · 81 lines</div><h2>Deadlock: conflicting lock order</h2><p class="lab-path">Lab_6/demo_deadlock.c</p><p>Thread 1 locks first_mutex and then attempts second_mutex. Thread 2 locks second_mutex and then attempts first_mutex. Both sleep after acquiring their first mutex, making circular wait likely. main joins both.</p><div class="lab-flow" aria-label="Execution trace"><span>T1 holds M1 → waits M2</span><span aria-hidden="true" class="lab-arrow">→</span><span>Circular wait ↻</span><span aria-hidden="true" class="lab-arrow">→</span><span>T2 holds M2 → waits M1</span></div><details class="lab-code" open><summary>Original source · demo_deadlock.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="demo_deadlock.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// Program to demo deadlock
+
+#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;unistd.h&gt;
+
+pthread_t tid1, tid2;
+pthread_mutex_t first_mutex, second_mutex;
+
+
+/* thread one runs this function */
+void *do_work_one(void *param)
+{
+    pthread_mutex_lock(&amp;first_mutex);
+    sleep(5);
+    pthread_mutex_lock(&amp;second_mutex);
+
+    printf(&quot;Entering thread 1 \n&quot;);
+    sleep(5);
+    printf(&quot;Exiting thread 1 \n&quot;);
+
+    pthread_mutex_unlock(&amp;second_mutex);
+    sleep(5);
+    pthread_mutex_unlock(&amp;first_mutex);
+    pthread_exit(0);
+}
+
+/* thread two runs this function */
+void *do_work_two(void *param)
+{
+    pthread_mutex_lock(&amp;second_mutex);
+    sleep(5);
+    pthread_mutex_lock(&amp;first_mutex);
+    
+    printf(&quot;Entering thread 2 \n&quot;);
+    sleep(5);
+    printf(&quot;Exiting thread 2 \n&quot;);
+ 
+    pthread_mutex_unlock(&amp;first_mutex);
+    sleep(5);
+    pthread_mutex_unlock(&amp;second_mutex);
+    pthread_exit(0);
+}
+
+int main(void)
+{
+
+    int error;
+
+    if (pthread_mutex_init(&amp;first_mutex, NULL) != 0) 
+    {
+       printf(&quot;\n first mutex init has failed\n&quot;);
+       return 1;
+    }
+
+    if (pthread_mutex_init(&amp;second_mutex, NULL) != 0) 
+    {
+       printf(&quot;\n second mutex init has failed\n&quot;);
+       return 1;
+    }
+
+    error = pthread_create(&amp;tid1, NULL, &amp;do_work_one, NULL);
+       
+    if (error != 0)
+       printf(&quot;\n First thread can&#x27;t be created :[%s]&quot;, strerror(error));
+							
+    error = pthread_create(&amp;tid2, NULL, &amp;do_work_two, NULL);
+       
+    if (error != 0)
+       printf(&quot;\n Second thread can&#x27;t be created :[%s]&quot;, strerror(error));
+ 
+    pthread_join(tid1, NULL);
+    pthread_join(tid2, NULL);
+
+    pthread_mutex_destroy(&amp;first_mutex);
+    pthread_mutex_destroy(&amp;second_mutex);
+
+    return 0;
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gUHJvZ3JhbSB0byBkZW1vIGRlYWRsb2NrDQoNCiNpbmNsdWRlIDxwdGhyZWFkLmg+DQojaW5jbHVkZSA8c3RkaW8uaD4NCiNpbmNsdWRlIDxzdGRsaWIuaD4NCiNpbmNsdWRlIDxzdHJpbmcuaD4NCiNpbmNsdWRlIDx1bmlzdGQuaD4NCg0KcHRocmVhZF90IHRpZDEsIHRpZDI7DQpwdGhyZWFkX211dGV4X3QgZmlyc3RfbXV0ZXgsIHNlY29uZF9tdXRleDsNCg0KDQovKiB0aHJlYWQgb25lIHJ1bnMgdGhpcyBmdW5jdGlvbiAqLw0Kdm9pZCAqZG9fd29ya19vbmUodm9pZCAqcGFyYW0pDQp7DQogICAgcHRocmVhZF9tdXRleF9sb2NrKCZmaXJzdF9tdXRleCk7DQogICAgc2xlZXAoNSk7DQogICAgcHRocmVhZF9tdXRleF9sb2NrKCZzZWNvbmRfbXV0ZXgpOw0KDQogICAgcHJpbnRmKCJFbnRlcmluZyB0aHJlYWQgMSBcbiIpOw0KICAgIHNsZWVwKDUpOw0KICAgIHByaW50ZigiRXhpdGluZyB0aHJlYWQgMSBcbiIpOw0KDQogICAgcHRocmVhZF9tdXRleF91bmxvY2soJnNlY29uZF9tdXRleCk7DQogICAgc2xlZXAoNSk7DQogICAgcHRocmVhZF9tdXRleF91bmxvY2soJmZpcnN0X211dGV4KTsNCiAgICBwdGhyZWFkX2V4aXQoMCk7DQp9DQoNCi8qIHRocmVhZCB0d28gcnVucyB0aGlzIGZ1bmN0aW9uICovDQp2b2lkICpkb193b3JrX3R3byh2b2lkICpwYXJhbSkNCnsNCiAgICBwdGhyZWFkX211dGV4X2xvY2soJnNlY29uZF9tdXRleCk7DQogICAgc2xlZXAoNSk7DQogICAgcHRocmVhZF9tdXRleF9sb2NrKCZmaXJzdF9tdXRleCk7DQogICAgDQogICAgcHJpbnRmKCJFbnRlcmluZyB0aHJlYWQgMiBcbiIpOw0KICAgIHNsZWVwKDUpOw0KICAgIHByaW50ZigiRXhpdGluZyB0aHJlYWQgMiBcbiIpOw0KIA0KICAgIHB0aHJlYWRfbXV0ZXhfdW5sb2NrKCZmaXJzdF9tdXRleCk7DQogICAgc2xlZXAoNSk7DQogICAgcHRocmVhZF9tdXRleF91bmxvY2soJnNlY29uZF9tdXRleCk7DQogICAgcHRocmVhZF9leGl0KDApOw0KfQ0KDQppbnQgbWFpbih2b2lkKQ0Kew0KDQogICAgaW50IGVycm9yOw0KDQogICAgaWYgKHB0aHJlYWRfbXV0ZXhfaW5pdCgmZmlyc3RfbXV0ZXgsIE5VTEwpICE9IDApIA0KICAgIHsNCiAgICAgICBwcmludGYoIlxuIGZpcnN0IG11dGV4IGluaXQgaGFzIGZhaWxlZFxuIik7DQogICAgICAgcmV0dXJuIDE7DQogICAgfQ0KDQogICAgaWYgKHB0aHJlYWRfbXV0ZXhfaW5pdCgmc2Vjb25kX211dGV4LCBOVUxMKSAhPSAwKSANCiAgICB7DQogICAgICAgcHJpbnRmKCJcbiBzZWNvbmQgbXV0ZXggaW5pdCBoYXMgZmFpbGVkXG4iKTsNCiAgICAgICByZXR1cm4gMTsNCiAgICB9DQoNCiAgICBlcnJvciA9IHB0aHJlYWRfY3JlYXRlKCZ0aWQxLCBOVUxMLCAmZG9fd29ya19vbmUsIE5VTEwpOw0KICAgICAgIA0KICAgIGlmIChlcnJvciAhPSAwKQ0KICAgICAgIHByaW50ZigiXG4gRmlyc3QgdGhyZWFkIGNhbid0IGJlIGNyZWF0ZWQgOlslc10iLCBzdHJlcnJvcihlcnJvcikpOw0KCQkJCQkJCQ0KICAgIGVycm9yID0gcHRocmVhZF9jcmVhdGUoJnRpZDIsIE5VTEwsICZkb193b3JrX3R3bywgTlVMTCk7DQogICAgICAgDQogICAgaWYgKGVycm9yICE9IDApDQogICAgICAgcHJpbnRmKCJcbiBTZWNvbmQgdGhyZWFkIGNhbid0IGJlIGNyZWF0ZWQgOlslc10iLCBzdHJlcnJvcihlcnJvcikpOw0KIA0KICAgIHB0aHJlYWRfam9pbih0aWQxLCBOVUxMKTsNCiAgICBwdGhyZWFkX2pvaW4odGlkMiwgTlVMTCk7DQoNCiAgICBwdGhyZWFkX211dGV4X2Rlc3Ryb3koJmZpcnN0X211dGV4KTsNCiAgICBwdGhyZWFkX211dGV4X2Rlc3Ryb3koJnNlY29uZF9tdXRleCk7DQoNCiAgICByZXR1cm4gMDsNCn0NCg==</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;demo_deadlock.c&quot; -o &quot;demo_deadlock&quot; -pthread
+timeout 12s ./demo_deadlock</code></pre><p class="lab-compile">Local GCC compile: passed · 2 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>Program may hang with neither entering its protected section. T1 holds M1, waits M2; T2 holds M2, waits M1.</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Intentional hang: use timeout 12s ./demo_deadlock or Ctrl+C. Scheduling can affect whether deadlock manifests.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Lab guide: identify mutual exclusion, hold and wait, no preemption and circular wait. Compare prevention example.</p><label class="lab-check"><input type="checkbox" data-lab-done="demo-deadlock"> Mark practiced</label><a href="#u2-master-19">↗ Related Learn lesson</a></div></article><article class="lab-card" id="lab-demo-deadlock-prevention" data-lab="6" data-find="demo_deadlock_prevention.c Deadlock prevention: consistent lock order Both threads acquire first_mutex then second_mutex. Only one can hold first_mutex at a time; no circular wait between these two locks. Each releases second then first. deadlock"><div class="lab-kicker">Lab 6 · Unit 2 · Original course listing · 81 lines</div><h2>Deadlock prevention: consistent lock order</h2><p class="lab-path">Lab_6/demo_deadlock_prevention.c</p><p>Both threads acquire first_mutex then second_mutex. Only one can hold first_mutex at a time; no circular wait between these two locks. Each releases second then first.</p><div class="lab-flow" aria-label="Execution trace"><span>T1 / T2 request M1</span><span aria-hidden="true" class="lab-arrow">→</span><span>Holder gets M2</span><span aria-hidden="true" class="lab-arrow">→</span><span>Release M2 → M1</span></div><details class="lab-code" open><summary>Original source · demo_deadlock_prevention.c</summary><div class="lab-toolbar"><button type="button" class="pill" data-lab-copy>Copy code</button><button type="button" class="pill" data-lab-download data-filename="demo_deadlock_prevention.c">Download original</button><span class="lab-status" aria-live="polite"></span></div><pre class="lab-listing"><code>// Program to demo deadlock prevention by changing the order of resources being locked
+
+#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;unistd.h&gt;
+
+pthread_t tid1, tid2;
+pthread_mutex_t first_mutex, second_mutex;
+
+
+/* thread one runs this function */
+void *do_work_one(void *param)
+{
+    pthread_mutex_lock(&amp;first_mutex);
+    sleep(5);
+    pthread_mutex_lock(&amp;second_mutex);
+
+    printf(&quot;Entering thread 1 \n&quot;);
+    sleep(5);
+    printf(&quot;Exiting thread 1 \n&quot;);
+
+    pthread_mutex_unlock(&amp;second_mutex);
+    sleep(5);
+    pthread_mutex_unlock(&amp;first_mutex);
+    pthread_exit(0);
+}
+
+/* thread two runs this function */
+void *do_work_two(void *param)
+{
+    pthread_mutex_lock(&amp;first_mutex);
+    sleep(5);
+    pthread_mutex_lock(&amp;second_mutex);
+    
+    printf(&quot;Entering thread 2 \n&quot;);
+    sleep(5);
+    printf(&quot;Exiting thread 2 \n&quot;);
+ 
+    pthread_mutex_unlock(&amp;second_mutex);
+    sleep(5);
+    pthread_mutex_unlock(&amp;first_mutex);
+    pthread_exit(0);
+}
+
+int main(void)
+{
+
+    int error;
+
+    if (pthread_mutex_init(&amp;first_mutex, NULL) != 0) 
+    {
+       printf(&quot;\n first mutex init has failed\n&quot;);
+       return 1;
+    }
+
+    if (pthread_mutex_init(&amp;second_mutex, NULL) != 0) 
+    {
+       printf(&quot;\n second mutex init has failed\n&quot;);
+       return 1;
+    }
+
+    error = pthread_create(&amp;tid1, NULL, &amp;do_work_one, NULL);
+       
+    if (error != 0)
+       printf(&quot;\n First thread can&#x27;t be created :[%s]&quot;, strerror(error));
+							
+    error = pthread_create(&amp;tid2, NULL, &amp;do_work_two, NULL);
+       
+    if (error != 0)
+       printf(&quot;\n Second thread can&#x27;t be created :[%s]&quot;, strerror(error));
+ 
+    pthread_join(tid1, NULL);
+    pthread_join(tid2, NULL);
+
+    pthread_mutex_destroy(&amp;first_mutex);
+    pthread_mutex_destroy(&amp;second_mutex);
+
+    return 0;
+}
+</code></pre><script type="application/octet-stream" class="lab-bytes">Ly8gUHJvZ3JhbSB0byBkZW1vIGRlYWRsb2NrIHByZXZlbnRpb24gYnkgY2hhbmdpbmcgdGhlIG9yZGVyIG9mIHJlc291cmNlcyBiZWluZyBsb2NrZWQNCg0KI2luY2x1ZGUgPHB0aHJlYWQuaD4NCiNpbmNsdWRlIDxzdGRpby5oPg0KI2luY2x1ZGUgPHN0ZGxpYi5oPg0KI2luY2x1ZGUgPHN0cmluZy5oPg0KI2luY2x1ZGUgPHVuaXN0ZC5oPg0KDQpwdGhyZWFkX3QgdGlkMSwgdGlkMjsNCnB0aHJlYWRfbXV0ZXhfdCBmaXJzdF9tdXRleCwgc2Vjb25kX211dGV4Ow0KDQoNCi8qIHRocmVhZCBvbmUgcnVucyB0aGlzIGZ1bmN0aW9uICovDQp2b2lkICpkb193b3JrX29uZSh2b2lkICpwYXJhbSkNCnsNCiAgICBwdGhyZWFkX211dGV4X2xvY2soJmZpcnN0X211dGV4KTsNCiAgICBzbGVlcCg1KTsNCiAgICBwdGhyZWFkX211dGV4X2xvY2soJnNlY29uZF9tdXRleCk7DQoNCiAgICBwcmludGYoIkVudGVyaW5nIHRocmVhZCAxIFxuIik7DQogICAgc2xlZXAoNSk7DQogICAgcHJpbnRmKCJFeGl0aW5nIHRocmVhZCAxIFxuIik7DQoNCiAgICBwdGhyZWFkX211dGV4X3VubG9jaygmc2Vjb25kX211dGV4KTsNCiAgICBzbGVlcCg1KTsNCiAgICBwdGhyZWFkX211dGV4X3VubG9jaygmZmlyc3RfbXV0ZXgpOw0KICAgIHB0aHJlYWRfZXhpdCgwKTsNCn0NCg0KLyogdGhyZWFkIHR3byBydW5zIHRoaXMgZnVuY3Rpb24gKi8NCnZvaWQgKmRvX3dvcmtfdHdvKHZvaWQgKnBhcmFtKQ0Kew0KICAgIHB0aHJlYWRfbXV0ZXhfbG9jaygmZmlyc3RfbXV0ZXgpOw0KICAgIHNsZWVwKDUpOw0KICAgIHB0aHJlYWRfbXV0ZXhfbG9jaygmc2Vjb25kX211dGV4KTsNCiAgICANCiAgICBwcmludGYoIkVudGVyaW5nIHRocmVhZCAyIFxuIik7DQogICAgc2xlZXAoNSk7DQogICAgcHJpbnRmKCJFeGl0aW5nIHRocmVhZCAyIFxuIik7DQogDQogICAgcHRocmVhZF9tdXRleF91bmxvY2soJnNlY29uZF9tdXRleCk7DQogICAgc2xlZXAoNSk7DQogICAgcHRocmVhZF9tdXRleF91bmxvY2soJmZpcnN0X211dGV4KTsNCiAgICBwdGhyZWFkX2V4aXQoMCk7DQp9DQoNCmludCBtYWluKHZvaWQpDQp7DQoNCiAgICBpbnQgZXJyb3I7DQoNCiAgICBpZiAocHRocmVhZF9tdXRleF9pbml0KCZmaXJzdF9tdXRleCwgTlVMTCkgIT0gMCkgDQogICAgew0KICAgICAgIHByaW50ZigiXG4gZmlyc3QgbXV0ZXggaW5pdCBoYXMgZmFpbGVkXG4iKTsNCiAgICAgICByZXR1cm4gMTsNCiAgICB9DQoNCiAgICBpZiAocHRocmVhZF9tdXRleF9pbml0KCZzZWNvbmRfbXV0ZXgsIE5VTEwpICE9IDApIA0KICAgIHsNCiAgICAgICBwcmludGYoIlxuIHNlY29uZCBtdXRleCBpbml0IGhhcyBmYWlsZWRcbiIpOw0KICAgICAgIHJldHVybiAxOw0KICAgIH0NCg0KICAgIGVycm9yID0gcHRocmVhZF9jcmVhdGUoJnRpZDEsIE5VTEwsICZkb193b3JrX29uZSwgTlVMTCk7DQogICAgICAgDQogICAgaWYgKGVycm9yICE9IDApDQogICAgICAgcHJpbnRmKCJcbiBGaXJzdCB0aHJlYWQgY2FuJ3QgYmUgY3JlYXRlZCA6WyVzXSIsIHN0cmVycm9yKGVycm9yKSk7DQoJCQkJCQkJDQogICAgZXJyb3IgPSBwdGhyZWFkX2NyZWF0ZSgmdGlkMiwgTlVMTCwgJmRvX3dvcmtfdHdvLCBOVUxMKTsNCiAgICAgICANCiAgICBpZiAoZXJyb3IgIT0gMCkNCiAgICAgICBwcmludGYoIlxuIFNlY29uZCB0aHJlYWQgY2FuJ3QgYmUgY3JlYXRlZCA6WyVzXSIsIHN0cmVycm9yKGVycm9yKSk7DQogDQogICAgcHRocmVhZF9qb2luKHRpZDEsIE5VTEwpOw0KICAgIHB0aHJlYWRfam9pbih0aWQyLCBOVUxMKTsNCg0KICAgIHB0aHJlYWRfbXV0ZXhfZGVzdHJveSgmZmlyc3RfbXV0ZXgpOw0KICAgIHB0aHJlYWRfbXV0ZXhfZGVzdHJveSgmc2Vjb25kX211dGV4KTsNCg0KICAgIHJldHVybiAwOw0KfQ0K</script></details><div class="lab-grid"><div><h3>Compile &amp; run</h3><pre><code>gcc -std=gnu17 -Wall -Wextra &quot;demo_deadlock_prevention.c&quot; -o &quot;demo_deadlock_prevention&quot; -pthread
+./demo_deadlock_prevention</code></pre><p class="lab-compile">Local GCC compile: passed · 2 warning(s) with -Wall -Wextra. Not a guarantee of correct behavior.</p></div><div><h3>Expected observation</h3><p>One thread enters/exits, then the other enters/exits. It should finish (around 30 seconds with sleeps).</p></div></div><div class="lab-caution"><b>Source caveat / portability</b><p>Consistent global order prevents this circular wait; not a universal guarantee against all deadlocks.</p></div><div class="lab-exercise"><h3>Try it yourself</h3><p>Lab guide: modify the deadlock example so both acquire locks in this order. Compare with original.</p><label class="lab-check"><input type="checkbox" data-lab-done="demo-deadlock-prevention"> Mark practiced</label><a href="#u2-master-20">↗ Related Learn lesson</a></div></article></div></section>
+<script id="programming-lab-js">(()=>{const root=document.getElementById('v-lab');if(!root)return;const cards=[...root.querySelectorAll('.lab-card')],search=root.querySelector('#lab-search'),filter=root.querySelector('#lab-filter'),count=root.querySelector('#lab-count'),fill=root.querySelector('#lab-progress-fill'),toggle=root.querySelector('#lab-toggle'),empty=root.querySelector('#lab-empty'),key='osatlas.programming-lab.v1';let done={};try{done=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}const boxes=[...root.querySelectorAll('[data-lab-done]')];boxes.forEach(b=>b.checked=!!done[b.dataset.labDone]);function update(){const q=search.value.trim().toLowerCase();let shown=0;cards.forEach(c=>{c.hidden=!((filter.value==='all'||c.dataset.lab===filter.value)&&(!q||c.dataset.find.toLowerCase().includes(q)||c.textContent.toLowerCase().includes(q)));if(!c.hidden)shown++});const n=boxes.filter(b=>b.checked).length;count.textContent=`${shown} of ${cards.length} activities · ${n}/${boxes.length} practiced`;fill.style.width=(n/boxes.length*100)+'%';empty.hidden=shown>0;toggle.textContent=cards.some(c=>!c.hidden&&c.querySelector('.lab-code[open]'))?'Collapse visible code':'Expand visible code'}search.addEventListener('input',update);filter.addEventListener('change',update);boxes.forEach(b=>b.addEventListener('change',()=>{done[b.dataset.labDone]=b.checked;try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}update()}));toggle.addEventListener('click',()=>{const close=cards.some(c=>!c.hidden&&c.querySelector('.lab-code[open]'));cards.filter(c=>!c.hidden).forEach(c=>{const d=c.querySelector('.lab-code');if(d)d.open=!close});update()});root.addEventListener('toggle',e=>{if(e.target.matches('.lab-code'))update()},true);root.addEventListener('click',async e=>{const button=e.target.closest('[data-lab-copy],[data-lab-download]');if(!button)return;const card=button.closest('.lab-card'),status=card.querySelector('.lab-status'),bytes=Uint8Array.from(atob(card.querySelector('.lab-bytes').textContent.trim()),c=>c.charCodeAt(0));if(button.hasAttribute('data-lab-copy')){try{await navigator.clipboard.writeText(new TextDecoder().decode(bytes));status.textContent='Copied'}catch(err){const r=document.createRange();r.selectNodeContents(card.querySelector('.lab-listing code'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);status.textContent='Code selected — press Ctrl+C'}}else{const url=URL.createObjectURL(new Blob([bytes],{type:'text/plain'})),a=document.createElement('a');a.href=url;a.download=button.dataset.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Original source download requested'}});update()})();</script>

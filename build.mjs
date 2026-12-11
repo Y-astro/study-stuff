@@ -8,3 +8,4 @@ if (html.length !== 6731870 || hash !== '8fef51efea0f7f05bb6906a078418486110742f
 mkdirSync('public', {recursive:true});
 writeFileSync('public/index.html', html);
 console.log('Verified original OS Study Kit: '+html.length+' bytes, '+hash);
+await import('./lab/patch.mjs');
