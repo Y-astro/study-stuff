@@ -1,0 +1,9 @@
+#v-lab > .wrap{width:100%;max-width:none;padding-inline:clamp(12px,2vw,36px)}
+#v-lab .lab-card,#v-lab .lab-code{min-width:0;max-width:100%}
+@media(min-width:1001px){#v-lab .lr-shell{grid-template-columns:minmax(0,2.15fr) minmax(300px,1fr)}}
+#v-lab .lr-shell .lab-listing{overflow-x:hidden;overflow-y:auto;white-space:pre-wrap}
+#v-lab .lr-shell .lab-listing code{width:100%;min-width:0;max-width:100%;white-space:pre-wrap}
+#v-lab .lr-line{width:100%;min-width:0;max-width:100%;align-items:flex-start;white-space:pre-wrap}
+#v-lab .lr-line::before{position:static}
+#v-lab .lr-src{flex:1 1 0;min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+#v-lab pre:not(.lab-listing){white-space:pre-wrap;overflow-wrap:anywhere}

@@ -18,3 +18,13 @@ await import('./lab/patch.mjs');
   writeFileSync(path, original.replace('</main>', () => reader.toString('utf8') + '</main>'));
   console.log('Line reader integrated: 26 programs, 1256 explained source lines');
 }
+{
+  const path = 'public/index.html';
+  const original = readFileSync(path,'utf8');
+  const css = readFileSync('lab/reader-wide.css','utf8');
+  const start = original.indexOf('<style id="line-reader-css">');
+  const end = original.indexOf('</style>',start)+8;
+  if(start<0 || end<8 || original.includes('id="lab-wide-reader"')) throw Error('Unexpected reader CSS insertion point');
+  writeFileSync(path,original.slice(0,end)+'<style id="lab-wide-reader">'+css+'</style>'+original.slice(end));
+  console.log('Wide responsive Programming Lab reader: wrapped code, no horizontal scroll');
+}
