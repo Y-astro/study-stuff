@@ -1,0 +1,10 @@
+import {readFileSync, readdirSync, mkdirSync, writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const names = readdirSync('source-parts').filter(n => /^\d{4}-\d{3}\.part$/.test(n)).sort();
+if (names.length !== 34) throw new Error('Missing HTML source parts');
+const html = Buffer.concat(names.map(n => readFileSync('source-parts/' + n)));
+const hash = createHash('sha1').update('blob '+html.length+'\0').update(html).digest('hex');
+if (html.length !== 6731870 || hash !== '8fef51efea0f7f05bb6906a078418486110742fb') throw new Error('Original HTML checksum mismatch: ' + hash + ' ('+html.length+' bytes)');
+mkdirSync('public', {recursive:true});
+writeFileSync('public/index.html', html);
+console.log('Verified original OS Study Kit: '+html.length+' bytes, '+hash);
