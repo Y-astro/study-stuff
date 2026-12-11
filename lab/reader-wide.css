@@ -1,4 +1,4 @@
-#v-lab > .wrap{width:100%;max-width:none;padding-inline:clamp(12px,2vw,36px)}
+#v-lab > .wrap{width:100%;max-width:1440px;padding-inline:clamp(12px,2vw,28px)}
 #v-lab .lab-card,#v-lab .lab-code{min-width:0;max-width:100%}
 @media(min-width:1001px){#v-lab .lr-shell{grid-template-columns:minmax(0,2.15fr) minmax(300px,1fr)}}
 #v-lab .lr-shell .lab-listing{overflow-x:hidden;overflow-y:auto;white-space:pre-wrap}
