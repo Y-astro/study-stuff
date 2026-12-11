@@ -1,7 +1,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 const path='public/index.html';
 let html=readFileSync(path,'utf8');
-const fragment=readFileSync('lab/fragment.html','utf8');
+const fragment=readFileSync('lab/fragment.html','utf8')+"<style id=\"lab-dashboard-refinement\">@media(min-width:701px) and (max-width:979px){.sleeves>.card{flex-basis:calc((100% - 24px)/2)!important}}@media(min-width:980px) and (max-width:1399px){.sleeves>.card{flex-basis:calc((100% - 48px)/3)!important;max-width:360px}}@media(min-width:1400px){.sleeves>.card .txt h3{font-size:22px;overflow-wrap:normal;word-break:normal}}</style>";
 function once(needle,replacement){if(html.split(needle).length!==2)throw Error('Unexpected base anchor: '+needle);html=html.replace(needle,()=>replacement)}
 once('<button data-go="pyqs">5 · PYQs</button>','<button data-go="pyqs">5 · PYQs</button><button data-go="lab">6 · Lab</button>');
 const start=html.indexOf('<button class="card" data-go="pyqs"');const end=html.indexOf('</button>',start)+9;if(start<0||end<9)throw Error('Dashboard card not found');
