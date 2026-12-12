@@ -33,7 +33,7 @@ const replacements=[
   ]
 ];
 for(const [a,b] of replacements){if(html.split(a).length!==2)throw Error('CN reader anchor mismatch: '+a.slice(0,120));html=html.replace(a,()=>b)}
-for(const m of html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)){if(m[0].includes('CNReader=')||m[0].includes('id="cn-theme-boot"'))new Script(m[1]);}
+for(const part of html.split('<script').slice(1)){const end=part.indexOf('</script>'), start=part.indexOf('>');if(start<0||end<start)continue;if(part.slice(0,start).includes('cn-theme-boot')||part.slice(start+1,end).includes('var CNReader='))new Script(part.slice(start+1,end));}
 if((html.match(/class="prob cn-num"/g)||[]).length!==302)throw Error('Numerical count changed');
 writeFileSync(path,html);
 console.log('CN reader: OS paper theme, independent tab scroll resume, saved filters and reveal state; 302 problems preserved.');
