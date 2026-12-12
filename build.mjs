@@ -29,3 +29,4 @@ await import('./lab/patch.mjs');
   console.log('Wide responsive Programming Lab reader: wrapped code, no horizontal scroll');
 }
 await import('./playground/patch.mjs');
+await import('./progress/patch.mjs');
