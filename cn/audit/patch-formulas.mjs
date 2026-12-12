@@ -19,7 +19,7 @@ html=html.replace(/<div class="cn-math"[^>]*>[\s\S]*?<\/div>/g,m=>{
 let f=formulaView();if(/&lt;<\/sub>|sub&gt;/.test(f))throw Error('Broken formula markup remains');
 const afterRepair=f;
 const removed=[];
-f=f.replace(/<div class="fsec"[^>]*id="([^"]+)"[^>]*>[\s\S]*?<\/div><p>(?:No central numerical formula for this conceptual lesson\.|Conceptual lesson\. See the )[\s\S]*?<\/p>/g,(m,id)=>{removed.push(id);return ''});
+f=f.replace(/<div class="fsec"[^>]*id="([^"]+)"[^>]*>[^<]*<\/div><p>(?:No central numerical formula for this conceptual lesson\.|Conceptual lesson\. See the )[\s\S]*?<\/p>/g,(m,id)=>{removed.push(id);return ''});
 if(removed.length!==15)throw Error('Empty heading inventory changed '+removed.join(','));
 const grouped=new Map();
 for(const [section,title,math,note] of additions){if(!grouped.has(section))grouped.set(section,[]);grouped.get(section).push({title,math,note})}
