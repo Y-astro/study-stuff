@@ -1,0 +1,757 @@
+or B on LAN 2 if necessary. It creates a new frame with source R2 and destination B1. The destination IP is still B. The router does not send the first LAN's original frame unchanged. NAT, tunneling and some special routing features can change IP information; this basic routing example assumes none of them.</p>
+<div class="box eg" id="CN4EX34-theory"><p class="bt">Worked illustration · Choose which IP to resolve</p><p>A=192.168.10.37/26, gateway=192.168.10.1. It needs to send to B=192.168.10.60 and C=192.168.10.70. Its ARP cache is empty. Which IPs does it resolve?</p>
+<p>/26 mask=255.255.255.192. Blocks have 64 addresses. A lies in .0–.63. B also lies in .0–.63, so it is on-link. C lies in .64–.127, a different subnet. The gateway lies in A's subnet. A resolves B directly for the first packet. For C it resolves 192.168.10.1 and puts the router's MAC in the frame; IP destination remains 192.168.10.70.</p>
+<p><strong class="term-highlight">Answer:</strong> ARP for 192.168.10.60 and 192.168.10.1, not for 192.168.10.70.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC13" href="#formulas">Related formulas →</a></p></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>MAC is 48 bits; IPv4 32 bits; MAC broadcast FF:FF:FF:FF:FF:FF.</li>
+<li>ARP maps local IPv4 addresses to MAC addresses; switch table maps MAC to port.</li>
+<li>ARP request broadcast, reply normally unicast. ARP EtherType 0x0806; body 28 B for Ethernet/IPv4.</li>
+<li>Same-subnet packet resolves destination; remote packet resolves next-hop router.</li>
+<li>Router replaces link-layer header per hop; IP endpoints normally remain unchanged without NAT.</li>
+<li>IPv6 uses Neighbor Discovery, not ARP.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV13" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC13" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.14 · Ethernet frames, switched LANs and self-learning" data-toc="s" id="CN4L14"><div class="track">Unit 4 · Lesson 14</div><h2>Ethernet frames, switched LANs and self-learning</h2><p>Ethernet (IEEE 802.3) defines a widely used wired LAN technology. Early Ethernet used a shared bus or a hub. Modern Ethernet uses switches and point-to-point links. A switch can forward independent frames on separate ports at the same time, which increases aggregate capacity and avoids shared-wire collisions in full-duplex operation.</p>
+<h3>Bus, hub and switch topology</h3>
+<figure class="cn-figure ascii"><pre>Shared bus:  A ───── B ───── C ───── D       one collision domain
+Hub star:           [ HUB ]                  one shared collision domain
+                    /  |  \
+                   A   B   C
+Switch star:       [ SWITCH ]               independent point-to-point links
+                    /   |   \
+                   A    B    C</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A hub is a Layer 1 multiport repeater. It repeats bits without reading MAC addresses. A switch is Layer 2. It receives frames and chooses an output using destination MAC and VLAN state. A router is Layer 3 and chooses output using an IP forwarding table. An ordinary switch does not decrement IP TTL. A multilayer switch can also perform routing when configured to do so.</p>
+<h3>Frame fields and sizes</h3>
+<figure class="cn-figure ascii"><pre>On the medium:
+[Preamble 7][SFD 1] [Dest 6][Src 6][Type/Length 2][Data + Pad 46–1500][FCS 4] [IFG 12 time-equivalent]
+                    &lt;───────────── MAC frame: 64 to 1518 bytes ─────────────&gt;</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th style="text-align:right">Bytes</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Preamble</td>
+<td style="text-align:right">7</td>
+<td>Pattern for receiver synchronization</td>
+</tr>
+<tr>
+<td>Start Frame Delimiter (SFD)</td>
+<td style="text-align:right">1</td>
+<td>Marks start of frame</td>
+</tr>
+<tr>
+<td>Destination MAC</td>
+<td style="text-align:right">6</td>
+<td>Target interface, group or broadcast</td>
+</tr>
+<tr>
+<td>Source MAC</td>
+<td style="text-align:right">6</td>
+<td>Transmitting interface</td>
+</tr>
+<tr>
+<td>EtherType/Length</td>
+<td style="text-align:right">2</td>
+<td>Ethernet II type or IEEE 802.3 length interpretation</td>
+</tr>
+<tr>
+<td>Data and padding</td>
+<td style="text-align:right">46–1500</td>
+<td>Carries upper-layer data and optional pad</td>
+</tr>
+<tr>
+<td>FCS</td>
+<td style="text-align:right">4</td>
+<td>CRC-32 for error detection</td>
+</tr>
+<tr>
+<td>Interframe gap</td>
+<td style="text-align:right">12 byte-times</td>
+<td>Idle spacing, not transmitted MAC frame bytes</td>
+</tr>
+</tbody>
+</table></div>
+<p>EtherType examples: 0x0800 IPv4, 0x0806 ARP, 0x86DD IPv6. The 64-byte minimum and 1518-byte maximum are for ordinary untagged Ethernet MAC frames, excluding preamble/SFD and interframe gap. A VLAN tag adds four bytes to the header (see next lesson). Jumbo frames are a separate nonstandard-size deployment choice; do not use them unless specified. The FCS covers the MAC frame from destination address through data/padding (and tags if present), excluding the preamble/SFD and FCS itself.</p>
+<div id="CN4F57-theory"><div class="cn-math" role="math">H<sub>overhead</sub> = 6+6+2+4 = 18 bytes</div></div>
+<div id="CN4F58-theory"><div class="cn-math" role="math">Pad = max(0,46−P)</div></div>
+<div id="CN4F59-theory"><div class="cn-math" role="math">L<sub>frame</sub> = 18 + max(46,P)</div></div>
+<div id="CN4F60-theory"><div class="cn-math" role="math">L<sub>medium</sub> = L<sub>frame</sub> + 8 + 12</div></div>
+<div id="CN4F61-theory"><div class="cn-math" role="math">T<sub>cycle</sub> = <span class="frac"><span>8L<sub>medium</sub></span><span>R</span></span></div></div>
+<div id="CN4F62-theory"><div class="cn-math" role="math">FPS<sub>max</sub> = <span class="frac"><span>R</span><span>8L<sub>medium</sub></span></span></div></div>
+<div id="CN4F63-theory"><div class="cn-math" role="math">η<sub>payload</sub> = <span class="frac"><span>P</span><span>L<sub>medium</sub></span></span> × 100%</div></div>
+<p>P is actual upper-layer payload size in bytes, ≤1500. L_medium includes the IFG as time-equivalent bytes, not as bits belonging to the frame. Use 8 × L_frame/R for MAC-frame serialization only. If the question includes preamble/SFD but excludes gap, add 8 bytes only. If it says maximum frames per second on the medium, include the gap under the usual model.</p>
+<div class="box eg" id="CN4EX35-theory"><p class="bt">Worked illustration · Short payload and pad</p><p>An untagged Ethernet frame carries a 28-byte ARP message. Find padding, MAC frame length and medium occupancy including preamble/SFD and gap on 100 Mbps Ethernet.</p>
+<p>Minimum data field is 46 bytes. Pad =46−28=18 B. Header/trailer =18 B. MAC frame length=18+28+18=64 B. Medium occupancy equivalent=64+8+12=84 B=672 bit-times. At 100 Mbps the time is 672/(100×10⁶)=6.72 μs. The MAC frame alone serializes in 512/10⁸=5.12 μs.</p>
+<p><strong class="term-highlight">Answer:</strong> 18 B padding, 64 B frame, 6.72 μs medium cycle.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC14" href="#formulas">Related formulas →</a></p></div>
+<div class="box eg" id="CN4EX36-theory"><p class="bt">Worked illustration · Maximum frame rate and efficiency</p><p>A 1 Gbps link continuously sends full-size untagged frames with 1500 B payload. Include preamble/SFD and IFG. Find maximum frames/s and payload bit rate.</p>
+<p>MAC frame=1500+18=1518 B. Medium cycle=1518+8+12=1538 B=12304 bits. Frame rate=10⁹/12304≈81,274.38 frames/s. Payload rate=81,274.38×1500×8≈975,292,588 bit/s≈975.29 Mbps. Efficiency=1500/1538×100≈97.53%. For a minimum 64-byte frame the cycle is 672 bit-times, so the maximum rate is 10⁹/672≈1,488,095 frames/s, much higher frame-processing demand.</p>
+<p><strong class="term-highlight">Answer:</strong> about 81,274 frames/s and 975.29 Mbps payload throughput for full frames.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC14" href="#formulas">Related formulas →</a></p></div>
+<h3>Ethernet service properties</h3>
+<p>Ethernet is connectionless: no connection setup precedes each frame. It is unreliable in the link-layer service sense: the receiving MAC discards frames with bad FCS and does not send an ACK or NAK for every frame. A higher-layer protocol such as TCP can recover lost data. Full-duplex switched Ethernet disables ordinary CSMA/CD, but the frame format and CRC still apply.</p>
+<h3>Switch self-learning and forwarding</h3>
+<p>A switch builds a forwarding database dynamically. It observes the <strong class="term-highlight">source MAC</strong> of each arriving frame and associates it with the incoming port and VLAN. It uses the destination MAC to choose a forwarding action. It ages old entries so a moved host can be relearned.</p>
+<ol>
+<li>Learn or refresh the source MAC on the ingress port.</li>
+<li>For a broadcast or unknown unicast destination, flood to eligible ports in the same VLAN except ingress (subject to forwarding/loop-prevention state).</li>
+<li>For known unicast on a different port, send only through the selected port.</li>
+<li>For known unicast on the same port, filter: no outgoing forwarding is necessary.</li>
+</ol>
+<figure class="cn-figure ascii"><pre>                  Switch S
+       Port 1 ───[        ]─── Port 3
+          A       [        ]       C
+       Port 2 ───[        ]─── Port 4
+          B                        D
+MAC table initially empty</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="box eg" id="CN4EX37-theory"><p class="bt">Worked illustration · Switch table dry run</p><p>A,B,C,D connect to ports 1,2,3,4 respectively. One VLAN, initially empty table. Frames arrive A→C, C→A, B→D, D→B, A→D. Give the learned entries and forwarding after each arrival.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Frame</th>
+<th>Learned / refreshed</th>
+<th>Table after arrival</th>
+<th>Output ports</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A→C</td>
+<td>A:1</td>
+<td>A:1</td>
+<td>2,3,4</td>
+<td>C unknown</td>
+</tr>
+<tr>
+<td>C→A</td>
+<td>C:3</td>
+<td>A:1,C:3</td>
+<td>1</td>
+<td>A known</td>
+</tr>
+<tr>
+<td>B→D</td>
+<td>B:2</td>
+<td>A:1,C:3,B:2</td>
+<td>1,3,4</td>
+<td>D unknown</td>
+</tr>
+<tr>
+<td>D→B</td>
+<td>D:4</td>
+<td>A:1,C:3,B:2,D:4</td>
+<td>2</td>
+<td>B known</td>
+</tr>
+<tr>
+<td>A→D</td>
+<td>A:1 refresh</td>
+<td>A:1,C:3,B:2,D:4</td>
+<td>4</td>
+<td>D known</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The first frame floods even though C is the only intended receiver. The other hosts discard a unicast addressed to C. The switch does not learn C from the first frame's destination. It learns C when C transmits.</p>
+<p><strong class="term-highlight">Answer:</strong> Final table A:1, B:2, C:3, D:4. Output sets above.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC14" href="#formulas">Related formulas →</a></p></div>
+<div class="box eg" id="CN4EX38-theory"><p class="bt">Worked illustration · Same-port filtering and host move</p><p>Hosts A and B share a hub attached to switch port 1. Host C is on port 2. Table A:1,B:1,C:2. A sends to B; later B moves to port 3 and sends to C. Determine switch behavior.</p>
+<p>The first frame enters port 1. Learn A:1 again. B is known on the same port, so the switch filters it; B already receives the shared hub's signal. Later B's frame arrives on port 3. Source learning updates B:3, replacing B:1. C is known on port 2, so send only through port 2.</p>
+<p><strong class="term-highlight">Answer:</strong> First frame filtered; later frame forwarded to port 2; final B entry is port 3.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC14" href="#formulas">Related formulas →</a></p></div>
+<h3>Multiple switches and loop prevention</h3>
+<p>A switch may learn many MAC addresses behind a single uplink. No rule limits a port to one learned MAC. Switches flood unknown destinations across inter-switch links. If the topology contains a forwarding loop, broadcasts can circulate because Ethernet frames lack an IP-style TTL. Duplicate frames and MAC-table instability can result. Spanning Tree Protocol (STP) is a supporting mechanism that blocks redundant forwarding paths to maintain a loop-free logical topology. Modern fabrics can use other loop-prevention mechanisms. A router normally does not forward local Ethernet broadcasts across subnets.</p>
+<h3>Collision domains and broadcast domains</h3>
+<p>Each full-duplex switch link isolates ordinary wire collisions; older half-duplex terminology counts a separate collision domain per switch port, while a hub and attached devices share one. A broadcast domain includes all ports that receive a Layer 2 broadcast. A flat switch without VLANs generally extends one broadcast domain across connected switches. A router separates broadcast domains; VLANs separate them logically within switches. Independent output links permit simultaneous transmissions, but two frames destined for the same output queue contend for that link.</p>
+<div class="box eg" id="CN4EX39-theory"><p class="bt">Worked illustration · Switch throughput</p><p>A four-port full-duplex switch has 1 Gbps per port and enough fabric capacity. A sends to B while C sends to D, both at line rate. Then A and C both send to D at 1 Gbps. Find the aggregate forwarding rate in each case ignoring overhead.</p>
+<p>First case: two independent outputs B and D each transmit 1 Gbps, giving 2 Gbps aggregate useful direction. Second case: D's output can transmit only 1 Gbps, so offered traffic 2 Gbps exceeds capacity by 1 Gbps. Queue accumulates at 1 Gbps while arrivals persist and buffer has room. Full duplex does not double D's receiving rate; the reverse direction is separate.</p>
+<p><strong class="term-highlight">Answer:</strong> 2 Gbps for disjoint outputs; 1 Gbps toward D with 1 Gbps excess offered load.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC14" href="#formulas">Related formulas →</a></p></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Ethernet frame 64–1518 B untagged, includes 18 B overhead and 46–1500 B data/pad.</li>
+<li>Preamble 7 B, SFD 1 B, IFG 12 byte-times are outside MAC frame length.</li>
+<li>Ethernet FCS is 4-byte CRC; service is connectionless and unreliable.</li>
+<li>Switch learns source MAC and ingress port, forwards by destination. Unknown unicast/broadcast flood; same-port destination filter.</li>
+<li>Hub L1 repeats, switch L2 forwards frames, router L3 forwards datagrams.</li>
+<li>Broadcast domain ≠ collision domain. Output queue congestion remains possible in full duplex.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV14" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC14" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.15 · Virtual LANs — broadcast isolation, trunks and IEEE 802.1Q" data-toc="s" id="CN4L15"><div class="track">Unit 4 · Lesson 15</div><h2>Virtual LANs — broadcast isolation, trunks and IEEE 802.1Q</h2><p>A large flat Ethernet network has one broadcast domain. Every ARP broadcast, DHCP discovery and unknown-unicast flood can reach a large number of devices. Departments may also need logical separation even if their devices use the same physical switches. Moving a user should not require installing a new cable to a different department's switch. <strong class="term-highlight">Virtual Local Area Networks (VLANs)</strong> solve these problems by separating one physical switched network into multiple logical Layer 2 networks.</p>
+<h3>Port-based VLANs</h3>
+<p>A switch assigns each access port to a VLAN. It maintains separate forwarding state per VLAN. A frame entering a port in VLAN 10 can be forwarded only within VLAN 10 at Layer 2. A broadcast in VLAN 10 does not flood to VLAN 20. Each VLAN behaves like a separate logical switch, although all share the same physical hardware.</p>
+<figure class="cn-figure ascii"><pre>           One physical switch
+      ┌─────────────────────────────┐
+      │ VLAN 10      │ VLAN 20      │
+      │ ports 1–3    │ ports 4–6    │
+      └─┬──┬──┬─────┴──┬──┬──┬─────┘
+        A  B  C        D  E  F
+        ↳ broadcasts ↲  ↳ broadcasts ↲
+             No Layer 2 forwarding across boundary</pre><figcaption>Concept diagram</figcaption></figure>
+<p>An access port normally sends and receives untagged frames for one assigned VLAN. The switch records the VLAN internally. An administrator can move a user from VLAN 20 to VLAN 10 by changing the port configuration. VLANs improve broadcast isolation, manageability and segmentation. They do not encrypt traffic. Security between VLANs also requires appropriate routing, ACLs and configuration.</p>
+<h3>Access and trunk ports</h3>
+<p>If one VLAN spans two switches, the switches must carry frames belonging to that VLAN between them. Running a separate cable for every VLAN is inefficient. A <strong class="term-highlight">trunk</strong> carries multiple VLANs on one physical link. The sending switch marks frames with a VLAN identifier. The receiving switch uses that identifier to select the logical network.</p>
+<figure class="cn-figure ascii"><pre>A (V10) ── access ── S1 ═════ trunk ═════ S2 ── access ── B (V10)
+C (V20) ── access ── S1  VLAN 10 and 20  S2 ── access ── D (V20)
+                      frames tagged on trunk</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A trunk has an allowed VLAN list. It does not necessarily carry every VLAN. In a conventional 802.1Q trunk configuration, the native VLAN may use untagged frames; some configurations tag native traffic. Both ends must agree on native and allowed VLAN settings. Otherwise frames can be dropped or classified into the wrong VLAN.</p>
+<h3>IEEE 802.1Q frame format</h3>
+<p>The standard inserts a 4-byte tag after the source MAC and before the original EtherType/Length. The tag consists of a 16-bit Tag Protocol Identifier (TPID) and a 16-bit Tag Control Information (TCI). The FCS must reflect the modified frame. When the frame leaves through a normal access port, the switch sends an untagged frame and generates the appropriate FCS.</p>
+<figure class="cn-figure ascii"><pre>Untagged: [Dst 6][Src 6]        [Type 2][Data + pad][FCS 4]
+Tagged:   [Dst 6][Src 6][Tag 4][Type 2][Data + pad][FCS 4]
+                          ┌──────────────────────────────┐
+                          │ TPID 16 │ PCP 3 │ DEI 1│VID12│ bits
+                          └──────────────────────────────┘</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th style="text-align:right">Bits</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TPID</td>
+<td style="text-align:right">16</td>
+<td>Usually 0x8100 for a customer VLAN tag</td>
+</tr>
+<tr>
+<td>PCP</td>
+<td style="text-align:right">3</td>
+<td>Priority code point, values 0–7 (802.1p)</td>
+</tr>
+<tr>
+<td>DEI</td>
+<td style="text-align:right">1</td>
+<td>Drop eligible indicator</td>
+</tr>
+<tr>
+<td>VID</td>
+<td style="text-align:right">12</td>
+<td>VLAN identifier, 0–4095</td>
+</tr>
+</tbody>
+</table></div>
+<p>VID 0 indicates a priority-tagged frame without normal VLAN membership specified by the tag. VID 4095 is reserved. Ordinary VLAN IDs are 1–4094, subject to device support and configuration. PCP can mark different traffic classes (for example voice). The mark alone does not guarantee a particular delay or bandwidth. DEI can signal eligibility for dropping during congestion.</p>
+<div id="CN4F64-theory"><div class="cn-math" role="math">N<sub>VID</sub> = 2<sup>12</sup> − 2 = 4094</div></div>
+<div id="CN4F65-theory"><div class="cn-math" role="math">TCI = PCP × 2<sup>13</sup> + DEI × 2<sup>12</sup> + VID</div></div>
+<div id="CN4F66-theory"><div class="cn-math" role="math">H<sub>tagged</sub> = 18 + 4 = 22 bytes</div></div>
+<div id="CN4F67-theory"><div class="cn-math" role="math">L<sub>tagged</sub> = 22 + max(42,P)</div></div>
+<p>The last expression uses the course convention of a 64-byte minimum tagged MAC frame (42 B minimum data and pad), with payload P ≤1500 B. A switch that inserts a tag into an already padded 64-byte untagged frame may carry a 68-byte tagged frame. Do not silently remove the original pad in a question that specifies tag insertion into an existing frame. A full-size singly tagged frame is 1522 B excluding preamble/SFD and IFG.</p>
+<div class="box eg" id="CN4EX40-theory"><p class="bt">Worked illustration · Encode and decode the tag</p><p>A VLAN trunk carries VID 20, PCP 5, DEI 1. Compute the 16-bit TCI in hexadecimal, then decode 0x6032.</p>
+<p>PCP occupies the highest 3 bits: 5×8192=40960=0xA000. DEI occupies the next bit: 1×4096=0x1000. VID=20=0x0014. Add the disjoint fields: 0xA000+0x1000+0x0014=0xB014. Tag bytes are 81 00 B0 14 for TPID 0x8100.</p>
+<p>For 0x6032, the high three bits of 0x6 = binary 011, so PCP=3. The next bit is 0, so DEI=0. Low 12 bits=0x032=50.</p>
+<p><strong class="term-highlight">Answer:</strong> TCI 0xB014; 0x6032 means PCP=3, DEI=0, VID=50.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC15" href="#formulas">Related formulas →</a></p></div>
+<div class="box eg" id="CN4EX41-theory"><p class="bt">Worked illustration · Tagged frame length and overhead</p><p>A 1500 B IP datagram crosses an Ethernet access link and then an 802.1Q trunk at 1 Gbps. Compare MAC frame lengths and serialization times, excluding preamble/SFD and IFG.</p>
+<p>Access frame = 18+1500=1518 B. Trunk frame = 22+1500=1522 B. Access serialization =1518×8/10⁹=12.144 μs. Trunk serialization =1522×8/10⁹=12.176 μs. Added time =4×8/10⁹=0.032 μs. The original IP datagram remains 1500 B; the VLAN tag is not part of the IP packet.</p>
+<p><strong class="term-highlight">Answer:</strong> 1518 B and 1522 B; 12.144 μs and 12.176 μs.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC15" href="#formulas">Related formulas →</a></p></div>
+<h3>Frame forwarding dry run across VLANs</h3>
+<p>Suppose S1 has A in VLAN 10 on port 1, C in VLAN 20 on port 2, and trunk port 3 to S2. S2 has B in VLAN 10 and D in VLAN 20. A sends a broadcast. S1 learns (VLAN 10,A) on port 1. It floods only eligible VLAN 10 ports, including the trunk. It inserts tag 10 on the trunk. S2 receives the frame, learns A on its trunk for VLAN 10 and floods to B's access port after removing the tag. D never receives this VLAN 10 broadcast. C's access port is also excluded. If A later sends a unicast to B after B has transmitted, the switches can forward it using known VLAN 10 MAC entries. An identical MAC value in another VLAN must not be confused with the VLAN 10 entry.</p>
+<h3>Inter-VLAN routing</h3>
+<p>A switch cannot forward a Layer 2 frame directly from VLAN 10 to VLAN 20. Hosts in the two VLANs usually use separate IP subnets. A router or Layer 3 switch routes between them, subject to its policies.</p>
+<figure class="cn-figure ascii"><pre>VLAN 10 / 10.0.10.0/24                 VLAN 20 / 10.0.20.0/24
+A 10.0.10.5                              B 10.0.20.8
+       \                                     /
+        [ Switch — VLAN aware forwarding ]
+                       ║ trunk
+                 [ Router interface ]
+           .10: 10.0.10.1 | .20: 10.0.20.1
+               routes between subnets</pre><figcaption>Concept diagram</figcaption></figure>
+<p>In <strong class="term-highlight">router-on-a-stick</strong>, one physical router interface has logical subinterfaces for several VLANs. Each subinterface has the matching VLAN tag and gateway IP. A sends to B by resolving 10.0.10.1, then sending an IP datagram destined to B in a frame addressed to its gateway. The switch delivers it on the VLAN 10 trunk. The router removes the frame, decrements TTL, chooses the VLAN 20 route, resolves B's MAC if needed and builds a new VLAN 20 frame. The switch sends it through B's access port. A Layer 3 switch can perform the same routing function through switched virtual interfaces (SVIs) without an external router-on-a-stick.</p>
+<h3>VLAN membership and applications</h3>
+<p>Membership may be assigned by port, SSID or authenticated identity (for example 802.1X with RADIUS policy). Multiple SSIDs can map to separate VLANs over an AP's trunk. Voice VLANs separate IP telephony; staff, student and guest VLANs isolate broadcast traffic; IoT VLANs help constrain communication. These are organizational tools. Proper inter-VLAN access policies are still necessary.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>VLAN creates a logical broadcast domain. Multiple VLANs share physical switches.</li>
+<li>Access port usually carries untagged traffic for one VLAN; trunk carries multiple VLANs with tags.</li>
+<li>802.1Q adds 4 bytes after source MAC. TPID 16; PCP 3; DEI 1; VID 12.</li>
+<li>VID 0 and 4095 reserved/special; 4094 ordinary IDs. Max tagged MAC frame 1522 B.</li>
+<li>Switch learns MAC entries per VLAN. Broadcast flood stays within VLAN.</li>
+<li>Router or Layer 3 switch needed for inter-VLAN communication. VLAN is not encryption.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV15" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC15" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.16 · A day in the life of a web request — all layers together" data-toc="s" id="CN4L16"><div class="track">Unit 4 · Lesson 16</div><h2>A day in the life of a web request — all layers together</h2><p>The previous lessons describe individual protocols. A complete web request shows why the layers must cooperate. A laptop that has just joined a network cannot immediately send an HTTP request. It needs addressing, a route, a local next-hop MAC, a server IP address and a suitable transport connection. Each step solves one dependency of the next step.</p>
+<h3>Scenario and assumptions</h3>
+<p>Use the textbook/course synthesis scenario: a laptop on campus network 68.80.2.0/24 requests a web page from www.google.com. The source example uses 64.233.169.105 as the resolved web-server address and Comcast's network as the upstream provider. These are illustrative historical values from the course, not a live DNS lookup. For a concrete trace, assign laptop 68.80.2.101, local router 68.80.2.1 and remote resolver 68.80.0.10. Call their MAC addresses L and G (gateway). Assume a cold cache, no NAT, HTTP/1.1 over TCP port 80, and no redirects or losses. Real sites may use HTTPS or HTTP/3 instead.</p>
+<figure class="cn-figure ascii"><pre>Laptop L ── Campus switch ── Gateway G ── ISP routers ── Remote DNS
+                                   │
+                                   └── Internet routers ── Web server W
+68.80.2.101 /24   Gateway 68.80.2.1      DNS 68.80.0.10    W 64.233.169.105</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Phase 1 — obtain configuration (DHCP)</h3>
+<p>The laptop's NIC has a MAC address but no valid IPv4 address. It broadcasts DHCP Discover inside UDP 68→67, IP 0.0.0.0→255.255.255.255 and an Ethernet broadcast. The switch learns L from the source MAC and floods the frame within the VLAN. The DHCP service (assume on the campus router) offers a lease. The laptop requests it; ACK confirms the assignment, mask, default gateway and DNS resolver. If an implementation is renewing or reusing an old lease, the message sequence may differ. Here use full initial DORA.</p>
+<figure class="cn-figure"><svg aria-label="Phase 1: DHCP" role="img" viewbox="0 0 760 364"><defs><marker id="ar-S2003" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Laptop</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="349"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">DHCP service</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="349"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">Discover</text><line marker-end="url(#ar-S2003)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">Offer: 68.80.2.101/24</text><line marker-end="url(#ar-S2003)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Request</text><line marker-end="url(#ar-S2003)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">ACK: gateway and DNS options</text><line marker-end="url(#ar-S2003)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line></svg><figcaption>Phase 1: DHCP · time flows down</figcaption></figure>
+<h3>Phase 2 — resolve the first hop (ARP)</h3>
+<p>The browser asks the operating system to resolve www.google.com. The resolver is outside 68.80.2.0/24. The laptop therefore needs the MAC of the gateway, not the remote DNS server. It broadcasts ARP: who has 68.80.2.1? The switch floods it. The router replies with G. The laptop stores 68.80.2.1→G in the ARP cache. The switch has learned L and G from frames entering their ports. A cached valid mapping can eliminate this exchange on later requests.</p>
+<h3>Phase 3 — resolve hostname (DNS)</h3>
+<p>The host builds a DNS query for the requested name. Typically it sends the query using UDP from an ephemeral source port to port 53 of the configured recursive resolver. The IP destination is 68.80.0.10, but the Ethernet destination on campus is G. The gateway removes the frame, looks up the destination prefix and forwards the datagram. Each routed hop uses an appropriate new link-layer header. The remote resolver may answer from cache or contact root, TLD and authoritative servers. It returns the resolved address 64.233.169.105. The laptop caches it according to the DNS response TTL. DNS TTL is a cache lifetime, not the IP hop limit.</p>
+<figure class="cn-figure ascii"><pre>[ Ethernet L → G ][ IPv4 68.80.2.101 → 68.80.0.10 ][ UDP ephemeral → 53 ][ DNS query ]
+       first hop                    end-to-end                    sockets       application</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Phase 4 — establish transport (TCP)</h3>
+<p>The browser opens a TCP socket to 64.233.169.105 port 80. The operating system chooses an ephemeral source port, assume 49152. The route selects the same gateway and the ARP cache already contains G. The client sends SYN with initial sequence number x. The server returns SYN+ACK with initial sequence y and acknowledgment x+1. The client acknowledges y+1. TCP can now transfer an ordered byte stream. Routers forward these IP datagrams based on network-layer destination; they do not establish the end-to-end TCP connection themselves.</p>
+<figure class="cn-figure"><svg aria-label="Phase 4: TCP handshake" role="img" viewbox="0 0 760 299"><defs><marker id="ar-S2004" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Laptop:49152</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="284"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Server:80</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="284"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">SYN, seq=x</text><line marker-end="url(#ar-S2004)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">SYN+ACK, seq=y, ack=x+1</text><line marker-end="url(#ar-S2004)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">ACK, ack=y+1</text><line marker-end="url(#ar-S2004)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line></svg><figcaption>Phase 4: TCP handshake · time flows down</figcaption></figure>
+<h3>Phase 5 — request and response (HTTP)</h3>
+<p>The browser writes an HTTP request into the socket. A simplified request is:</p>
+<pre><code class="language-text">GET / HTTP/1.1
+Host: www.google.com
+Connection: keep-alive
+
+</code></pre>
+<p>TCP segments the byte stream as needed, attaches sequence and acknowledgment fields, and passes segments to IP. IP attaches addressing and TTL. Ethernet adds local MAC addresses and FCS. The PHY encodes the frame as signals. At the server these operations are reversed. HTTP interprets the request and sends a response, for example <code>HTTP/1.1 200 OK</code> with response headers and HTML body. TCP delivers the ordered bytes. The browser parses HTML and may issue additional requests for CSS, JavaScript and images. Persistent HTTP can reuse the connection for same-origin resources. Cookies, caches and conditional requests can change later exchanges.</p>
+<figure class="cn-figure ascii"><pre>Browser GET message
+  ↓ TCP segment     [ TCP header | HTTP bytes ]
+  ↓ IPv4 datagram   [ IP header | TCP header | HTTP bytes ]
+  ↓ Ethernet frame  [ MAC header | IP | TCP | HTTP | FCS ]
+  ↓ PHY             electrical / optical / radio signal
+  ↑ reverse encapsulation at final destination</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Address tracking table</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Exchange</th>
+<th>Local frame destination</th>
+<th>IP destination</th>
+<th>Transport destination</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initial DHCP Discover</td>
+<td>Broadcast MAC</td>
+<td>255.255.255.255</td>
+<td>UDP 67</td>
+</tr>
+<tr>
+<td>ARP request</td>
+<td>Broadcast MAC</td>
+<td>No IP header; ARP target 68.80.2.1</td>
+<td>None</td>
+</tr>
+<tr>
+<td>DNS query</td>
+<td>G</td>
+<td>68.80.0.10</td>
+<td>UDP 53 (typical)</td>
+</tr>
+<tr>
+<td>TCP SYN</td>
+<td>G</td>
+<td>64.233.169.105</td>
+<td>TCP 80</td>
+</tr>
+<tr>
+<td>HTTP GET over established TCP</td>
+<td>G</td>
+<td>64.233.169.105</td>
+<td>TCP 80</td>
+</tr>
+</tbody>
+</table></div>
+<p>The local gateway MAC is reused for different remote IP destinations. At each router, source and destination MAC change for the next link; end-to-end IP addresses normally remain unchanged in this no-NAT example. TTL decreases and IPv4 header checksum changes. TCP/UDP source and destination ports remain unchanged unless a middlebox modifies them. The routing control plane (for example OSPF within a network and BGP between networks) has already populated forwarding state. It does not run a new network-wide shortest-path algorithm for every packet.</p>
+<h3>HTTPS and modern variants</h3>
+<p>For HTTPS over TCP the destination is typically 443. TCP setup is followed by TLS negotiation and server authentication before normal HTTP exchange (unless a valid early-data mode applies). HTTP/3 uses QUIC over UDP instead of TCP, with TLS integrated into QUIC. Do not count a TCP three-way handshake for HTTP/3. The local DHCP, IP routing and next-hop link resolution functions remain relevant, though IPv6 uses Neighbor Discovery rather than ARP.</p>
+<div class="box eg" id="CN4EX42-theory"><p class="bt">Worked illustration · End-to-end timing under stated assumptions</p><p>A newly joined host requires two local round trips for DORA (4 ms per local RTT), one ARP RTT of 4 ms, one DNS RTT of 30 ms to a resolver that already has the answer, and TCP/HTTP RTT of 60 ms to a web server. Neglect serialization, server processing, losses and DHCP conflict checks. Fetch one small HTTP object over a new TCP connection. Estimate total time; then estimate with a full TLS 1.3 handshake over TCP requiring one additional RTT before HTTP.</p>
+<p>DORA=2×4=8 ms. ARP=4 ms. DNS=30 ms. New TCP connection=1 RTT=60 ms. HTTP request and first response=1 RTT=60 ms. Total=8+4+30+60+60=162 ms. For the simplified fresh TLS 1.3 over TCP case, add 60 ms: 222 ms. A real DNS miss, parallelism, retransmission or connection reuse changes these sums. This is a sequential model, not a universal browser timing equation.</p>
+<p><strong class="term-highlight">Answer:</strong> 162 ms HTTP; 222 ms HTTPS under the stated model.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC16" href="#formulas">Related formulas →</a></p></div>
+<div id="CN4F68-theory"><div class="cn-math" role="math">T<sub>total</sub> ≈ T<sub>DHCP</sub> + T<sub>ARP</sub> + T<sub>DNS</sub> + T<sub>transport</sub> + T<sub>security</sub> + T<sub>HTTP</sub> + T<sub>data</sub></div></div>
+<p>Each term depends on the question's assumptions; a valid cache or reused connection can remove a term. Avoid double-counting serialization if already included in the supplied RTT or response time.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Initial sequence: DHCP → ARP for gateway → DNS → TCP handshake → HTTP.</li>
+<li>DHCP supplies IP configuration; ARP maps next-hop IPv4 to MAC; DNS maps names to records.</li>
+<li>Switch learns source MAC and floods local broadcasts; router changes frame per hop.</li>
+<li>End-to-end IP/port fields remain normally fixed without NAT; TTL changes per router.</li>
+<li>HTTPS adds TLS over TCP; HTTP/3 uses QUIC/UDP instead.</li>
+<li>Each delay model must specify cold/warm caches, RTTs, connection reuse and object serialization.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV16" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC16" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.17 · Physical layer — signals, encoding and transmission media" data-toc="s" id="CN4L17"><div class="track">Unit 4 · Lesson 17</div><h2>Physical layer — signals, encoding and transmission media</h2><p>Every packet is ultimately a sequence of bits. A copper cable, optical fiber or radio channel cannot carry abstract binary digits directly. It carries physical changes in voltage, light or electromagnetic fields. The <strong class="term-highlight">physical layer (Layer 1)</strong> converts bits into signals that can travel through the chosen medium. The receiving physical layer interprets those signals and reconstructs the bits for the link layer.</p>
+<h3>Three core functions of the physical layer</h3>
+<ul class="study-points">
+<li><strong class="term-highlight">Physical components:</strong> Cables, connectors, antennas, transceivers, interface electronics and mechanical/electrical specifications. They determine how devices connect.</li>
+<li><strong class="term-highlight">Encoding:</strong> Maps data bits or groups of bits to a defined code or symbol sequence. A code can help clock recovery, limit long runs or make errors easier to detect.</li>
+<li><strong class="term-highlight">Signaling:</strong> Generates the actual electrical, optical or radio waveform that represents the coded symbols. A receiver detects it and recovers the symbol sequence.</li>
+</ul>
+<figure class="cn-figure ascii"><pre>Sender                                                      Receiver
+[Frame bits] → [Encoder] → [Transmitter] ═══ medium ═══ [Detector] → [Decoder] → [Frame bits]
+              logical code    physical signal           recover       recover</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The link layer defines frame structure and checks frame validity. The physical layer defines the transmission characteristics and bit/symbol recovery. A repeater regenerates a degraded bit signal. A hub is a multiport repeater. A modem modulates and demodulates a carrier. A NIC contains a MAC controller and PHY. A wireless AP is not merely a physical-layer device; it also handles link-layer functions.</p>
+<h3>Analog and digital signals</h3>
+<p>An analog quantity can vary continuously. A digital representation uses discrete symbol values. Even a digital communication system uses real physical waveforms that may be continuous in time and amplitude. A receiver samples or detects the waveform and maps it to the intended discrete symbol.</p>
+<p>A sinusoidal signal has amplitude A, frequency f and phase φ. Amplitude describes the magnitude. Frequency is the number of cycles per second (Hz). Phase describes a relative position within the cycle. The period T is the time for one complete cycle. Wavelength is the distance traveled in one cycle in the medium.</p>
+<div id="CN4F69-theory"><div class="cn-math" role="math">v(t) = A sin(2πft + φ)</div></div>
+<div id="CN4F70-theory"><div class="cn-math" role="math">T = <span class="frac"><span>1</span><span>f</span></span></div></div>
+<div id="CN4F71-theory"><div class="cn-math" role="math">λ = <span class="frac"><span>s</span><span>f</span></span></div></div>
+<figure class="cn-figure ascii"><pre>Amplitude ↑       ╭─╮         ╭─╮
+          │      ╱   ╲       ╱   ╲
+        0 ├─────╯─────╰─────╯─────╰────→ time
+          │              ╲_╱
+                |← period T →|</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Bandwidth in Hz is the range of frequencies used or supported by a channel (upper frequency minus lower frequency). Bit rate is information bits per second. Network discussions also use bandwidth informally for link capacity in bit/s. These meanings have different units. Baud (symbols/s) counts symbols, not necessarily bits or transitions. With M distinct equally used symbols carrying fixed-length binary labels, each symbol can encode log₂M bits if M is a power of two. Coding and protocol overhead can reduce the net user rate.</p>
+<div id="CN4F72-theory"><div class="cn-math" role="math">B = f<sub>high</sub> − f<sub>low</sub></div></div>
+<div id="CN4F73-theory"><div class="cn-math" role="math">R<sub>b</sub> = R<sub>s</sub> log₂ M</div></div>
+<div id="CN4F74-theory"><div class="cn-math" role="math">R<sub>s</sub> = <span class="frac"><span>R<sub>b</sub></span><span>log₂ M</span></span></div></div>
+<div class="box eg" id="CN4EX43-theory"><p class="bt">Worked illustration · Frequency, wavelength and bit rate</p><p>A radio signal has frequency 2.4 GHz and propagation speed 3×10⁸ m/s. A separate 16-symbol modulation system sends 250,000 symbols/s. Find the radio period and wavelength, then the uncoded bit rate of the modulation system.</p>
+<p>Period =1/(2.4×10⁹)=4.167×10⁻¹⁰ s≈0.417 ns. Wavelength =3×10⁸/(2.4×10⁹)=0.125 m=12.5 cm. For M=16, each symbol encodes log₂16=4 bits. Bit rate=250,000×4=1,000,000 bit/s=1 Mbps.</p>
+<p><strong class="term-highlight">Answer:</strong> 0.417 ns, 12.5 cm, 1 Mbps.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC17" href="#formulas">Related formulas →</a></p></div>
+<h3>Carrier modulation</h3>
+<p>When a medium uses a carrier wave, the transmitter can change one or more carrier properties to represent symbols. <strong class="term-highlight">ASK</strong> (amplitude shift keying) changes amplitude. <strong class="term-highlight">FSK</strong> (frequency shift keying) changes frequency. <strong class="term-highlight">PSK</strong> (phase shift keying) changes phase. BPSK uses two phase states separated by 180°. A transition in phase is not by itself the only definition of the bit; the receiver interprets the phase according to the modulation scheme. QAM combines amplitude and phase choices. More distinct states can carry more bits per symbol, but the receiver must distinguish states despite noise and distortion.</p>
+<figure class="cn-figure ascii"><pre>Bits:     | 1 | 0 | 1 | 1 |
+ASK:        ~~~   _   ~~~ ~~~     amplitude changes
+FSK:        ≋≋≋  ~~~  ≋≋≋ ≋≋≋     frequency changes
+PSK:        phase A/B/A/A          phase state changes</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Digital line coding: NRZ and Manchester</h3>
+<p><strong class="term-highlight">Non-Return-to-Zero (NRZ)</strong> can represent 1 with high voltage and 0 with low voltage for an entire bit interval (NRZ-L convention). It is simple, but a long run of identical bits has few transitions. The receiver may lose timing synchronization or suffer baseline wander, depending on the physical circuit.</p>
+<p><strong class="term-highlight">Manchester encoding</strong> guarantees a transition in the middle of every bit interval. Under the IEEE 802.3 convention used in the notes, a low-to-high mid-bit transition represents 1 and high-to-low represents 0. The Thomas convention reverses these assignments. Always follow the convention specified in the question. A bit occupies two signal-level half-bit intervals, which improves clock recovery and gives zero average DC level for each ideal encoded bit. The cost is increased signaling bandwidth compared with NRZ at the same data bit rate. In the classroom model, level-symbol rate = 2 × bit rate; do not equate the actual number of waveform transitions with baud in all coding systems.</p>
+<figure class="cn-figure ascii"><pre>Data bits:        | 1     | 0     | 1     | 1     | 0     |
+NRZ level:        | H     | L     | H     | H     | L     |
+Manchester:       | L  H  | H  L  | L  H  | L  H  | H  L  |
+                     ↑       ↓       ↑       ↑       ↓
+                 guaranteed mid-bit transitions</pre><figcaption>Concept diagram</figcaption></figure>
+<div id="CN4F75-theory"><div class="cn-math" role="math">T<sub>bit</sub> = <span class="frac"><span>1</span><span>R<sub>b</sub></span></span></div></div>
+<div id="CN4F76-theory"><div class="cn-math" role="math">T<sub>halfbit</sub> = <span class="frac"><span>1</span><span>2R<sub>b</sub></span></span></div></div>
+<div class="box eg" id="CN4EX44-theory"><p class="bt">Worked illustration · Decode Manchester and calculate signaling intervals</p><p>A Manchester receiver observes five bit cells: LH, HL, LH, LH, HL. Use the IEEE convention. The data bit rate is 10 Mbps. Decode the sequence and compute the bit and half-bit times.</p>
+<p>LH=1, HL=0. The cells decode to 10110. Bit time=1/10⁷=100 ns. Half-bit time=50 ns. The level-symbol interval rate is 1/(50 ns)=20 million half-bit intervals per second in this model.</p>
+<p><strong class="term-highlight">Answer:</strong> 10110; 100 ns/bit; 50 ns/half-bit; 20 M half-bit symbols/s.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC17" href="#formulas">Related formulas →</a></p></div>
+<h3>Attenuation, distortion, noise and capacity (supporting numerical theory)</h3>
+<p>Signals lose power as they travel. <strong class="term-highlight">Attenuation</strong> reduces received signal power. <strong class="term-highlight">Distortion</strong> changes waveform shape because components may experience different delays or attenuation. <strong class="term-highlight">Noise</strong> adds unwanted energy. Thermal noise, electromagnetic interference and crosstalk are examples. A repeater can reconstruct a clean digital signal if it can still identify the incoming bits correctly; an analog amplifier can amplify noise as well as the desired signal.</p>
+<p>For power ratios, decibels use 10 log₁₀. A positive attenuation loss is defined as the logarithm of input power divided by output power. Gain uses output divided by input. For voltage ratios with equal impedances use 20 log₁₀. Do not mix these conventions. Signal-to-noise ratio (SNR) is signal power divided by noise power in linear units. Convert dB to a linear ratio before using Shannon's formula.</p>
+<div id="CN4F77-theory"><div class="cn-math" role="math">Loss<sub>dB</sub> = 10 log₁₀(<span class="frac"><span>P<sub>in</sub></span><span>P<sub>out</sub></span></span>)</div></div>
+<div id="CN4F78-theory"><div class="cn-math" role="math">Gain<sub>dB</sub> = 10 log₁₀(<span class="frac"><span>P<sub>out</sub></span><span>P<sub>in</sub></span></span>)</div></div>
+<div id="CN4F79-theory"><div class="cn-math" role="math">SNR<sub>dB</sub> = 10 log₁₀(S/N)</div></div>
+<div id="CN4F80-theory"><div class="cn-math" role="math">SNR<sub>linear</sub> = 10<sup>SNR<sub>dB</sub>/10</sup></div></div>
+<div class="box eg" id="CN4EX45-theory"><p class="bt">Worked illustration · Attenuation and SNR</p><p>A cable receives 20 mW and delivers 2 mW. At the receiver noise power is 0.02 mW. Find attenuation and received SNR in dB.</p>
+<p>Loss ratio=20/2=10, loss=10 log₁₀10=10 dB. Received SNR=2/0.02=100, so SNR_dB=10 log₁₀100=20 dB. Do not use input signal power when computing receiver SNR.</p>
+<p><strong class="term-highlight">Answer:</strong> attenuation 10 dB; received SNR 100 (20 dB).</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC17" href="#formulas">Related formulas →</a></p></div>
+<h4>Nyquist and Shannon bounds</h4>
+<p>These bounds are supplementary support for physical-layer questions. Nyquist gives the ideal maximum symbol rate of a noiseless band-limited baseband channel, 2B symbols/s. With M levels this yields the maximum bit rate below. Shannon-Hartley gives the theoretical capacity of an ideal band-limited additive white Gaussian noise channel. Its SNR must be linear. The formula gives a theoretical upper bound, not the throughput of a specific modem. A system with a specified finite constellation and noise must satisfy the relevant constraints; satisfying both bounds is necessary in the simplified model but does not guarantee a realizable code at the bound.</p>
+<div id="CN4F81-theory"><div class="cn-math" role="math">C<sub>Nyquist</sub> = 2B log₂ M</div></div>
+<div id="CN4F82-theory"><div class="cn-math" role="math">C<sub>Shannon</sub> = B log₂(1 + SNR<sub>linear</sub>)</div></div>
+<div id="CN4F83-theory"><div class="cn-math" role="math">M<sub>min</sub> = 2<sup>R/(2B)</sup></div></div>
+<div id="CN4F84-theory"><div class="cn-math" role="math">SNR<sub>required</sub> = 2<sup>C/B</sup> − 1</div></div>
+<p>Round required symbol levels up; if the problem assumes binary labels, choose the next power of two. Shannon capacity assumes sufficiently long coding and an appropriate noise model.</p>
+<div class="box eg" id="CN4EX46-theory"><p class="bt">Worked illustration · Compare two capacity bounds</p><p>A channel has bandwidth 3000 Hz and SNR 30 dB. It supports M=8 discrete levels in the simplified noiseless calculation. Find Nyquist bit-rate bound and Shannon capacity.</p>
+<p>Nyquist=2×3000×log₂8=6000×3=18,000 bit/s. SNR_linear=10^(30/10)=1000. Shannon=3000×log₂(1001)≈29,902 bit/s. The finite-level Nyquist bound is smaller, so the combined ideal upper bound under these assumptions is 18 kbps. Increasing levels can raise the Nyquist bound but cannot exceed Shannon capacity.</p>
+<p><strong class="term-highlight">Answer:</strong> Nyquist 18 kbps; Shannon approximately 29.90 kbps; smaller bound 18 kbps.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC17" href="#formulas">Related formulas →</a></p></div>
+<div class="box eg" id="CN4EX47-theory"><p class="bt">Worked illustration · Reverse capacity calculation</p><p>An ideal channel of bandwidth 2 MHz must support 8 Mbps. Find the minimum linear SNR under Shannon, its dB value, and the minimum number of levels under Nyquist.</p>
+<p>Shannon C/B=8×10⁶/(2×10⁶)=4. Required SNR=2⁴−1=15. In dB, 10 log₁₀15≈11.76 dB. Nyquist R/(2B)=8×10⁶/(4×10⁶)=2, so M≥2²=4. Both are ideal mathematical bounds. Real equipment requires margin and coding.</p>
+<p><strong class="term-highlight">Answer:</strong> SNR ≥15 (11.76 dB); at least four signal levels in the noiseless model.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC17" href="#formulas">Related formulas →</a></p></div>
+<h3>Guided and unguided transmission media</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Medium</th>
+<th>Signal</th>
+<th>Why use it</th>
+<th>Limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Twisted pair (UTP/STP)</td>
+<td>Electrical differential signals</td>
+<td>Cheap, widely deployed in LANs; twists reduce interference</td>
+<td>Attenuation, crosstalk, limited segment length</td>
+</tr>
+<tr>
+<td>Coaxial</td>
+<td>Electrical signal inside shield</td>
+<td>Good shielding; cable broadband and RF distribution</td>
+<td>Shared-medium access, bulk and attenuation</td>
+</tr>
+<tr>
+<td>Multimode fiber</td>
+<td>Multiple optical modes</td>
+<td>High rate, building/campus connections</td>
+<td>Modal dispersion limits reach</td>
+</tr>
+<tr>
+<td>Single-mode fiber</td>
+<td>Primarily one optical mode</td>
+<td>Long reach, high capacity, immune to electrical interference</td>
+<td>Optical equipment and installation cost</td>
+</tr>
+<tr>
+<td>Terrestrial radio</td>
+<td>Electromagnetic waves</td>
+<td>Wireless access, mobility</td>
+<td>Interference, obstacles, path loss</td>
+</tr>
+<tr>
+<td>Microwave point-to-point</td>
+<td>Directional radio</td>
+<td>Long links without laying cable</td>
+<td>Line of sight and alignment</td>
+</tr>
+<tr>
+<td>Satellite</td>
+<td>Radio via orbital relay</td>
+<td>Wide geographic coverage</td>
+<td>Propagation delay, link budget, weather depending on band</td>
+</tr>
+</tbody>
+</table></div>
+<p>A guided medium confines the signal to a physical path. An unguided medium radiates electromagnetic energy through space. Twisted-pair wires reduce electromagnetic pickup by arranging conductors so external interference affects them more similarly. Coaxial cable uses a central conductor and surrounding shield. Fiber sends light through a core and cladding; optical total internal reflection/waveguide properties confine the signal. Fiber does not conduct electromagnetic interference like copper. Single-mode and multimode differ in supported optical propagation modes, not simply number of data streams. Wireless link quality depends on distance, obstacles, frequency, transmit power and receiver design.</p>
+<h3>Physical layer standards and Ethernet examples</h3>
+<p>ISO defines the OSI reference model; IEEE specifies Ethernet 802.3 and WLAN 802.11; ANSI coordinates standards in the US; ITU develops international telecom standards; TIA/EIA specifications cover structured cabling; FCC regulates radio in the US. Spectrum regulation differs across countries. The IETF specifies many Internet protocol standards, not physical connector details.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Common Ethernet example</th>
+<th style="text-align:right">Nominal rate</th>
+<th>Medium</th>
+<th>Typical stated reach / connector</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10BASE-T</td>
+<td style="text-align:right">10 Mbps</td>
+<td>Category 3 or better twisted pair</td>
+<td>100 m, RJ-45 style</td>
+</tr>
+<tr>
+<td>100BASE-TX</td>
+<td style="text-align:right">100 Mbps</td>
+<td>Cat 5 twisted pair</td>
+<td>100 m</td>
+</tr>
+<tr>
+<td>100BASE-FX</td>
+<td style="text-align:right">100 Mbps</td>
+<td>Multimode fiber</td>
+<td>Up to 2 km full-duplex under specified optics</td>
+</tr>
+<tr>
+<td>1000BASE-T</td>
+<td style="text-align:right">1 Gbps</td>
+<td>Four twisted pairs, Cat 5e or better common</td>
+<td>100 m</td>
+</tr>
+<tr>
+<td>1000BASE-SX</td>
+<td style="text-align:right">1 Gbps</td>
+<td>Short-wavelength multimode fiber</td>
+<td>Hundreds of metres, fiber-dependent</td>
+</tr>
+<tr>
+<td>1000BASE-LX</td>
+<td style="text-align:right">1 Gbps</td>
+<td>Long-wavelength optical</td>
+<td>Up to 5 km single-mode in the common standard</td>
+</tr>
+<tr>
+<td>10GBASE-T</td>
+<td style="text-align:right">10 Gbps</td>
+<td>Twisted pair</td>
+<td>100 m on suitable Cat 6A channel</td>
+</tr>
+</tbody>
+</table></div>
+<p>Actual reach depends on the specified standard, cable category, connectors, optical budget and installation. These values are representative course examples rather than a claim that any cable of a broad type supports the listed maximum.</p>
+<h3>Transmission and propagation delay recap</h3>
+<p>Serialization time depends on packet length and bit rate. Propagation time depends on distance and signal speed. A faster link rate reduces serialization, not the physical travel time of the first bit. A packet can be partly or fully in flight while the transmitter is still sending.</p>
+<div id="CN4F85-theory"><div class="cn-math" role="math">d<sub>trans</sub> = <span class="frac"><span>L</span><span>R</span></span></div></div>
+<div id="CN4F86-theory"><div class="cn-math" role="math">d<sub>prop</sub> = <span class="frac"><span>d</span><span>s</span></span></div></div>
+<div id="CN4F87-theory"><div class="cn-math" role="math">BDP = R × d<sub>prop</sub></div></div>
+<div class="box eg" id="CN4EX48-theory"><p class="bt">Worked illustration · Compare cable and satellite propagation</p><p>A 1000-byte packet crosses a 200 km fiber link of 100 Mbps, with propagation speed 2×10⁸ m/s. Separately consider an ideal one-way satellite relay path of 72,000 km at speed 3×10⁸ m/s. Compute the fiber serialization, propagation and total delay without other delays, and satellite propagation alone.</p>
+<p>Fiber L=8000 bits. Serialization=8000/10⁸=0.00008 s=0.08 ms. Fiber distance=200,000 m, propagation=200,000/(2×10⁸)=0.001 s=1 ms. Last-bit arrival time=1.08 ms. Satellite distance=72,000,000 m, propagation=72,000,000/(3×10⁸)=0.24 s=240 ms one way; simple symmetric RTT propagation ≈480 ms. This excludes all processing, queueing and other links.</p>
+<p><strong class="term-highlight">Answer:</strong> Fiber 0.08 ms transmission, 1 ms propagation, 1.08 ms total; satellite 240 ms one-way propagation.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC17" href="#formulas">Related formulas →</a></p></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Physical layer converts bits into signals and recovers bits. Link layer provides framing.</li>
+<li>Frequency in Hz, bit rate in bit/s, symbol rate in baud. T=1/f and wavelength=s/f.</li>
+<li>ASK amplitude, FSK frequency, PSK phase. M symbols can encode log₂M bits/symbol for fixed binary labels.</li>
+<li>NRZ lacks guaranteed transitions; Manchester guarantees a mid-bit transition at cost of more signaling bandwidth.</li>
+<li>Power dB uses 10 log₁₀. Convert dB SNR to linear before Shannon.</li>
+<li>Nyquist and Shannon are ideal capacity bounds; not measured goodput.</li>
+<li>Copper electrical, fiber optical, unguided media radio. Transmission and propagation delay are distinct.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV17" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC17" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.18 · Wireless networks and IEEE 802.11 WLAN architecture" data-toc="s" id="CN4L18"><div class="track">Unit 4 · Lesson 18</div><h2>Wireless networks and IEEE 802.11 WLAN architecture</h2><p>A wireless link sends electromagnetic signals through space. A device can move without physically reconnecting a cable. However, wireless and mobility are distinct concepts. A desktop using Wi-Fi is wireless but stationary. A mobile device changes its point of attachment over time. Wireless communication creates physical/link-layer challenges; mobility creates association, handoff and routing challenges.</p>
+<h3>Wireless environments and elements</h3>
+<ul class="study-points">
+<li><strong class="term-highlight">Wireless host:</strong> An end system such as a laptop, phone, sensor or smart TV. It runs applications and may be fixed or mobile.</li>
+<li><strong class="term-highlight">Base station:</strong> Connects wireless devices to a network and relays traffic. An IEEE 802.11 base station is an access point (AP). A cellular base station performs different, technology-specific coordination.</li>
+<li><strong class="term-highlight">Wireless link:</strong> The radio channel between devices or between a device and base station. Its rate, range and error properties depend on the environment.</li>
+<li><strong class="term-highlight">Infrastructure mode:</strong> Devices communicate through a base station/AP connected to a distribution network. A handoff changes the point of attachment.</li>
+<li><strong class="term-highlight">Ad hoc mode:</strong> Devices communicate directly without an AP. Multi-hop self-organizing networks may relay packets through other nodes; an ordinary single-hop ad hoc BSS does not automatically provide routing to the Internet.</li>
+</ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Network category</th>
+<th>Example</th>
+<th>Primary design emphasis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WWAN cellular</td>
+<td>4G/5G</td>
+<td>Wide coverage, mobility, user rate, handoff</td>
+</tr>
+<tr>
+<td>WLAN</td>
+<td>Wi-Fi</td>
+<td>Local high capacity, shared spectrum</td>
+</tr>
+<tr>
+<td>Fixed wireless access</td>
+<td>Point-to-point or fixed cellular radio</td>
+<td>Broadband to stationary sites</td>
+</tr>
+<tr>
+<td>Satellite</td>
+<td>GEO/LEO satellite networks</td>
+<td>Geographic reach, propagation constraints</td>
+</tr>
+<tr>
+<td>WPAN</td>
+<td>Bluetooth, Zigbee, UWB</td>
+<td>Short range, low energy, cable replacement</td>
+</tr>
+<tr>
+<td>LPWAN / IoT</td>
+<td>LoRaWAN, NB-IoT, 802.11ah</td>
+<td>Low power, many devices, range</td>
+</tr>
+</tbody>
+</table></div>
+<p>These categories have different trade-offs. A sensor may need years of battery life and very little throughput. A classroom AP must serve many devices sharing a high-capacity channel. A moving car requires handoff support. No single wireless technology optimizes all these goals.</p>
+<figure class="cn-figure ascii"><pre>Single-hop infrastructure       Multi-hop infrastructure
+Host ── radio ── AP ── wired    Host ── relay ── AP ── wired
+Single-hop ad hoc              Multi-hop ad hoc
+Host A ◄── radio ──► Host B    A ◄──► B ◄──► C (relay)</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Why wireless links are different</h3>
+<p>A wireless signal loses power with distance (path loss). Obstacles and reflection create multiple paths. Copies of the signal can arrive at different times and combine constructively or destructively (multipath). Other transmitters create interference. Noise and fading can make the error rate change rapidly. SNR affects which modulation/coding rates the receiver can decode. A higher nominal physical rate does not guarantee a higher application throughput; retransmission, contention and protocol overhead matter.</p>
+<h3>Basic Service Set, distribution system and ESS</h3>
+<p>A <strong class="term-highlight">Basic Service Set (BSS)</strong> is the fundamental 802.11 cell. In infrastructure mode it includes an AP and associated stations. The AP connects the stations to a distribution system, often Ethernet. Multiple BSSs connected through a distribution system can form an <strong class="term-highlight">Extended Service Set (ESS)</strong>, which permits a larger logical WLAN and roaming between APs. An independent BSS (IBSS) is an ad hoc group without an AP.</p>
+<figure class="cn-figure ascii"><pre>                        Wired distribution system
+                         ┌──── Switch / router ────┐
+                         │                          │
+                  [ AP 1, BSSID A ]           [ AP 2, BSSID B ]
+                    )))       )))              )))       )))
+                   STA 1     STA 2            STA 3     STA 4
+                   |←── BSS 1 ──→|           |←── BSS 2 ──→|
+                  Both can advertise SSID Campus-WiFi (ESS)</pre><figcaption>Concept diagram</figcaption></figure>
+<p><strong class="term-highlight">SSID</strong> is the network name, up to 32 octets. <strong class="term-highlight">BSSID</strong> identifies a particular BSS, normally represented by an AP radio's MAC-like identifier in infrastructure mode. The same SSID may appear on many APs, each with a different BSSID. One AP can advertise multiple virtual BSSs/SSIDs. An SSID is not an IP address, and knowing an SSID does not authenticate a user. An AP bridges or otherwise connects link-layer traffic into the distribution system; it is not necessarily the IP default gateway. A consumer wireless router combines an AP, switch, router and other services in one device.</p>
+<h3>IEEE 802.11 standards and channels</h3>
+<p>The course compares common 802.11 families. Their actual PHY rates depend on channel width, spatial streams, modulation, coding and implementation. The following are representative conventional maximum PHY-rate examples for mainstream variants, not guaranteed throughput or a claim that every device supports the maximum. The notes' rate figures for some variants differ depending on assumed configurations.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Typical band(s)</th>
+<th>Representative rate / characteristic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>802.11b</td>
+<td>2.4 GHz</td>
+<td>up to 11 Mbps</td>
+</tr>
+<tr>
+<td>802.11g</td>
+<td>2.4 GHz</td>
+<td>up to 54 Mbps</td>
+</tr>
+<tr>
+<td>802.11a</td>
+<td>5 GHz</td>
+<td>up to 54 Mbps</td>
+</tr>
+<tr>
+<td>802.11n</td>
+<td>2.4/5 GHz</td>
+<td>up to 600 Mbps with suitable configuration, MIMO</td>
+</tr>
+<tr>
+<td>802.11ac</td>
+<td>5 GHz</td>
+<td>Multi-Gbps configurations, wider channels, MU-MIMO</td>
+</tr>
+<tr>
+<td>802.11ax</td>
+<td>2.4/5 GHz; 6 GHz in 6E deployments</td>
+<td>OFDMA, multi-user efficiency, multi-Gbps PHY</td>
+</tr>
+<tr>
+<td>802.11af</td>
+<td>TV white-space frequencies where allowed</td>
+<td>Long-range applications</td>
+</tr>
+<tr>
+<td>802.11ah</td>
+<td>Sub-1 GHz bands</td>
+<td>Extended reach, low-power IoT (HaLow)</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the conventional 2.4 GHz channel plan, channel 1 is centered at 2.412 GHz. Adjacent channel center frequencies are separated by 5 MHz for channels 1–13. A legacy 20/22 MHz channel occupies more spectrum than the center spacing, so adjacent channels overlap. Channels 1,6,11 are the common nonoverlapping 20 MHz planning choice in regions using that allocation. Legal channels and power limits depend on country. Channel 14 has different rules and is outside the simple formula. Wider channels and modern coexistence mechanisms change interference behavior.</p>
+<div id="CN4F88-theory"><div class="cn-math" role="math">f<sub>n</sub> = 2412 + 5(n−1) MHz</div></div>
+<figure class="cn-figure ascii"><pre>2.4 GHz channel centers (not to exact scale)
+ch 1    [======]              center 2412 MHz
+ch 2      [======]            center 2417 MHz (overlaps 1)
+ch 6              [======]    center 2437 MHz
+ch 11                        [======] center 2462 MHz</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="box eg" id="CN4EX49-theory"><p class="bt">Worked illustration · Channel calculation</p><p>Find the center frequencies of channels 1, 6 and 11. If two 20 MHz channels are modeled as ideal rectangular bands, do channels 1 and 3 overlap?</p>
+<p>f₁=2412 MHz. f₆=2412+5×5=2437 MHz. f₁₁=2412+5×10=2462 MHz. f₃=2422 MHz, separation from channel 1 is 10 MHz. Two 20 MHz rectangular bands overlap by 20−10=10 MHz. Actual spectral masks are not perfect rectangles; this is an ideal overlap model.</p>
+<p><strong class="term-highlight">Answer:</strong> 2412, 2437, 2462 MHz; channels 1 and 3 overlap in the model.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC18" href="#formulas">Related formulas →</a></p></div>
+<h3>How a station discovers and joins a WLAN</h3>
+<p>A station must discover an AP and establish association before exchanging normal infrastructure data. APs advertise information in <strong class="term-highlight">beacon frames</strong>, including SSID, BSSID, supported rates and capability information. Beacons also contain timing parameters. A station scans channels to find candidate BSSs. It can listen passively or actively send probe requests. It then selects an AP according to signal quality, security policy, supported capabilities and other criteria. The strongest RSSI is not necessarily the best throughput if the AP is congested.</p>
+<figure class="cn-figure"><svg aria-label="Passive scanning (simplified course diagram)" role="img" viewbox="0 0 760 299"><defs><marker id="ar-S2005" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Station</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="284"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Selected AP</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="284"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">Beacon (periodic)</text><line marker-end="url(#ar-S2005)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">Association request</text><line marker-end="url(#ar-S2005)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Association response</text><line marker-end="url(#ar-S2005)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="220" y2="220"></line></svg><figcaption>Passive scanning (simplified course diagram) · time flows down</figcaption></figure>
+<p>In passive scanning, the station listens on channels for periodic beacons. It can discover an AP without transmitting a probe. Waiting for a beacon increases scan time. In active scanning, the station sends a Probe Request and candidate APs respond with Probe Responses, allowing quicker discovery in suitable conditions. Active scanning uses transmissions and can expose identifying information, depending on implementation. Association does not itself prove the station is authorized to use the network.</p>
+<figure class="cn-figure"><svg aria-label="Active scanning (simplified course diagram)" role="img" viewbox="0 0 760 364"><defs><marker id="ar-S2006" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Station</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="349"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Selected AP</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="349"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">Probe request (often broadcast)</text><line marker-end="url(#ar-S2006)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">Probe response</text><line marker-end="url(#ar-S2006)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Association request</text><line marker-end="url(#ar-S2006)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">Association response</text><line marker-end="url(#ar-S2006)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line></svg><figcaption>Active scanning (simplified course diagram) · time flows down</figcaption></figure>
+<p>Authentication and key establishment depend on the security mechanism. Actual 802.11 authentication can occur before association (for example Open System authentication); enterprise authentication and key establishment can involve exchanges after association. The course's simplified diagrams omit some security exchanges to emphasize discovery and association. A protected network must complete the required authorization/key exchanges before ordinary data is permitted. Once connected at Layer 2, the station typically obtains IPv4 configuration by DHCP if it lacks a valid address for the subnet. Wi-Fi association is not the same as obtaining an IP address. A successful association can coexist with a failed DHCP exchange or an unreachable gateway.</p>
+<div class="box eg" id="CN4EX50-theory"><p class="bt">Worked illustration · Passive scan timing</p><p>A station scans 11 channels sequentially, dwelling 100 ms on each. Ignore switching overhead, authentication and association. Find the full scan time. Compare an illustrative active scan using 20 ms dwell on each channel.</p>
+<p>Passive total=11×100=1100 ms=1.1 s. Active total=11×20=220 ms=0.22 s. Difference=880 ms. Relative time reduction=880/1100×100=80%. The actual scan may stop early, skip channels, wait for extra responses or obey regulatory restrictions. These are specified dwell-time calculations, not guaranteed scan speeds.</p>
+<p><strong class="term-highlight">Answer:</strong> 1.1 s passive; 0.22 s active; 80% reduction in this model.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC18" href="#formulas">Related formulas →</a></p></div>
+<h3>CSMA/CA and hidden terminals (supporting link-access theory)</h3>
+<p>Wi-Fi cannot reliably detect a collision during its own transmission in the same way as classic wired Ethernet. The transmitting radio's own signal can overwhelm the receiver, and a collision at the remote receiver may not be visible locally. <strong class="term-highlight">CSMA with Collision Avoidance (CSMA/CA)</strong> uses sensing, random backoff and acknowledgments to reduce collision probability and infer whether a unicast transmission succeeded. It does not guarantee collision-free transmission.</p>
+<figure class="cn-figure ascii"><pre>Hidden terminal example:
+A ))) ─────► B ◄───── ((( C
+A and C can both reach B but cannot hear each other.
+Both may sense idle and transmit; signals collide at B.</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A simplified distributed contention cycle is: sense idle for the required interframe period; choose a random backoff from the contention window; decrement the backoff while the medium remains idle; freeze it while busy; transmit when it reaches zero. The receiver returns a MAC ACK after a shorter interframe spacing for a successfully received acknowledged unicast. Missing ACK can trigger retries and contention-window changes. Broadcast frames generally do not receive individual ACKs. Exact timing parameters depend on PHY and access category. Modern Wi-Fi also supports coordinated/scheduled multi-user transmissions; not all traffic follows only the basic legacy contention example.</p>
+<p>Optional <strong class="term-highlight">RTS/CTS</strong> can help hidden-terminal cases. A sender requests to send, the receiver replies with clear to send, and nearby stations that hear these control frames can defer using the advertised duration (virtual carrier sensing / NAV). RTS/CTS adds overhead and is not used for every frame. A control frame itself can collide.</p>
+<figure class="cn-figure"><svg aria-label="Simplified RTS/CTS unicast exchange" role="img" viewbox="0 0 760 364"><defs><marker id="ar-S2007" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Sender</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="349"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Receiver</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="349"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">RTS</text><line marker-end="url(#ar-S2007)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">CTS</text><line marker-end="url(#ar-S2007)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">DATA</text><line marker-end="url(#ar-S2007)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">ACK</text><line marker-end="url(#ar-S2007)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line></svg><figcaption>Simplified RTS/CTS unicast exchange · time flows down</figcaption></figure>
+<div class="box eg" id="CN4EX51-theory"><p class="bt">Worked illustration · Shared wireless throughput</p><p>Four stations continuously share an ideal 120 Mbps channel equally. Ignore overhead and unequal rate adaptation. Then assume each station gets equal airtime and the total time available for useful transmission is only 75% because of contention and control overhead. All stations use the same PHY rate. Find useful per-station throughput.</p>
+<p>Ideal equal rate=120/4=30 Mbps. With the assumed efficiency, useful aggregate=0.75×120=90 Mbps. Per station=90/4=22.5 Mbps. Real mixed PHY rates and airtime fairness can lead to different results.</p>
+<p><strong class="term-highlight">Answer:</strong> 30 Mbps ideal; 22.5 Mbps with stated 75% efficiency.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC18" href="#formulas">Related formulas →</a></p></div>
+<h3>Mobility and roaming</h3>
+<p>A station that moves into another BSS may reassociate with a new AP. If the new BSS belongs to the same logical network and IP subnet, the station may retain its IP configuration and existing sessions, although traffic can be interrupted during roaming. A move to a different IP subnet usually requires new configuration and can disrupt ordinary transport connections without mobility mechanisms. The AP selection, authentication, Layer 2 association and Layer 3 configuration are different stages.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Wireless ≠ mobile. Wireless link issues differ from mobility/handoff issues.</li>
+<li>BSS: AP plus associated stations in infrastructure mode. IBSS: ad hoc stations without AP. ESS: interconnected BSSs.</li>
+<li>SSID network name; BSSID identifies a BSS. AP is not necessarily gateway.</li>
+<li>2.4 GHz channel spacing 5 MHz; conventional channels 1,6,11 are nonoverlapping planning choices.</li>
+<li>Passive scanning listens to beacons; active sends Probe Request and receives Probe Response.</li>
+<li>Association, authentication/key establishment and DHCP are distinct. Course diagrams simplify security exchanges.</li>
+<li>CSMA/CA reduces collision probability with backoff and ACK; RTS/CTS can mitigate hidden terminals.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV18" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC18" href="#formulas">Formula sheet →</a></p></section></div></div>
+</div>
+</section>
+<!-- ================= TAB 2 ================= -->
+<section class="view" data-acc="teal" id="v-practice">
+<div class="wrap">
+<div class="vhead"><button class="back" data-go="home">← All records</button><div class="side">Side B · Tab 2</div><h1>Numerical problem bank</h1><p>302 standalone, structured numericals across Units 1–4. Each question has explicit givens, tasks, a complete worked solution and links to theory and relevant formulas. The original worked illustrations remain inside their theory lessons.</p></div><div class="toolbar unit-shortcuts"><button class="pill" data-jump="practice:CN1NUMGROUP">Unit 1 · Numerical bank</button><button class="pill" data-jump="practice:CN1NUMKEY">Unit 1 · Answer key</button><button class="pill" data-jump="practice:CN2NUMGROUP">Unit 2 · Numerical bank</button><button class="pill" data-jump="practice:CN2NUMKEY">Unit 2 · Answer key</button><button class="pill" data-jump="practice:CN3NUMGROUP">Unit 3 · Numerical bank</button><button class="pill" data-jump="practice:CN3NUMKEY">Unit 3 · Answer key</button><button class="pill" data-jump="practice:CN4NUMGROUP">Unit 4 · Numerical bank</button><button class="pill" data-jump="practice:CN4NUMKEY">Unit 4 · Answer key</button></div>
+<div class="layout"><nav aria-label="Problems" class="toc"></nav><div class="content" id="practice-content"><div class="box idea"><p class="bt">How to use this bank</p><p>Start with <b>Source-based</b> questions, adapted from the ZIP's question banks, course notes, worksheets and textbook. Use <b>Supplementary</b> questions for additional practice. These are open-ended calculations, not MCQs or a separate PYQ archive. Every card presents the givens and requested quantities first. Expand the full wording if needed. Decimal link rates and storage sizes are used unless a question specifies KiB or other binary units.</p><p><strong>Scope:</strong> This tab contains only the dedicated numerical banks. For illustrative examples in Units 1–4, use <a data-go="learn" href="#learn">Learn</a>. The answer keys below each bank are not additional problems.</p></div><div class="num-tools"><label>Unit<select id="cn-num-unit"><option value="">Units 1–4</option><option value="1">Unit 1</option><option value="2">Unit 2</option><option value="3">Unit 3</option><option value="4">Unit 4</option></select></label><label>Source<select id="cn-num-source"><option value="">All questions</option><option>Source-based</option><option>Supplementary</option></select></label><label>Problem family<select id="cn-num-family"><option value="">All families</option><option>Transmission &amp; propagation</option><option>Queueing &amp; congestion</option><option>Multi-hop delay &amp; pipelining</option><option>Circuit &amp; packet switching</option><option>Throughput &amp; bandwidth-delay product</option><option>Encapsulation &amp; overhead</option><option>HTTP timing</option><option>HTTP messages &amp; TLS</option><option>Web caching</option><option>DNS &amp; application protocols</option><option>P2P distribution</option><option>Ports, sockets &amp; UDP length</option><option>UDP checksum</option><option>Stop-and-wait &amp; pipelining</option><option>Go-Back-N &amp; Selective Repeat</option><option>TCP headers &amp; sequence numbers</option><option>TCP RTT &amp; timeout</option><option>TCP flow control</option><option>TCP connection management</option><option>Congestion control &amp; TCP windows</option><option>Tahoe, Reno &amp; recovery traces</option><option>CUBIC, AIMD &amp; QUIC timing</option><option>Forwarding &amp; router capacity</option><option>IPv4 headers &amp; fragmentation</option><option>IPv4 addressing &amp; subnet masks</option><option>FLSM, VLSM &amp; aggregation</option><option>NAT &amp; port translation</option><option>SDN, OpenFlow &amp; P4</option><option>Data center, Clos &amp; fat-tree</option><option>Multicast distribution</option><option>DHCP, ICMP &amp; traceroute</option><option>IPv6 addressing &amp; prefixes</option><option>IPv6 packets &amp; transition</option><option>Link-state routing (Dijkstra)</option><option>Distance-vector routing (Bellman-Ford)</option><option>Parity &amp; error correction</option><option>Internet checksum</option><option>CRC &amp; polynomial division</option><option>CSMA/CD &amp; multiple access</option><option>ARP &amp; Ethernet switching</option><option>VLANs &amp; integrated web timing</option><option>Physical layer &amp; WLAN</option></select></label><label>Difficulty<select id="cn-num-level"><option value="">All difficulties</option><option>Introductory</option><option>Intermediate</option><option>Advanced</option></select></label><label>Search<input id="cn-num-search" placeholder="e.g. RTT, checksum, propagation" type="search"/></label><button class="pill" id="cn-num-reset">Reset</button><span aria-live="polite" id="cn-num-count"></span></div><div class="toolbar"><button class="pill" id="pmode">Practice mode: off</button><span style="color:var(--ink3);font-size:14px">Hide worked reasoning, then reveal it when ready.</span></div><div class="box idea" hidden="" id="cn-num-empty"><p class="bt">No matching numericals</p><p>Change the filters or reset them to show questions again.</p><button class="pill" id="cn-num-empty-reset">Reset filters</button></div><section class="bank-unit" data-bank-unit="1"><section class="unit-banner" data-label="Unit 1 · Numerical bank" data-toc="u" id="CN1NUMGROUP"><div class="side">Unit 1 · Dedicated numerical bank</div><h2>66 solved numericals</h2><p>Source-based questions appear first within each topic. Select Practice mode to hide all solutions.</p></section><div class="toolbar num-index"><button class="pill" data-jump="practice:CN1NUMCAT1">Transmission &amp; propagation · 11</button><button class="pill" data-jump="practice:CN1NUMCAT2">Queueing &amp; congestion · 7</button><button class="pill" data-jump="practice:CN1NUMCAT3">Multi-hop delay &amp; pipelining · 13</button><button class="pill" data-jump="practice:CN1NUMCAT4">Circuit &amp; packet switching · 4</button><button class="pill" data-jump="practice:CN1NUMCAT5">Throughput &amp; bandwidth-delay product · 13</button><button class="pill" data-jump="practice:CN1NUMCAT6">Encapsulation &amp; overhead · 2</button><button class="pill" data-jump="practice:CN1NUMCAT7">HTTP timing · 7</button><button class="pill" data-jump="practice:CN1NUMCAT8">HTTP messages &amp; TLS · 3</button><button class="pill" data-jump="practice:CN1NUMCAT9">Web caching · 6</button><button class="pill" data-jump="practice:CN1NUMKEY">Answer key</button></div><div class="num-group" data-family="Transmission &amp; propagation"><div class="unit-banner num-cat" data-label="U1 · Transmission &amp; propagation" data-toc="s" id="CN1NUMCAT1"><div class="side">Problem family 01 · 11 questions</div><h2>Transmission &amp; propagation</h2></div><article class="prob cn-num" data-family="Transmission &amp; propagation" data-kind="Source-based" data-level="Introductory" data-unit="1" id="CN1NUM001"><header><span class="pn">N1.01 · Bits versus bytes in a link rate</span><span class="pt">Introductory</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Delay sheet Q1</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Packet length L</span><strong>4,000 bits</strong></div><div class="given-item"><span>Link rate (case A)</span><strong>10 MB/s</strong></div><div class="given-item"><span>Link rate (case B)</span><strong>10 Mb/s</strong></div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Transmission delay in each case.</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>A 4,000-bit packet is transmitted over a 10 MB/s link. Find its transmission delay. Repeat if the rate is 10 Mb/s.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF08" href="#formulas">Formula CNF08</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Convert the rate: 10 MB/s means 10 × 10⁶ bytes/s = 80 × 10⁶ bit/s. A byte contains eight bits.</li><li>Use transmission delay: <span class="frac"><span>4000</span><span>(80 × 10⁶)</span></span> s = 0.00005 s = 50 μs.</li><li>For 10 Mb/s, the rate is 10 × 10⁶ bit/s. The delay is <span class="frac"><span>4000</span><span>(10 × 10⁶)</span></span> = 0.0004 s = 400 μs.</li></ol><div class="ans">50 μs at 10 MB/s; 400 μs at 10 Mb/s.</div><div class="box trap"><p class="bt">Exam trap / assumption</p><p>Capital B means bytes. Lowercase b means bits. A change in rate does not directly change propagation speed.</p></div></div></article><article class="prob cn-num" data-family="Transmission &amp; propagation" data-kind="Source-based" data-level="Introductory" data-unit="1" id="CN1NUM002"><header><span class="pn">N1.02 · Infer the link rate</span><span class="pt">Introductory</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Delay sheet Q2–3</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Number of packets</span><strong>5</strong></div><div class="given-item"><span>Packet length</span><strong>500 bits</strong></div><div class="given-item"><span>Total serialization time</span><strong>0.4 s</strong></div><div class="given-item given-note">Continuous transmission, no gaps</div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Link bit rate.</li><li>Transmission delay per packet.</li><li>New delay if the link rate increases fivefold.</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>Five packets of 500 bits each take 0.4 s to enter a link, continuously and without gaps. Find the bit rate and one-packet transmission delay. What happens if the link rate becomes five times larger?</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF08" href="#formulas">Formula CNF08</a> · <a data-jump="formulas:CNF12" href="#formulas">Formula CNF12</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Total bits = 5 × 500 = 2,500 bits. Divide by elapsed serialization time, not propagation time.</li><li>R = <span class="frac"><span>2500</span><span>0.4</span></span> = 6,250 bit/s. One packet takes <span class="frac"><span>500</span><span>6250</span></span> = 0.08 s.</li><li>New rate = 5 × 6,250 = 31,250 bit/s. New delay = <span class="frac"><span>500</span><span>31250</span></span> = 0.016 s.</li></ol><div class="ans">6,250 bit/s; 80 ms; new delay 16 ms.</div><div class="box trap"><p class="bt">Exam trap / assumption</p><p>Doubling packet length doubles serialization time at the same rate. Increasing distance alone does not change serialization time.</p></div></div></article><article class="prob cn-num" data-family="Transmission &amp; propagation" data-kind="Source-based" data-level="Introductory" data-unit="1" id="CN1NUM003"><header><span class="pn">N1.03 · Packet service capacity</span><span class="pt">Introductory</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Question bank Q3, Q20 (adapted)</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Link A: L</span><strong>5,000 bits, R = 50 Mb/s</strong></div><div class="given-item"><span>Link B: L</span><strong>12,000 bits, R = 10 Mb/s</strong></div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>For each link: transmission time per packet and maximum packets/s.</li><li>Distinguish serialization from full packet receipt.</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>A router sends 5,000-bit packets at 50 Mb/s. Find the time to transmit one packet and maximum packets per second. A second link carries 12,000-bit packets at 10 Mb/s. Find the same quantities and distinguish full receipt from serialization.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF08" href="#formulas">Formula CNF08</a> · <a data-jump="formulas:CNF12" href="#formulas">Formula CNF12</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>First link: <span class="frac"><span>5000</span><span>(50 × 10⁶)</span></span> = 0.0001 s = 100 μs. Service capacity = <span class="frac"><span>50 × 10⁶</span><span>5000</span></span> = 10,000 packets/s.</li><li>Second link: <span class="frac"><span>12000</span><span>(10 × 10⁶)</span></span> = 0.0012 s = 1.2 ms. Service capacity = 833.333… packets/s; 833 complete packets in one second from an idle start.</li><li>The first bit must also travel to the receiver. If propagation delay is p, full receipt occurs at 1.2 ms + p. No numeric p is supplied.</li></ol><div class="ans">100 μs, 10,000 packets/s; 1.2 ms, 833.33 packets/s.</div><div class="box trap"><p class="bt">Exam trap / assumption</p><p>Packet rate may be fractional as a long-run rate. A count of completed packets is an integer.</p></div></div></article><article class="prob cn-num" data-family="Transmission &amp; propagation" data-kind="Source-based" data-level="Introductory" data-unit="1" id="CN1NUM004"><header><span class="pn">N1.04 · Equal transmission and propagation delays</span><span class="pt">Introductory</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Question bank Q4</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Packet length</span><strong>6,000 bits</strong></div><div class="given-item"><span>Distance</span><strong>600 km</strong></div><div class="given-item"><span>Rate</span><strong>2 Mb/s</strong></div><div class="given-item"><span>Signal speed</span><strong>2 × 10⁸ m/s</strong></div><div class="given-item given-note">Ignore processing and queueing.</div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Transmission delay.</li><li>Propagation delay.</li><li>Time until the last bit arrives.</li></ol></section></div><figure aria-label="Problem flow diagram" class="num-diagram"><span class="num-node">Sender</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">3 ms serialization</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">600 km link</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">Receiver: last bit at 6 ms</span><figcaption>Problem diagram · read in order</figcaption></figure><details class="full-wording"><summary>Read full question wording</summary><p>A 6,000-bit packet crosses a 600 km link at 2 Mb/s. Propagation speed is 2 × 10⁸ m/s. Ignore processing and queueing. Find each delay and the time to receive the last bit.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF08" href="#formulas">Formula CNF08</a> · <a data-jump="formulas:CNF09" href="#formulas">Formula CNF09</a> · <a data-jump="formulas:CNF07" href="#formulas">Formula CNF07</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Convert distance = 600 × 10³ m. Transmission delay = <span class="frac"><span>6000</span><span>(2 × 10⁶)</span></span> = 0.003 s.</li><li>Propagation delay = <span class="frac"><span>600000</span><span>(2 × 10⁸)</span></span> = 0.003 s. The first bit arrives after 3 ms. The last bit leaves at 3 ms.</li><li>The last bit arrives at 3 + 3 = 6 ms. Both components are equal.</li></ol><div class="ans">Transmission 3 ms; propagation 3 ms; total 6 ms.</div></div></article><article class="prob cn-num" data-family="Transmission &amp; propagation" data-kind="Source-based" data-level="Introductory" data-unit="1" id="CN1NUM005"><header><span class="pn">N1.05 · Propagation distance and media comparison</span><span class="pt">Introductory</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Delay sheet Q6, Q10–11 (adapted)</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Fiber speed</span><strong>0.7c; propagation time = 10 μs</strong></div><div class="given-item"><span>Radio: distance</span><strong>14 m, speed = c</strong></div><div class="given-item"><span>Copper: distance</span><strong>8 m, speed = 0.5c</strong></div><div class="given-item"><span>c</span><strong>3 × 10⁸ m/s</strong></div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Fiber distance.</li><li>Compare radio and copper propagation delays.</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>A fiber carries signals at 70% of light speed for 10 μs. Find distance. Then compare a 14 m radio link at light speed with an 8 m copper link at half light speed. Assume c = 3 × 10⁸ m/s.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF09" href="#formulas">Formula CNF09</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Fiber speed = 0.7 × 3 × 10⁸ = 2.1 × 10⁸ m/s. Distance = speed × time = 2.1 × 10⁸ × 10⁻⁵ = 2,100 m.</li><li>Radio propagation = <span class="frac"><span>14</span><span>(3 × 10⁸)</span></span> s = 46.67 ns. Copper propagation = <span class="frac"><span>8</span><span>(1.5 × 10⁸)</span></span> s = 53.33 ns.</li><li>Radio propagation is 6.67 ns shorter. This alone cannot establish which website loads first, because other delays are unspecified.</li></ol><div class="ans">2,100 m; 46.67 ns versus 53.33 ns.</div></div></article><article class="prob cn-num" data-family="Transmission &amp; propagation" data-kind="Source-based" data-level="Intermediate" data-unit="1" id="CN1NUM006"><header><span class="pn">N1.06 · Find distance when delays are equal</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Merged Notes, Delay Problems Q9</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Packet length</span><strong>1,500 B</strong></div><div class="given-item"><span>Link rate</span><strong>10 Mb/s</strong></div><div class="given-item"><span>Propagation speed</span><strong>2.5 × 10⁸ m/s</strong></div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Distance at which transmission and propagation delays are equal.</li><li>Position of first and last bits at end of transmission on shorter and longer links.</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>A 1,500-byte packet travels at 10 Mb/s. Signal speed is 2.5 × 10⁸ m/s. At what distance are the two delays equal? Where are the first and last bits at the end of transmission for a shorter or longer link?</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF08" href="#formulas">Formula CNF08</a> · <a data-jump="formulas:CNF09" href="#formulas">Formula CNF09</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Convert L = 1,500 × 8 = 12,000 bits. Transmission time = <span class="frac"><span>12000</span><span>(10 × 10⁶)</span></span> = 1.2 ms.</li><li>Set d/s = L/R. Rearrange d = s × L/R = (2.5 × 10⁸)(0.0012) = 300,000 m.</li><li>At 1.2 ms the last bit has just left the sender. For d less than 300 km the first bit already reached the receiver. For d greater than 300 km it is still in the link. At equality it just arrives.</li></ol><div class="ans">300 km.</div></div></article><article class="prob cn-num" data-family="Transmission &amp; propagation" data-kind="Source-based" data-level="Intermediate" data-unit="1" id="CN1NUM007"><header><span class="pn">N1.07 · Delay ratio reverse calculation</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Delay sheet Q7 (clarified)</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Total delay</span><strong>3 μs</strong></div><div class="given-item"><span>Propagation delay</span><strong>1,000 × transmission delay</strong></div><div class="given-item"><span>Other delays</span><strong>0</strong></div><div class="given-item"><span>Distance for feasibility check</span><strong>2 km</strong></div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Transmission and propagation delay.</li><li>Check if the specified distance is physically plausible.</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>A single link has total delay 3 μs. Propagation delay is 1,000 times transmission delay. Other delays are zero. Find both delays. If distance is 2 km, check whether the assumptions are physically plausible.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF07" href="#formulas">Formula CNF07</a> · <a data-jump="formulas:CNF08" href="#formulas">Formula CNF08</a> · <a data-jump="formulas:CNF09" href="#formulas">Formula CNF09</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Let transmission delay be x μs. Then propagation delay is 1000x μs. Total = x + 1000x = 3.</li><li>x = <span class="frac"><span>3</span><span>1001</span></span> μs = 0.002997 μs = 2.997 ns. Propagation = 2.997003 μs.</li><li>Required speed = <span class="frac"><span>2000</span><span>(2.997003 × 10⁻⁶)</span></span> ≈ 6.67 × 10⁸ m/s, greater than light speed in vacuum. The algebra is valid but the physical link assumptions are inconsistent.</li></ol><div class="ans">2.997 ns transmission; 2.997 μs propagation; impossible ordinary physical link.</div><div class="box trap"><p class="bt">Exam trap / assumption</p><p>The worksheet mixes propagation speed and delay. Here the ratio is between delays as stated in its question.</p></div></div></article><article class="prob cn-num" data-family="Transmission &amp; propagation" data-kind="Source-based" data-level="Intermediate" data-unit="1" id="CN1NUM008"><header><span class="pn">N1.08 · Find the missing processing delay</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Delay sheet Q16 (clarified)</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Total nodal delay</span><strong>0.04 ms</strong></div><div class="given-item"><span>Transmission delay</span><strong>0.003 ms</strong></div><div class="given-item"><span>Queueing delay</span><strong>1 μs</strong></div><div class="given-item"><span>Link distance</span><strong>3 km</strong></div><div class="given-item"><span>Propagation speed</span><strong>3 × 10⁸ m/s</strong></div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Processing delay.</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>Total nodal delay is 0.04 ms. Transmission delay is 0.003 ms, queueing is 1 μs, and the 3 km link has propagation speed 3 × 10⁸ m/s. Find processing delay.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF07" href="#formulas">Formula CNF07</a> · <a data-jump="formulas:CNF09" href="#formulas">Formula CNF09</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Convert everything to ms: 1 μs = 0.001 ms. Propagation = <span class="frac"><span>3000</span><span>(3 × 10⁸)</span></span> s = 0.01 ms.</li><li>Processing is the remaining part of total delay: 0.04 − 0.003 − 0.001 − 0.01 = 0.026 ms.</li><li>Check: 26 + 3 + 1 + 10 = 40 μs, the supplied total.</li></ol><div class="ans">0.026 ms = 26 μs.</div></div></article><article class="prob cn-num" data-family="Transmission &amp; propagation" data-kind="Source-based" data-level="Intermediate" data-unit="1" id="CN1NUM009"><header><span class="pn">N1.09 · Network transfer versus physical delivery</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Delay sheet Q4; end-to-end notes Q1 (corrected)</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item given-note">Case A: 10 TB, network 100 Mb/s, physical delivery 1 day</div><div class="given-item given-note">Case B: 100 TB, network 1 Gb/s, distance 350 km, speed 2 × 10⁸ m/s, physical trip 14 h</div><div class="given-item given-note">Decimal units; ignore other delays.</div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Compare network and physical delivery times in both cases.</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>Compare sending 10 TB over 100 Mb/s with delivery in one day. Also compare 100 TB at 1 Gb/s across 350 km at 2 × 10⁸ m/s with a 14-hour return trip. Use decimal units and neglect all other delays.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF08" href="#formulas">Formula CNF08</a> · <a data-jump="formulas:CNF09" href="#formulas">Formula CNF09</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>10 TB = 10 × 10¹² × 8 bits = 8 × 10¹³ bits. Time = <span class="frac"><span>8 × 10¹³</span><span>(100 × 10⁶)</span></span> = 800,000 s = 9.259 days.</li><li>100 TB = 8 × 10¹⁴ bits. Time = <span class="frac"><span>8 × 10¹⁴</span><span>10⁹</span></span> = 800,000 s. Propagation = 0.00175 s, so total is about 222.22 hours.</li><li>Physical delivery is faster in both cases under the stated model. Transmission dominates for both transfers.</li></ol><div class="ans">9.26 days in each network case; physical delivery wins.</div><div class="box trap"><p class="bt">Exam trap / assumption</p><p>The original notes' 80,000 s values omit a factor of ten for the rates in the questions.</p></div></div></article><article class="prob cn-num" data-family="Transmission &amp; propagation" data-kind="Source-based" data-level="Intermediate" data-unit="1" id="CN1NUM010"><header><span class="pn">N1.10 · Caravan analogy with a complete timeline</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Question bank Q8; Delay sheet Q5 (adapted)</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Cars</span><strong>8</strong></div><div class="given-item"><span>Service time</span><strong>3 s/car</strong></div><div class="given-item"><span>Distance between booths</span><strong>30 km</strong></div><div class="given-item"><span>Speed</span><strong>60 km/h</strong></div><div class="given-item"><span>Second booth waits for all cars; first service begins t</span><strong>0.</strong></div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>First car arrival time.</li><li>Last car arrival time.</li><li>Time second booth starts service.</li></ol></section></div><figure aria-label="Problem flow diagram" class="num-diagram"><span class="num-node">First booth: 24 s</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">Road: 1800 s</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">Next booth: wait for last car</span><figcaption>Problem diagram · read in order</figcaption></figure><details class="full-wording"><summary>Read full question wording</summary><p>Eight cars receive service at a toll booth, one car every 3 s. The next booth is 30 km away; speed is 60 km/h. The second booth waits for the full caravan. Find arrival times of the first and last cars and when the second booth starts service. Assume service starts at t = 0.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF08" href="#formulas">Formula CNF08</a> · <a data-jump="formulas:CNF09" href="#formulas">Formula CNF09</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Travel time = <span class="frac"><span>30</span><span>60</span></span> h = 0.5 h = 1,800 s. First car exits at 3 s; eighth exits at 24 s.</li><li>First arrival = 3 + 1,800 = 1,803 s. Last arrival = 24 + 1,800 = 1,824 s.</li><li>The second booth begins at 1,824 s. From first-car departure, elapsed time is 1,821 s. There is no overlapping service of this caravan because the next booth waits for all cars.</li></ol><div class="ans">Last arrival and start of second service: 1,824 s (30 min 24 s).</div></div></article><article class="prob cn-num" data-family="Transmission &amp; propagation" data-kind="Supplementary" data-level="Advanced" data-unit="1" id="CN1NUM011"><header><span class="pn">N1.11 · Find the minimum link rate to meet a deadline</span><span class="pt">Advanced</span></header><div class="q"><div class="source-line"><span class="source-kind">Supplementary</span><span>Original exam-style extension</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Packet</span><strong>1,500 B</strong></div><div class="given-item"><span>Distance</span><strong>1,200 km</strong></div><div class="given-item"><span>Speed</span><strong>2 × 10⁸ m/s</strong></div><div class="given-item"><span>Processing</span><strong>0.4 ms; waiting = 1.6 ms</strong></div><div class="given-item"><span>Deadline</span><strong>10 ms (alternative 7 ms).</strong></div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Minimum link rate.</li><li>Is 7 ms possible?</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>A 1,500 B packet travels 1,200 km at signal speed 2 × 10⁸ m/s. Processing is 0.4 ms, waiting is 1.6 ms, and total delay must be at most 10 ms. Find minimum rate. Is a 7 ms deadline possible at any rate?</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF07" href="#formulas">Formula CNF07</a> · <a data-jump="formulas:CNF08" href="#formulas">Formula CNF08</a> · <a data-jump="formulas:CNF09" href="#formulas">Formula CNF09</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Propagation = 1,200,000/(2 × 10⁸) = 6 ms. Fixed delay = 6 + 0.4 + 1.6 = 8 ms.</li><li>Remaining transmission budget = 10 − 8 = 2 ms. Packet = 12,000 bits. Required rate ≥ <span class="frac"><span>12000</span><span>0.002</span></span> = 6 Mb/s.</li><li>A 7 ms deadline is impossible because fixed delay alone is 8 ms, even as rate tends to infinity. Check that the remaining budget is positive before dividing.</li></ol><div class="ans">At least 6 Mb/s; 7 ms is impossible.</div></div></article></div><div class="num-group" data-family="Queueing &amp; congestion"><div class="unit-banner num-cat" data-label="U1 · Queueing &amp; congestion" data-toc="s" id="CN1NUMCAT2"><div class="side">Problem family 02 · 7 questions</div><h2>Queueing &amp; congestion</h2></div><article class="prob cn-num" data-family="Queueing &amp; congestion" data-kind="Source-based" data-level="Introductory" data-unit="1" id="CN1NUM012"><header><span class="pn">N1.12 · Deterministic periodic arrivals versus bursts</span><span class="pt">Introductory</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Delay sheet Q14</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Packet length</span><strong>1,200 bits</strong></div><div class="given-item"><span>Rate</span><strong>600 kb/s</strong></div><div class="given-item given-note">Case A: one arrival every 2 ms</div><div class="given-item given-note">Case B: five simultaneous arrivals every 10 ms</div><div class="given-item given-note">Initially idle, FIFO, sufficient buffer.</div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Mean waiting time in each case.</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>A 1,200-bit packet uses a 600 kb/s link. First, one packet arrives every 2 ms. Next, five packets arrive together every 10 ms. The link is initially idle, FIFO and has enough buffer. Find mean waiting time for both cases.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF08" href="#formulas">Formula CNF08</a> · <a data-jump="formulas:CNF12" href="#formulas">Formula CNF12</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Service time = <span class="frac"><span>1200</span><span>600000</span></span> = 0.002 s = 2 ms. In the first case each packet finds the link free, so delay is zero.</li><li>In the burst, service starts at 0, 2, 4, 6 and 8 ms. Waiting times are those same numbers. The next burst arrives just as the last packet finishes.</li><li>Mean = <span class="frac"><span>0+2+4+6+8</span><span>5</span></span> = 4 ms. In general N simultaneous arrivals give average (N − 1)L/(2R).</li></ol><div class="ans">Periodic: 0 ms; burst: 4 ms.</div><div class="box trap"><p class="bt">Exam trap / assumption</p><p>Identical mean arrival rates do not imply identical queueing delay. Arrival timing matters.</p></div></div></article><article class="prob cn-num" data-family="Queueing &amp; congestion" data-kind="Source-based" data-level="Intermediate" data-unit="1" id="CN1NUM013"><header><span class="pn">N1.13 · Queueing delay near saturation</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Question bank Q5–6, Q19</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Link rate</span><strong>2 Mb/s</strong></div><div class="given-item"><span>Packet length</span><strong>5,000 bits</strong></div><div class="given-item"><span>Arrival rates</span><strong>300, 350 and 400 packets/s</strong></div><div class="given-item given-note">Use course queueing approximation.</div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Traffic intensity at each arrival rate.</li><li>Mean queueing delay where stable.</li><li>What happens at saturation?</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>A router has R = 2 Mb/s and L = 5,000 bits. Find traffic intensity and mean queueing delay at 300 and 350 packets/s. Use the course's M/M/1-style approximation. Also evaluate 400 packets/s.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF11" href="#formulas">Formula CNF11</a> · <a data-jump="formulas:CNF12" href="#formulas">Formula CNF12</a> · <a data-jump="formulas:CNF13" href="#formulas">Formula CNF13</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Service interval = <span class="frac"><span>5000</span><span>(2 × 10⁶)</span></span> = 2.5 ms. Capacity = 400 packets/s.</li><li>At 300 packets/s, ρ = 300/400 = 0.75. Mean queue delay = <span class="frac"><span>0.75</span><span>0.25</span></span> × 2.5 = 7.5 ms.</li><li>At 350 packets/s, ρ = 0.875. Queue delay = <span class="frac"><span>0.875</span><span>0.125</span></span> × 2.5 = 17.5 ms. Increase = 10 ms, or 133.33% relative to 7.5 ms.</li><li>At 400 packets/s, ρ = 1. The stable stochastic infinite-buffer model no longer has a finite steady-state mean queueing delay.</li></ol><div class="ans">ρ = 0.75, 0.875, 1; waits 7.5 ms, 17.5 ms, no finite steady-state mean.</div><div class="box trap"><p class="bt">Exam trap / assumption</p><p>The formula is not an exact delay formula for all arrival/service distributions. Fixed packet sizes with Poisson arrivals give an M/D/1 mean half as large.</p></div></div></article><article class="prob cn-num" data-family="Queueing &amp; congestion" data-kind="Source-based" data-level="Intermediate" data-unit="1" id="CN1NUM014"><header><span class="pn">N1.14 · Low traffic intensity and finite buffer</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Delay sheet Q15 (clarified)</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Link rate</span><strong>1.7 Mb/s</strong></div><div class="given-item"><span>Packet length</span><strong>1,000 bits</strong></div><div class="given-item"><span>Arrival rate</span><strong>31 packets/s (course queue model)</strong></div><div class="given-item given-note">Separate burst: 522 packets arrive at idle router</div><div class="given-item"><span>Total capacity</span><strong>500 packets including service; no further arrivals.</strong></div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Mean queue delay for ordinary arrivals.</li><li>Drops in the burst.</li><li>Occupancy after 1 s.</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>R = 1.7 Mb/s, L = 1,000 bits and a = 31 packets/s. Estimate mean queue delay using the course model. Then an idle router receives a simultaneous burst of 522 packets. Its total capacity is 500 packets including one in service. Find drops and occupancy after 1 s if no further arrivals occur.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF11" href="#formulas">Formula CNF11</a> · <a data-jump="formulas:CNF13" href="#formulas">Formula CNF13</a> · <a data-jump="formulas:CNF12" href="#formulas">Formula CNF12</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Service time = <span class="frac"><span>1000</span><span>1700000</span></span> s = 0.588235 ms. Capacity = 1,700 packets/s. ρ = <span class="frac"><span>31</span><span>1700</span></span> = 0.0182353 (dimensionless).</li><li>Mean queue delay = <span class="frac"><span>0.0182353</span><span>(1−0.0182353)</span></span> × 0.588235 ms ≈ 0.01093 ms.</li><li>The burst admits 500 and drops 22. The accepted packets drain in <span class="frac"><span>500</span><span>1700</span></span> s ≈ 0.2941 s, so occupancy after 1 s is zero.</li></ol><div class="ans">0.01093 ms; 22 dropped; 0 remaining.</div><div class="box trap"><p class="bt">Exam trap / assumption</p><p>If the buffer holds 500 waiting packets plus one in service, it admits 501 and drops 21. Do not use queueing delay as service time.</p></div></div></article><article class="prob cn-num" data-family="Queueing &amp; congestion" data-kind="Source-based" data-level="Intermediate" data-unit="1" id="CN1NUM016"><header><span class="pn">N1.16 · Traffic intensity at 0.8 and at 1</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Question bank Q19 (exact values)</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Arrival rate</span><strong>100 packets/s (then 125)</strong></div><div class="given-item"><span>Packet length</span><strong>8,000 bits</strong></div><div class="given-item"><span>Output rate</span><strong>1 Mb/s</strong></div><div class="given-item given-note">Use course queueing model.</div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Traffic intensity and queueing delay at 100 packets/s.</li><li>What changes at 125 packets/s?</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>A router receives 100 packets/s of length 8,000 bits. Its output rate is 1 Mb/s. Find intensity and course-model queueing delay. What changes at 125 packets/s?</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF11" href="#formulas">Formula CNF11</a> · <a data-jump="formulas:CNF13" href="#formulas">Formula CNF13</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Service time = 8,000/1,000,000 = 0.008 s = 8 ms. Service capacity = 125 packets/s.</li><li>At 100 packets/s, ρ = 100/125 = 0.8. Average waiting = <span class="frac"><span>0.8</span><span>(1−0.8)</span></span> × 8 = 32 ms. Total mean queue plus service = 40 ms.</li><li>At 125 packets/s, ρ = 1, so the stochastic steady-state formula is undefined and there is no finite steady-state mean. A finite buffer instead drops some arrivals. Exact periodic arrivals at service intervals can have zero waiting, so do not generalize the stochastic model.</li></ol><div class="ans">ρ=0.8 and mean waiting 32 ms; ρ=1 at 125 packets/s.</div></div></article><article class="prob cn-num" data-family="Queueing &amp; congestion" data-kind="Supplementary" data-level="Intermediate" data-unit="1" id="CN1NUM015"><header><span class="pn">N1.15 · Residual service and packets ahead</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind">Supplementary</span><span>Original extension of queue model</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item given-note">Waiting: 3 packets, each 1,000 B</div><div class="given-item given-note">Packet already in service: 2,000 bits remaining</div><div class="given-item"><span>Output rate</span><strong>4 Mb/s</strong></div><div class="given-item"><span>New packet</span><strong>1,500 B</strong></div><div class="given-item given-note">Ignore propagation and processing.</div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>New packet waiting time.</li><li>Total time at router including its transmission.</li></ol></section></div><figure aria-label="Problem flow diagram" class="num-diagram"><span class="num-node">2,000 bits left in service</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">3 × 8,000 bits waiting</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">New 12,000-bit packet</span><figcaption>Problem diagram · read in order</figcaption></figure><details class="full-wording"><summary>Read full question wording</summary><p>At arrival, a router has three complete 1,000-byte packets waiting and one packet in service with 2,000 bits left. Output rate is 4 Mb/s. The new packet is 1,500 bytes. Ignore propagation and processing. Find its waiting time and total time at this router.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF10" href="#formulas">Formula CNF10</a> · <a data-jump="formulas:CNF08" href="#formulas">Formula CNF08</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Bits ahead = 3 × 1,000 × 8 + 2,000 = 26,000 bits. Queueing includes the remaining bits of the in-service packet.</li><li>Queue delay = <span class="frac"><span>26000</span><span>(4 × 10⁶)</span></span> = 6.5 ms. New packet length = 12,000 bits; own transmission = 3 ms.</li><li>Total time until its last bit leaves = 6.5 + 3 = 9.5 ms.</li></ol><div class="ans">Queueing 6.5 ms; departure after 9.5 ms.</div></div></article><article class="prob cn-num" data-family="Queueing &amp; congestion" data-kind="Supplementary" data-level="Advanced" data-unit="1" id="CN1NUM017"><header><span class="pn">N1.17 · Overload and packet loss in a finite buffer</span><span class="pt">Advanced</span></header><div class="q"><div class="source-line"><span class="source-kind">Supplementary</span><span>Original extension of finite-buffer worksheet</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Service rate</span><strong>100 packets/s</strong></div><div class="given-item"><span>Offered load</span><strong>130 packets/s for 4 s</strong></div><div class="given-item given-note">Initially empty; total capacity 60 packets</div><div class="given-item given-note">Fluid approximation; arrivals stop after 4 s.</div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Time to fill the buffer.</li><li>Dropped packets.</li><li>Drain time after arrivals stop.</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>An initially empty output link serves 100 packets/s. A source offers 130 packets/s continuously for 4 s. Use a fluid approximation with total buffer capacity 60 packets. Then arrivals stop. Find time to fill, dropped packets, and drain time.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF11" href="#formulas">Formula CNF11</a> · <a data-jump="formulas:CNF12" href="#formulas">Formula CNF12</a> · <a data-jump="formulas:CNF15" href="#formulas">Formula CNF15</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Excess arrival rate = 130 − 100 = 30 packets/s. Buffer fills after <span class="frac"><span>60</span><span>30</span></span> = 2 s.</li><li>For the next 2 s, 30 packets/s are dropped, giving 60 drops. Total arrivals = 520, departures in 4 s = 400, accepted still in system = 60. Conservation: 520 = 400 + 60 + 60.</li><li>Loss percentage = <span class="frac"><span>60</span><span>520</span></span> × 100 ≈ 11.54%. After arrivals stop, drain time = <span class="frac"><span>60</span><span>100</span></span> = 0.6 s.</li></ol><div class="ans">Fill at 2 s; 60 lost (11.54%); empty at 4.6 s.</div><div class="box trap"><p class="bt">Exam trap / assumption</p><p>Fluid model ignores discrete arrival ordering. A real finite buffer cannot grow without bound.</p></div></div></article><article class="prob cn-num" data-family="Queueing &amp; congestion" data-kind="Supplementary" data-level="Advanced" data-unit="1" id="CN1NUM018"><header><span class="pn">N1.18 · Maximum arrival rate under a delay limit</span><span class="pt">Advanced</span></header><div class="q"><div class="source-line"><span class="source-kind">Supplementary</span><span>Original reverse calculation</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Service interval</span><strong>2 ms</strong></div><div class="given-item"><span>Maximum mean queueing delay</span><strong>8 ms</strong></div><div class="given-item given-note">Use course queueing model.</div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Largest traffic intensity.</li><li>Largest arrival rate.</li><li>Mean service plus queueing delay at limit.</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>Fixed service interval is 2 ms. Under the course queueing model, mean queueing delay must be at most 8 ms. Find largest traffic intensity and arrival rate. Also find total mean service plus queueing at the limit.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF11" href="#formulas">Formula CNF11</a> · <a data-jump="formulas:CNF13" href="#formulas">Formula CNF13</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Set <span class="frac"><span>ρ</span><span>(1−ρ)</span></span> × 2 ≤ 8. Divide by 2: ρ/(1−ρ) ≤ 4.</li><li>Since 0 ≤ ρ &lt; 1, multiplying by 1−ρ preserves the inequality. ρ ≤ 4−4ρ, so 5ρ ≤ 4 and ρ ≤ 0.8.</li><li>Service capacity = <span class="frac"><span>1</span><span>0.002</span></span> = 500 packets/s. Maximum arrival rate = 0.8 × 500 = 400 packets/s. Total mean node delay excluding processing/propagation = 8 + 2 = 10 ms.</li></ol><div class="ans">ρ ≤ 0.8; a ≤ 400 packets/s; queue + service = 10 ms.</div></div></article></div><div class="num-group" data-family="Multi-hop delay &amp; pipelining"><div class="unit-banner num-cat" data-label="U1 · Multi-hop delay &amp; pipelining" data-toc="s" id="CN1NUMCAT3"><div class="side">Problem family 03 · 13 questions</div><h2>Multi-hop delay &amp; pipelining</h2></div><article class="prob cn-num" data-family="Multi-hop delay &amp; pipelining" data-kind="Source-based" data-level="Intermediate" data-unit="1" id="CN1NUM019"><header><span class="pn">N1.19 · Four links and three routers</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Question bank Q14</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Packet length</span><strong>16 kB</strong></div><div class="given-item given-note">4 links, each 20 Mb/s and 2 ms propagation</div><div class="given-item given-note">3 routers, each 10 μs processing</div><div class="given-item given-note">Store-and-forward; negligible queueing.</div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Total transmission delay.</li><li>End-to-end delay.</li></ol></section></div><figure aria-label="Problem flow diagram" class="num-diagram"><span class="num-node">Host</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">Link 1</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">R1</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">Link 2</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">R2</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">Link 3</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">R3</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">Link 4</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">Host</span><figcaption>Problem diagram · read in order</figcaption></figure><details class="full-wording"><summary>Read full question wording</summary><p>A 16 kB packet crosses four 20 Mb/s links, each with 2 ms propagation. Three routers each process it for 10 μs. Queueing is negligible. Use store-and-forward. Find total transmission and end-to-end delay.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF08" href="#formulas">Formula CNF08</a> · <a data-jump="formulas:CNF16" href="#formulas">Formula CNF16</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>L = 16,000 × 8 = 128,000 bits. Each link serializes for <span class="frac"><span>128000</span><span>(20 × 10⁶)</span></span> = 6.4 ms.</li><li>Transmission across four links = 25.6 ms. Propagation = 4 × 2 = 8 ms. Router processing = 3 × 0.01 = 0.03 ms.</li><li>Add the distinct delay components for this one packet: 25.6 + 8 + 0.03 = 33.63 ms. Transmission is the largest component.</li></ol><div class="ans">25.6 ms transmission; 33.63 ms total.</div></div></article><article class="prob cn-num" data-family="Multi-hop delay &amp; pipelining" data-kind="Source-based" data-level="Intermediate" data-unit="1" id="CN1NUM020"><header><span class="pn">N1.20 · Congestion and percentage increase</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Question bank Q17, Q27 (adapted)</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Packet length</span><strong>12 kB</strong></div><div class="given-item given-note">5 links, each 50 Mb/s and 1 ms propagation</div><div class="given-item given-note">4 routers, each 20 μs processing</div><div class="given-item given-note">Queueing per router: initially 0.5 ms, then 5 ms</div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>End-to-end delay before and after congestion.</li><li>Percentage increase.</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>A 12 kB packet crosses five 50 Mb/s links with 1 ms propagation each. Four routers have 20 μs processing and 0.5 ms queueing each. Recalculate when queueing rises to 5 ms per router. Find percentage increase.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF16" href="#formulas">Formula CNF16</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>L = 96,000 bits; per-link transmission = 1.92 ms. Total transmission = 9.6 ms; total propagation = 5 ms; processing = 0.08 ms.</li><li>Initial queueing = 4 × 0.5 = 2 ms. Initial total = 9.6 + 5 + 0.08 + 2 = 16.68 ms.</li><li>Congested queueing = 4 × 5 = 20 ms. New total = 34.68 ms. Increase = 18 ms. Percentage increase = <span class="frac"><span>18</span><span>16.68</span></span> × 100 ≈ 107.91%.</li></ol><div class="ans">16.68 ms initially; 34.68 ms congested; 107.91% increase.</div></div></article><article class="prob cn-num" data-family="Multi-hop delay &amp; pipelining" data-kind="Source-based" data-level="Intermediate" data-unit="1" id="CN1NUM021"><header><span class="pn">N1.21 · Packetize a 4 MB message</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>Question bank Q28</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Message size</span><strong>4 MB</strong></div><div class="given-item"><span>Packet count</span><strong>1,000 equal packets</strong></div><div class="given-item given-note">3 store-and-forward links, each 10 Mb/s</div><div class="given-item given-note">No overhead, propagation, processing or queueing.</div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Last-bit completion time with packetization.</li><li>Completion time without packetization.</li><li>Compare.</li></ol></section></div><figure aria-label="Problem flow diagram" class="num-diagram"><span class="num-node">P1 on L1</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">P1 on L2 + P2 on L1</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">P1 on L3 + P2 on L2 + P3 on L1</span><figcaption>Problem diagram · read in order</figcaption></figure><details class="full-wording"><summary>Read full question wording</summary><p>A 4 MB message is divided into 1,000 equal packets. Three store-and-forward links each run at 10 Mb/s. Ignore headers, propagation, processing and queueing. Compare last-bit completion with and without packetization.</p></details><p class="lesson-links"><a data-jump="learn:CN1L04" href="#learn">Theory U1.4</a> · <a data-jump="formulas:FSEC04" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF01" href="#formulas">Formula CNF01</a> · <a data-jump="formulas:CNF02" href="#formulas">Formula CNF02</a> · <a data-jump="formulas:CNF17" href="#formulas">Formula CNF17</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Message = 4 × 10⁶ × 8 = 32,000,000 bits. Packet size = <span class="frac"><span>32000000</span><span>1000</span></span> = 32,000 bits. One link requires 3.2 ms per packet.</li><li>First packet finishes after three intervals = 9.6 ms. Once the pipeline fills, one packet completes every 3.2 ms. Total = (3 + 1000 − 1) × 3.2 ms = 3,206.4 ms.</li><li>Without segmentation, each link must serialize the entire 32 Mb, taking 3.2 s per link. Total = 9.6 s. Speedup = <span class="frac"><span>9.6</span><span>3.2064</span></span> ≈ 2.994.</li></ol><div class="ans">3.2064 s segmented versus 9.6 s unsegmented.</div></div></article><article class="prob cn-num" data-family="Multi-hop delay &amp; pipelining" data-kind="Source-based" data-level="Intermediate" data-unit="1" id="CN1NUM022"><header><span class="pn">N1.22 · Two-way satellite path</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>End-to-end notes Q5 (corrected)</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>A–satellite distance</span><strong>6,400 km</strong></div><div class="given-item"><span>B–satellite distance</span><strong>8,000 km</strong></div><div class="given-item"><span>Host uplink</span><strong>1 Mb/s; satellite downlink = 8 Mb/s</strong></div><div class="given-item"><span>Speed</span><strong>2.5 × 10⁸ m/s</strong></div><div class="given-item"><span>Packet</span><strong>64 kB; store-and-forward satellite.</strong></div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>One-way delay A → B.</li><li>One-way delay B → A.</li><li>Compare.</li></ol></section></div><figure aria-label="Problem flow diagram" class="num-diagram"><span class="num-node">A: 6400 km</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">Satellite</span><span aria-hidden="true" class="num-arrow">→</span><span class="num-node">B: 8000 km</span><figcaption>Problem diagram · read in order</figcaption></figure><details class="full-wording"><summary>Read full question wording</summary><p>A and B are 6,400 km and 8,000 km from a store-and-forward satellite. Each host uplink is 1 Mb/s and satellite downlink is 8 Mb/s. Speed is 2.5 × 10⁸ m/s. A and B exchange 64 kB packets. Find one-way delay in each direction; compare them.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF16" href="#formulas">Formula CNF16</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>L = 512,000 bits. Uplink serialization = 512 ms and downlink serialization = 64 ms. Total transmission = 576 ms.</li><li>Total path length in either direction = 14,400 km. Propagation = <span class="frac"><span>14400000</span><span>(2.5 × 10⁸)</span></span> = 57.6 ms.</li><li>One-way last-bit delay = 576 + 57.6 = 633.6 ms each way. Difference is zero. The individual legs differ by 6.4 ms, but both legs appear in each path.</li></ol><div class="ans">633.6 ms each direction; zero end-to-end difference.</div></div></article><article class="prob cn-num" data-family="Multi-hop delay &amp; pipelining" data-kind="Source-based" data-level="Intermediate" data-unit="1" id="CN1NUM023"><header><span class="pn">N1.23 · Mesh versus a faster star</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>End-to-end notes Q8 (clarified)</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item"><span>Packet</span><strong>64 kB</strong></div><div class="given-item given-note">Mesh: direct 10 Mb/s link; 5 ms queueing</div><div class="given-item given-note">Star: 100 Mb/s host link, 1 Gb/s switch output</div><div class="given-item"><span>Star queueing</span><strong>5 ms at host + 1 ms at switch</strong></div><div class="given-item given-note">Store-and-forward; no propagation or processing.</div></div></section><section class="find-box"><div class="question-label">Find</div><ol><li>Delay in mesh.</li><li>Delay in star.</li><li>Which is faster?</li></ol></section></div><details class="full-wording"><summary>Read full question wording</summary><p>A direct mesh path has 10 Mb/s rate and 5 ms source queueing. A star path has a 100 Mb/s host link and a 1 Gb/s outgoing link from a store-and-forward central switch, with queueing of 5 ms at host and 1 ms at switch. Packet size is 64 kB. Ignore propagation and processing. Compare delay.</p></details><p class="lesson-links"><a data-jump="learn:CN1L06" href="#learn">Theory U1.6</a> · <a data-jump="formulas:FSEC06" href="#formulas">Formula section</a> · <a data-jump="formulas:CNF16" href="#formulas">Formula CNF16</a></p></div><div class="sol"><div class="sh">Complete worked solution</div><ol class="steps"><li>Packet = 512,000 bits. Mesh: 5 + <span class="frac"><span>512000</span><span>(10 × 10⁶)</span></span> × 1000 = 56.2 ms.</li><li>Star: first serialization = 5.12 ms; second = 0.512 ms. Queueing total = 6 ms. Total = 11.632 ms.</li><li>Difference = 56.2 − 11.632 = 44.568 ms. Faster link rates outweigh extra hop and queue.</li></ol><div class="ans">Mesh 56.2 ms; star 11.632 ms.</div><div class="box trap"><p class="bt">Exam trap / assumption</p><p>The source calls the central device a hub. A real physical-layer hub is not a store-and-forward switch; the numerical model here uses the latter.</p></div></div></article><article class="prob cn-num" data-family="Multi-hop delay &amp; pipelining" data-kind="Source-based" data-level="Intermediate" data-unit="1" id="CN1NUM024"><header><span class="pn">N1.24 · Second packet finishes as first arrives</span><span class="pt">Intermediate</span></header><div class="q"><div class="source-line"><span class="source-kind source-direct">Source-based</span><span>End-to-end notes Q10 (clarified)</span></div><div class="question-grid"><section class="given-box"><div class="question-label">Given</div><div class="given-grid"><div class="given-item given-note">2 packets, each 4 MB</div><div class="given-item"><span>Distance</span><strong>5,000 km; speed = 2.5 × 10⁸ m/s</strong></div><div class="given-

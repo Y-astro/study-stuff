@@ -1,0 +1,1517 @@
+kup</td>
+</tr>
+<tr>
+<td><code>ipconfig /all</code></td>
+<td>Windows network and resolver configuration</td>
+</tr>
+<tr>
+<td><code>scutil --dns</code></td>
+<td>macOS DNS configuration</td>
+</tr>
+</tbody>
+</table></div>
+<p>Look at the answer, authority and additional sections separately. A referral may have zero answers and several authority records. It is not necessarily a failed query. <code>NXDOMAIN</code> means the queried name does not exist; a NOERROR response with no RR of the requested type can mean that the name exists but lacks that type.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>A/AAAA map names to addresses; NS maps a zone to name servers; CNAME maps alias to target; MX maps a domain to mail exchangers with preferences.</li>
+<li>The DNS header has six 16-bit fields, totaling 12 bytes. The four sections are variable-length.</li>
+<li>QR, AA, TC, RD, RA and RCODE describe different message properties. RD and RA are not the same.</li>
+<li>DNS can use both UDP and TCP port 53. A truncated response may require TCP.</li>
+<li>Delegation and glue let resolvers find the correct authoritative server.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV03" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC03" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.4 · Peer-to-peer application architecture" data-toc="s" id="CN2L04"><div class="track">Unit 2 · Lesson 04</div><h2>Peer-to-peer application architecture</h2><p>In the client-server model, one server or server farm must supply the requested data to every client. This design is easy to manage, but its upload capacity can limit large-scale file distribution. <strong class="term-highlight">Peer-to-peer (P2P)</strong> applications let end systems exchange data directly and contribute their own capacity.</p>
+<figure class="cn-figure ascii"><pre>Client-server                       Peer-to-peer
+      Server                          Peer A ───── Peer B
+     /  |   \                           │   \       / │
+    /   |    \                          │    \     /  │
+ Client Client Client                 Peer C ───── Peer D
+ All copies from server               Peers upload and download</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A <strong class="term-highlight">peer</strong> is an end system that can request a service and provide a service to other peers. A peer can be a client for one transfer and a server for another. It can join or leave the system at any time. This behavior is called <strong class="term-highlight">churn</strong>. Peer IP addresses can change. These properties make membership, discovery and availability more complicated than in a fixed server system.</p>
+<ul class="study-points">
+<li><strong class="term-highlight">Self-scalability:</strong> A new peer adds demand for data, but it can also add upload capacity. The total available capacity can grow as participation grows.</li>
+<li><strong class="term-highlight">Resource sharing:</strong> A peer can upload data that it already obtained. A central server does not need to send a complete copy to every peer.</li>
+<li><strong class="term-highlight">Availability:</strong> Several peers may hold copies. If one peer leaves, another can supply the data. Availability is not guaranteed if no remaining peer has a needed piece.</li>
+<li><strong class="term-highlight">Management challenges:</strong> Discovery, trust, changing addresses, NAT traversal, fair contribution and validation of data can be difficult.</li>
+</ul>
+<h3>File distribution: textbook supporting model</h3>
+<p>The notes present P2P as an overview. The following file-distribution model develops the self-scalability concept using the textbook's standard idealized bounds. It is useful for numerical questions but does not imply that a real BitTorrent swarm always achieves the bound.</p>
+<p>Let F be the file size in bits, N the number of peers that initially lack the file, u_s the initial server upload rate, u_i the upload rate of peer i, and d_i its download rate. Define d_min as the smallest peer download rate. Assume the network core does not constrain the transfers, all peers remain connected, and data can be divided and scheduled efficiently.</p>
+<p>For client-server distribution, the server must upload N complete copies. The server requires at least NF/u_s seconds. Each peer must receive F bits. The slowest downloader requires at least F/d_min seconds. Both constraints must be satisfied, so take the maximum, not their sum.</p>
+<div id="CN2F05-theory"><div class="cn-math" role="math">D<sub>CS</sub> ≥ max(<span class="frac"><span>NF</span><span>u<sub>s</sub></span></span>, <span class="frac"><span>F</span><span>d<sub>min</sub></span></span>)</div></div>
+<p>For P2P distribution, the server must inject at least one full copy of the file. The slowest downloader still needs a complete copy. All N peers need NF bits in total. The combined upload capacity of the server and the peers is u_s + Σu_i. These are three separate lower bounds.</p>
+<div id="CN2F06-theory"><div class="cn-math" role="math">D<sub>P2P</sub> ≥ max(<span class="frac"><span>F</span><span>u<sub>s</sub></span></span>, <span class="frac"><span>F</span><span>d<sub>min</sub></span></span>, <span class="frac"><span>NF</span><span>u<sub>s</sub> + Σu<sub>i</sub></span></span>)</div></div>
+<p>For equal peer upload rates u, the combined rate is u_s + Nu. As N becomes large, the third bound approaches F/u. In contrast, NF/u_s grows linearly in the client-server model. This is the mathematical reason for self-scalability under the ideal model.</p>
+<div class="box eg" id="CN2EX05-theory"><p class="bt">Worked illustration · Compare file distribution architectures</p><p>A server distributes a 600 MB file to 20 peers. Server upload is 40 Mbps. Each peer uploads at 5 Mbps and downloads at 20 Mbps. Find the ideal lower bounds for both architectures. Use decimal MB and Mbps.</p>
+<ol>
+<li>Convert file size: F = 600 × 10⁶ × 8 = 4.8 × 10⁹ bits = 4800 Mbit.</li>
+<li>Client-server server bound = 20 × 4800 / 40 = 2400 s. Slowest download bound = 4800 / 20 = 240 s. Take max(2400,240) = 2400 s.</li>
+<li>P2P server injection bound = 4800 / 40 = 120 s. Slowest peer bound = 240 s.</li>
+<li>Total upload = 40 + 20 × 5 = 140 Mbps. Aggregate bound = 20 × 4800 / 140 = 685.714 s.</li>
+<li>Take max(120,240,685.714) = 685.714 s. Compare the two lower bounds: 2400 / 685.714 = 3.5.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> Client-server requires at least 2400 s (40 min); P2P at least 685.7 s (11.43 min) in the ideal model. The lower-bound ratio is 3.5, not a measured speedup.</p>
+</div>
+<h3>BitTorrent as an example of P2P</h3>
+<p>BitTorrent divides a file into pieces. A collection of peers exchanging a file forms a <strong class="term-highlight">swarm</strong> (or torrent). A peer with the complete file is a <strong class="term-highlight">seed</strong>. A peer that lacks pieces downloads them and can upload pieces that it already has. A tracker or distributed discovery mechanism helps a peer find other peers. The tracker normally supplies peer information, not the file itself.</p>
+<figure class="cn-figure"><svg aria-label="Piece exchange" role="img" viewbox="0 0 760 254"><defs><marker id="arrow-F1002" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F1002)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F1002)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F1002)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M656.0 86 L656.0 128" fill="none" marker-end="url(#arrow-F1002)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="42"><tspan dy="0" x="104.0">Initial seed has A B C</tspan><tspan dy="19" x="104.0">D</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="52"><tspan dy="0" x="288.0">Peer 1 downloads A B</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="52"><tspan dy="0" x="472.0">Peer 2 downloads C D</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="42"><tspan dy="0" x="656.0">Peers exchange missing</tspan><tspan dy="19" x="656.0">pieces</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="158"><tspan dy="0" x="656.0">Both peers have full</tspan><tspan dy="19" x="656.0">file</tspan></text></svg><figcaption>Piece exchange</figcaption></figure>
+<p>A peer checks which pieces its neighbors have. A rarest-first strategy gives priority to pieces with few available copies, which helps preserve diversity. Piece hashes let peers detect invalid piece data. Upload scheduling can favor useful peers and periodically try another peer. These are supporting examples of how a real P2P application can encourage useful distribution; the syllabus only requires an overview.</p>
+<p>P2P is an architectural pattern, not a transport protocol. A P2P program can use TCP or another transport. Some systems have central discovery or login services while transferring data directly between peers. Such systems are hybrid, not purely decentralized.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>P2P peers request and provide services; new peers can add capacity as well as demand.</li>
+<li>Churn means peer arrivals and departures. Discovery and availability are management challenges.</li>
+<li>In file distribution, calculate each independent rate constraint and take the maximum.</li>
+<li>Client-server uploads N copies from the server; P2P combines peer uploads with server uploads.</li>
+<li>A tracker assists discovery; a seed possesses a complete file. Piece exchange is not the same as TCP segmentation.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV04" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC04" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.5 · Other application protocols: FTP, SMTP, SNMP, Telnet and SSH" data-toc="s" id="CN2L05"><div class="track">Unit 2 · Lesson 05</div><h2>Other application protocols: FTP, SMTP, SNMP, Telnet and SSH</h2><p>Different network applications need different message formats and operations. HTTP is designed for requesting resources. It is not the only way to transfer files, deliver mail or manage a device. Each of the following protocols defines its own application-layer rules. All can use the same underlying Internet infrastructure.</p>
+<h3>FTP: File Transfer Protocol</h3>
+<p>A remote file system needs operations beyond downloading a single Web object. A user may need to list directories, upload files, rename files or delete files. <strong class="term-highlight">FTP</strong> defines a client-server protocol for these operations. It uses TCP because file transfer usually requires complete, correct data.</p>
+<p>The distinctive feature of classical FTP is that it separates commands from transferred data. It uses two TCP connections.</p>
+<ul class="study-points">
+<li><strong class="term-highlight">Control connection:</strong> The client connects to server TCP port 21. This connection carries commands and textual replies. It remains open during the FTP session.</li>
+<li><strong class="term-highlight">Data connection:</strong> This connection carries a file or directory listing. A new data connection may be opened for each transfer. In classic active mode, the server initiates the data connection, normally from TCP port 20. In passive mode, the client connects to a negotiated server port; port 20 is not a universal passive-mode destination.</li>
+</ul>
+<figure class="cn-figure ascii"><pre>FTP control (session stays open)
+Client:ephemeral ──────────────────────► Server:21
+                 USER, PASS, RETR, STOR
+                 ◄────────────────────── replies
+
+<p>FTP data (active mode, example)
+Client:negotiated ◄────────────────────── Server:20
+file bytes</p>
+<p>FTP data (passive mode, example)
+Client:ephemeral ──────────────────────► Server:negotiated
+separate connection</p></pre><figcaption>Concept diagram</figcaption></figure>
+<p>FTP's control information travels on a connection separate from file data. This is called <strong class="term-highlight">out-of-band control</strong> in the application-layer sense. HTTP/1.x normally sends request headers and object data over the same connection. FTP also maintains state, such as the current working directory and authenticated user, across commands.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>USER / PASS</td>
+<td>Supply username and password</td>
+</tr>
+<tr>
+<td>LIST</td>
+<td>Request directory listing</td>
+</tr>
+<tr>
+<td>CWD</td>
+<td>Change working directory</td>
+</tr>
+<tr>
+<td>RETR</td>
+<td>Retrieve a file</td>
+</tr>
+<tr>
+<td>STOR</td>
+<td>Store a file on server</td>
+</tr>
+<tr>
+<td>QUIT</td>
+<td>End control session</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 2xx reply generally indicates success. A 1xx reply can indicate a preliminary response such as transfer starting. A 4xx reply is a temporary failure; a 5xx reply is a permanent failure for the attempted operation. The control connection can remain usable after a particular transfer fails.</p>
+<figure class="cn-figure"><svg aria-label="Illustrative FTP passive download (control messages)" role="img" viewbox="0 0 760 624"><defs><marker id="ar-S1000" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">FTP client</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="609"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">FTP server (21)</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="609"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">USER / PASS</text><line marker-end="url(#ar-S1000)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">230 login successful</text><line marker-end="url(#ar-S1000)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">PASV</text><line marker-end="url(#ar-S1000)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">227 data endpoint</text><line marker-end="url(#ar-S1000)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">RETR notes.txt</text><line marker-end="url(#ar-S1000)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="350" y2="350"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="407">150 transfer starting</text><line marker-end="url(#ar-S1000)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="415" y2="415"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="472">226 transfer complete (after data socket transfer)</text><line marker-end="url(#ar-S1000)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="480" y2="480"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="537">QUIT</text><line marker-end="url(#ar-S1000)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="545" y2="545"></line></svg><figcaption>Illustrative FTP passive download (control messages) · time flows down</figcaption></figure>
+<p>Plain FTP does not encrypt credentials or data. FTPS adds TLS to FTP. SFTP is a different file-transfer protocol that typically runs over SSH; it is not FTP with a different port. These distinctions matter when identifying the transport and security properties.</p>
+<h3>SMTP: Simple Mail Transfer Protocol</h3>
+<p>A sender and recipient do not need to be online at the same moment. Mail servers accept messages, store them, and forward them. <strong class="term-highlight">SMTP</strong> is the application protocol for sending and relaying electronic mail. Classical server-to-server SMTP uses TCP port 25. Client submission commonly uses TCP port 587; implicit TLS submission often uses TCP 465. Port 25 is the standard answer for the relay protocol in this course.</p>
+<p>Three components are involved: a user agent (mail application), a mail server with outgoing queues and recipient mailboxes, and SMTP connections between submission or relay systems. DNS MX records help find the recipient domain's mail server. If the destination is temporarily unreachable, a relay can keep the message in its queue and retry later. Acceptance by one relay does not guarantee immediate final delivery.</p>
+<figure class="cn-figure ascii"><pre>Sender's mail app
+       │ submission
+       ▼
+Sender mail server ─── DNS MX lookup ──► DNS
+       │ TCP SMTP relay (port 25)
+       ▼
+Recipient mail server / mailbox
+       │ IMAP, POP3 or webmail access
+       ▼
+Recipient's mail app</pre><figcaption>Concept diagram</figcaption></figure>
+<p>SMTP is a <strong class="term-highlight">push protocol</strong>: the sending mail system initiates transfer to the receiving system. Reading stored mail is a separate function. IMAP and POP3 are common retrieval/access protocols. Webmail provides a Web interface. A user does not normally retrieve messages from a mailbox with SMTP.</p>
+<figure class="cn-figure"><svg aria-label="SMTP dialogue (simplified)" role="img" viewbox="0 0 760 949"><defs><marker id="ar-S1001" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Sending server</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="934"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Receiving server</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="934"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">220 service ready</text><line marker-end="url(#ar-S1001)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">EHLO sender.example</text><line marker-end="url(#ar-S1001)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">250 supported extensions</text><line marker-end="url(#ar-S1001)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">MAIL FROM: sender@example.com</text><line marker-end="url(#ar-S1001)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">250 OK</text><line marker-end="url(#ar-S1001)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="350" y2="350"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="407">RCPT TO: recipient@example.net</text><line marker-end="url(#ar-S1001)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="415" y2="415"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="472">250 OK</text><line marker-end="url(#ar-S1001)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="480" y2="480"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="537">DATA</text><line marker-end="url(#ar-S1001)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="545" y2="545"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="602">354 start mail input</text><line marker-end="url(#ar-S1001)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="610" y2="610"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="667">Message headers + body + terminating dot line</text><line marker-end="url(#ar-S1001)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="675" y2="675"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="732">250 accepted</text><line marker-end="url(#ar-S1001)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="740" y2="740"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="797">QUIT</text><line marker-end="url(#ar-S1001)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="805" y2="805"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="862">221 closing</text><line marker-end="url(#ar-S1001)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="870" y2="870"></line></svg><figcaption>SMTP dialogue (simplified) · time flows down</figcaption></figure>
+<p>The SMTP envelope gives the transport sender and recipient. The message itself contains fields such as From, To and Subject. Envelope and header addresses can differ. <code>DATA</code> transfers the message; a line containing a single dot ends the data in the traditional text dialogue. MIME lets email represent non-ASCII text, attachments and multiple body parts. SMTP can negotiate TLS (STARTTLS) or use an already encrypted submission connection. Plain SMTP alone does not guarantee encryption, authentication of the human sender, or end-to-end message confidentiality.</p>
+<h3>SNMP: Simple Network Management Protocol</h3>
+<p>A large network has many switches, routers and servers. An administrator cannot manually inspect every interface. <strong class="term-highlight">SNMP</strong> provides a standard way to read and sometimes change management information on network devices.</p>
+<ul class="study-points">
+<li>The <strong class="term-highlight">manager</strong> (network management station) runs management software and requests data.</li>
+<li>A <strong class="term-highlight">managed device</strong> is the router, switch, host or other device being monitored.</li>
+<li>An <strong class="term-highlight">agent</strong> runs on or represents that device. It exposes management objects and answers requests.</li>
+<li>The <strong class="term-highlight">Management Information Base (MIB)</strong> describes the managed objects. An object identifier (OID) identifies an object in a hierarchical namespace. Examples include interface status, byte counters and device uptime.</li>
+</ul>
+<figure class="cn-figure"><svg aria-label="Management workflow" role="img" viewbox="0 0 760 138"><defs><marker id="arrow-F1003" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F1003)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F1003)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F1003)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="52"><tspan dy="0" x="104.0">SNMP manager sends GET</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="42"><tspan dy="0" x="288.0">Agent reads managed</tspan><tspan dy="19" x="288.0">object</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="52"><tspan dy="0" x="472.0">Agent returns value</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="42"><tspan dy="0" x="656.0">Manager evaluates</tspan><tspan dy="19" x="656.0">health and trends</tspan></text></svg><figcaption>Management workflow</figcaption></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Direction</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td>Manager to agent</td>
+<td>Read an object</td>
+</tr>
+<tr>
+<td>GETNEXT</td>
+<td>Manager to agent</td>
+<td>Read next object in OID order</td>
+</tr>
+<tr>
+<td>GETBULK</td>
+<td>Manager to agent</td>
+<td>Efficient retrieval of many values (v2 onward)</td>
+</tr>
+<tr>
+<td>SET</td>
+<td>Manager to agent</td>
+<td>Change writable management object</td>
+</tr>
+<tr>
+<td>RESPONSE</td>
+<td>Agent to manager</td>
+<td>Return result or error</td>
+</tr>
+<tr>
+<td>TRAP</td>
+<td>Agent to manager</td>
+<td>Unsolicited notification</td>
+</tr>
+<tr>
+<td>INFORM</td>
+<td>Notification sender to receiver</td>
+<td>Notification that expects acknowledgment</td>
+</tr>
+</tbody>
+</table></div>
+<p>SNMP commonly uses UDP 161 for requests to an agent and UDP 162 for notifications to a manager. Other transports exist. Polling asks periodically for current values. A trap reports an event without waiting for the next poll. A trap sent over UDP can be lost; an inform provides acknowledgment semantics. SNMPv1/v2c community strings do not provide modern cryptographic security. SNMPv3 can provide authentication, integrity and privacy depending on the configured security level.</p>
+<div class="box eg" id="CN2EX06-theory"><p class="bt">Worked illustration · Infer interface throughput from SNMP counters</p><p>An interface byte counter is 12,000,000 at time 0 and 18,000,000 after 4 s. Assume no reset or wrap. The link is rated at 100 Mbps. Find the mean measured rate and utilization.</p>
+<ol>
+<li>Bytes transferred = 18,000,000 − 12,000,000 = 6,000,000 B.</li>
+<li>Convert to bits: 6,000,000 × 8 = 48,000,000 bits.</li>
+<li>Rate = 48,000,000 / 4 = 12,000,000 bit/s = 12 Mbps.</li>
+<li>Utilization = 12 / 100 × 100% = 12%.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> 12 Mbps and 12% utilization, for the direction and counter measured. If the counter wraps or resets, the raw difference needs correction. Counters may exclude some physical-layer overhead.</p>
+</div>
+<div id="CN2F07-theory"><div class="cn-math" role="math">R<sub>measured</sub> = <span class="frac"><span>8(C<sub>2</sub> − C<sub>1</sub>)</span><span>Δt</span></span></div></div>
+<h3>Telnet and SSH: remote access</h3>
+<p>A network administrator may need a terminal on a remote machine. <strong class="term-highlight">Telnet</strong> provides remote terminal communication over TCP, normally port 23. It represents terminal data using the Network Virtual Terminal concept and negotiates options for terminal behavior. The remote server runs the session. The client sends keystrokes and receives terminal output.</p>
+<p>Telnet does not normally encrypt credentials or commands. Anyone who can observe the traffic may read the session. <strong class="term-highlight">Secure Shell (SSH)</strong> addresses this problem. SSH normally uses TCP port 22. It uses cryptographic key exchange to establish session keys, server authentication using a host key, and client authentication (for example, a password or public-key authentication). After the session is established, symmetric encryption and integrity protection secure the exchanged data. A public key is not itself used to encrypt every terminal character.</p>
+<figure class="cn-figure"><svg aria-label="SSH conceptual session" role="img" viewbox="0 0 760 429"><defs><marker id="ar-S1002" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">SSH client</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="414"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">SSH server</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="414"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">TCP connection establishment</text><line marker-end="url(#ar-S1002)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">Protocol identification and key exchange</text><line marker-end="url(#ar-S1002)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Server host authentication and key establishment</text><line marker-end="url(#ar-S1002)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">Client authentication</text><line marker-end="url(#ar-S1002)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">Encrypted terminal session</text><line marker-end="url(#ar-S1002)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="350" y2="350"></line></svg><figcaption>SSH conceptual session · time flows down</figcaption></figure>
+<p>Verify the server host key to avoid connecting to an impersonating server. SSH can also support secure file transfer and forwarding of other connections. It does not automatically protect data after it leaves the secure session or compensate for a compromised endpoint.</p>
+<h3>Port reference for the syllabus</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Common port(s)</th>
+<th>Transport</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FTP</td>
+<td>21 control, 20 classic active data</td>
+<td>TCP</td>
+<td>File transfer and management</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>22</td>
+<td>TCP</td>
+<td>Secure remote terminal</td>
+</tr>
+<tr>
+<td>Telnet</td>
+<td>23</td>
+<td>TCP</td>
+<td>Unencrypted remote terminal</td>
+</tr>
+<tr>
+<td>SMTP</td>
+<td>25 relay</td>
+<td>TCP</td>
+<td>Send/relay email</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>53</td>
+<td>UDP and TCP</td>
+<td>Name resolution</td>
+</tr>
+<tr>
+<td>DHCP</td>
+<td>67 server, 68 client</td>
+<td>UDP</td>
+<td>IPv4 network configuration (Unit 4)</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td>80</td>
+<td>TCP for HTTP/1.x and HTTP/2</td>
+<td>Web resources</td>
+</tr>
+<tr>
+<td>HTTPS</td>
+<td>443</td>
+<td>TCP + TLS, or QUIC over UDP for HTTP/3</td>
+<td>Secure Web</td>
+</tr>
+<tr>
+<td>SNMP</td>
+<td>161 agent, 162 notification receiver</td>
+<td>Usually UDP</td>
+<td>Network management</td>
+</tr>
+<tr>
+<td>NTP</td>
+<td>123</td>
+<td>Usually UDP</td>
+<td>Time synchronization (supporting port reference)</td>
+</tr>
+<tr>
+<td>LDAP</td>
+<td>389</td>
+<td>Commonly TCP</td>
+<td>Directory access (supporting port reference)</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are conventional service ports, not laws that prohibit using another port. The transport and destination port are separate pieces of information. TCP port 53 and UDP port 53 are distinct endpoints. DHCP is covered in Unit 4; the course's Unit 2 notes mention it as a protocol example, not as a replacement for the later lesson.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>FTP separates control and data connections; distinguish active from passive mode.</li>
+<li>SMTP pushes and relays email; IMAP/POP3 access mailboxes. SMTP may use TLS but is not inherently encrypted.</li>
+<li>SNMP manager talks to agents using management objects identified by OIDs; traps are notifications.</li>
+<li>Telnet is normally plaintext; SSH authenticates and protects the remote session.</li>
+<li>Memorize standard ports and transports, with the FTP data-port and HTTP/3 exceptions.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV05" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC05" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.6 · Transport-layer services and their relationship to IP" data-toc="s" id="CN2L06"><div class="track">Unit 2 · Lesson 06</div><h2>Transport-layer services and their relationship to IP</h2><p>Unit 1 introduced protocol layers. Now consider what happens when many programs on different hosts exchange information at the same time. The network layer can deliver an IP datagram to a host. It does not by itself identify the application process that should receive its payload. The transport layer solves that problem and can also provide services such as reliability and flow control.</p>
+<h3>Logical process-to-process communication</h3>
+<p>The <strong class="term-highlight">transport layer</strong> provides logical communication between application processes running on different hosts. Logical communication means each process behaves as if it communicates directly with its peer, even though packets pass through routers, switches and physical links.</p>
+<figure class="cn-figure ascii"><pre>Host A                        Network                       Host B
+Application process A ───── logical communication ───── Application B
+        │                                                     ▲
+   Transport layer                                      Transport layer
+        │                                                     ▲
+     IP layer ───────── host-to-host IP delivery ───────── IP layer
+        │                                                     ▲
+      Link / physical ─── routers and links ──────── link / physical</pre><figcaption>Concept diagram</figcaption></figure>
+<p>At the sender, a transport protocol accepts application data from a socket. It constructs a transport segment (or UDP datagram), adds header fields and hands it to IP. IP encapsulates the transport data in an IP datagram and sends it toward the destination. At the receiver, IP identifies the transport protocol. The transport protocol checks its own header, processes the payload and selects the appropriate socket. TCP then supplies an ordered byte stream; UDP supplies separate datagrams.</p>
+<p>The transport protocol normally runs in the end systems. An ordinary IP router performs forwarding without participating in the TCP connection between hosts. Middleboxes can inspect or modify transport information in some deployments, but they do not change the fundamental layer model.</p>
+<h3>Household analogy</h3>
+<p>Imagine two houses, each with 12 children. Children in one house write letters to children in the other. The postal service moves envelopes between houses. A person inside each house collects outgoing letters and distributes incoming letters to the intended children.</p>
+<ul class="study-points">
+<li>Houses correspond to hosts. Children correspond to application processes.</li>
+<li>Postal service corresponds to the network layer. It moves letters between houses.</li>
+<li>The person collecting and distributing letters corresponds to the transport layer. This person makes the host-to-host service useful to individual processes.</li>
+</ul>
+<p>The transport layer depends on the network-layer service. It can improve the service visible to applications by adding mechanisms such as acknowledgments and retransmissions. It cannot promise that the underlying network will deliver every attempt or provide a fixed delay.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Network layer (IP)</th>
+<th>Transport layer (TCP/UDP)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logical communication</td>
+<td>Host to host</td>
+<td>Process to process</td>
+</tr>
+<tr>
+<td>Main identifiers</td>
+<td>IP addresses</td>
+<td>Ports with IP address context</td>
+</tr>
+<tr>
+<td>Unit</td>
+<td>IP datagram</td>
+<td>TCP segment or UDP datagram</td>
+</tr>
+<tr>
+<td>Main role</td>
+<td>Addressing and forwarding</td>
+<td>Multiplexing and transport-specific services</td>
+</tr>
+<tr>
+<td>Reliability</td>
+<td>Best effort</td>
+<td>TCP provides reliable ordered stream; UDP does not</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Principal Internet transport protocols</h3>
+<p><strong class="term-highlight">UDP (User Datagram Protocol)</strong> offers a lightweight message-oriented service. It adds port numbers, length and a checksum. It does not perform transport-layer connection establishment, retransmission, ordering or flow control. An application must deal with loss or reordering when necessary.</p>
+<p><strong class="term-highlight">TCP (Transmission Control Protocol)</strong> offers a connection-oriented, reliable, in-order byte stream. It establishes connection state before ordinary data transfer, maintains sequence numbers, tracks acknowledgments, retransmits missing data, and regulates sending. TCP also provides congestion control and flow control. Congestion control is the next unit; flow control is covered here.</p>
+<p>Neither baseline TCP nor UDP provides a guaranteed end-to-end bandwidth or deadline. TCP's reliable service means it delivers data correctly and in order when the connection succeeds; if failures prevent progress, the connection can eventually fail. It does not mean TCP can overcome permanent disconnection. UDP does not intentionally discard packets just because reliability is absent. It simply does not repair lost delivery on behalf of the application.</p>
+<h3>Encapsulation example</h3>
+<p>An application passes 1000 bytes to UDP. UDP adds 8 bytes. Assuming an IPv4 header of 20 bytes with no options, the IP datagram contains 1028 bytes. If the application instead sends 1000 bytes in a single TCP segment with a 20-byte TCP header, the IP datagram contains 1040 bytes. Actual TCP segmentation and options can change that size. The link layer adds its own overhead later.</p>
+<figure class="cn-figure ascii"><pre>Application:     [ 1000 B of data ]
+UDP:             [ 8 B | 1000 B ]                 1008 B
+IPv4 + UDP:      [ 20 B | 8 B | 1000 B ]            1028 B
+IPv4 + TCP:      [ 20 B | 20 B | 1000 B ]           1040 B</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The network-layer protocol field distinguishes TCP from UDP: IP protocol number 6 is TCP and 17 is UDP. This is not the same as a port number. Port numbers identify transport endpoints after IP has selected the appropriate transport protocol.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Transport communication is process-to-process; IP communication is host-to-host.</li>
+<li>Transport runs mainly at endpoints and uses IP's best-effort service.</li>
+<li>TCP offers reliable ordered bytes, connection setup, flow control and congestion control. UDP offers lightweight datagrams.</li>
+<li>Neither protocol gives fixed throughput or deadline guarantees by default.</li>
+<li>IP protocol numbers 6 and 17 identify TCP and UDP; they are not ports.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV06" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC06" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.7 · Multiplexing, demultiplexing and transport sockets" data-toc="s" id="CN2L07"><div class="track">Unit 2 · Lesson 07</div><h2>Multiplexing, demultiplexing and transport sockets</h2><p>A host can have a browser, a game, a DNS client and a mail application running at the same time. Each application sends data using the same network interface. The receiver must know which application should receive every incoming transport segment. <strong class="term-highlight">Multiplexing and demultiplexing</strong> provide this association.</p>
+<h3>Port numbers and sockets</h3>
+<p>A socket is an operating-system communication endpoint used by an application. A port number is a transport header value that helps identify an endpoint. A socket can be bound to a local address and port. The operating system keeps socket state and delivers data to the matching socket.</p>
+<p>TCP and UDP both use 16-bit source and destination ports. The numerical range is 0 through 65535. Port 0 has special meaning and is not an ordinary service port. When an application asks the OS to bind to port 0, the OS commonly chooses an available ephemeral port instead.</p>
+<div id="CN2F08-theory"><div class="cn-math" role="math">Number of 16-bit port values = 2<sup>16</sup> = 65,536</div></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Port category</th>
+<th>Range</th>
+<th>Typical purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System / well-known</td>
+<td>0–1023</td>
+<td>Standard services</td>
+</tr>
+<tr>
+<td>User / registered</td>
+<td>1024–49151</td>
+<td>Registered applications and services</td>
+</tr>
+<tr>
+<td>Dynamic / private</td>
+<td>49152–65535</td>
+<td>Ephemeral or private use</td>
+</tr>
+</tbody>
+</table></div>
+<p>The actual OS ephemeral-port range is configurable and need not equal the dynamic/private range. A client usually does not need a fixed public port. The server listens on a known port, and the OS assigns an unused source port to the client.</p>
+<h3>Multiplexing at the sender</h3>
+<p>The transport layer gathers application data from several sockets. It places the corresponding source and destination ports in each segment header. It passes the segments to IP. The IP layer can interleave those datagrams on one physical interface. Multiple applications can share the same network connection without mixing their data at the destination.</p>
+<figure class="cn-figure ascii"><pre>Sender host                      Receiver host
+Browser ─┐                            ┌─ Web socket
+Game ────┼─► Transport ► IP ► IP ────┼─ Game socket
+DNS ─────┘                   transport└─ DNS socket
+      multiplexing                  demultiplexing</pre><figcaption>Concept diagram</figcaption></figure>
+<p><strong class="term-highlight">Demultiplexing</strong> reverses the association. IP delivers the payload to TCP or UDP. The transport protocol looks at the relevant endpoint identifiers and selects the socket. Multiplexing/demultiplexing also occur at other layers, using different identifiers.</p>
+<h3>UDP connectionless demultiplexing</h3>
+<p>The course's simplified UDP model uses the destination port at a fixed receiving host. Suppose server S binds one UDP socket to port 12000. Client A sends from port 40001, and client B sends from port 53000. Both segments arrive at S with destination port 12000. The same UDP socket can receive both. The sender address and source port are metadata that the receiver can use to reply.</p>
+<figure class="cn-figure ascii"><pre>A:40001 ─── UDP dst 12000 ──┐
+                            ├─► S:12000 (one receiving socket)
+B:53000 ─── UDP dst 12000 ──┘</pre><figcaption>Concept diagram</figcaption></figure>
+<p>In a real OS, local destination IP address, bound interfaces, connected UDP sockets and socket-sharing options can also influence selection. The textbook statement “destination port only” assumes the same receiving host/address and a normal unconnected socket bound to that port. Use that model in ordinary exam questions unless other binding rules are specified.</p>
+<h3>TCP connection-oriented demultiplexing</h3>
+<p>TCP stores state for each connection, including sequence numbers, acknowledgment state and buffers. If many clients connect to the same listening port, the server must distinguish their individual byte streams. It uses the <strong class="term-highlight">four-tuple</strong>:</p>
+<ul class="study-points">
+<li>Source IP address</li>
+<li>Source TCP port</li>
+<li>Destination IP address</li>
+<li>Destination TCP port</li>
+</ul>
+<figure class="cn-figure ascii"><pre>A:40001 ─────► S:80 ──► connected socket (A,40001,S,80)
+B:40001 ─────► S:80 ──► connected socket (B,40001,S,80)
+A:40002 ─────► S:80 ──► connected socket (A,40002,S,80)
+                          separate listening socket at S:80</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The server listening socket accepts new connections. Each accepted connection receives its own connected socket, which normally has the same server-side port as the listener. The server can distinguish connections because their four-tuples differ. Two clients may use identical source ports if their source addresses differ. One client can make several connections using different source ports.</p>
+<p>The source and destination in the header are reversed in the return direction. The two directions belong to the same full-duplex TCP connection. A reply from S:80 to A:40001 is not a new connection merely because the four header fields are reversed.</p>
+<div class="box eg" id="CN2EX07-theory"><p class="bt">Worked illustration · Count sockets and distinguish four-tuples</p><p>Server S = 192.0.2.10 listens on TCP port 80 and UDP port 12000. A = 192.0.2.20; B = 192.0.2.30. A establishes TCP connections from ports 50000 and 50001. B establishes one from port 50000. All three clients also send UDP datagrams to S:12000. How many connected TCP sockets and receiving UDP sockets are used at S in the standard model?</p>
+<ol>
+<li>TCP tuples: (A,50000,S,80), (A,50001,S,80), (B,50000,S,80). Each is different.</li>
+<li>Therefore S needs three connected TCP sockets, plus its separate listening socket if it continues accepting connections.</li>
+<li>All UDP packets have destination S:12000. One normal unconnected UDP socket can receive them all.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> 3 connected TCP sockets, 1 listening TCP socket, and 1 UDP receiving socket. The server uses only two local service-port numbers in this example; socket count is not port count.</p>
+</div>
+<div class="box eg" id="CN2EX08-theory"><p class="bt">Worked illustration · Connection identifier limit in an ideal model</p><p>Assume a single client IP connects to one server IP and one server port. Its permitted source-port pool contains 16,384 values. Find the maximum number of simultaneous distinct connections from that client in the simplified four-tuple model. Then consider 50 different client IPs.</p>
+<ol>
+<li>The destination address and port are fixed. For one source IP, only the source port varies.</li>
+<li>There are at most 16,384 distinct four-tuples for that client.</li>
+<li>For 50 distinct source IPs with the same independent port pool, multiply: 50 × 16,384 = 819,200 theoretical tuples.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> 16,384 for one IP; 819,200 for 50 IPs in the stated model. Memory, file descriptors, NAT, connection states, unavailable ports and CPU can reduce the actual limit. Do not claim that a server can only accept 65,535 connections.</p>
+</div>
+<div id="CN2F09-theory"><div class="cn-math" role="math">N<sub>connections</sub> ≤ N<sub>sourceIPs</sub> × N<sub>sourcePorts</sub></div></div>
+<p>This bound assumes a fixed destination IP and port, independent source port availability, and no additional system limits.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Multiplexing collects outgoing data; demultiplexing delivers incoming data to the correct socket.</li>
+<li>A port field has 16 bits and 65,536 possible values, including the special value 0.</li>
+<li>UDP exam model: same local destination port maps to the same unconnected socket.</li>
+<li>TCP distinguishes connections by the four-tuple. The listener and connected sockets have different roles.</li>
+<li>Server connection count is not limited by the count of local service ports alone.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV07" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC07" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.8 · Socket programming with UDP" data-toc="s" id="CN2L08"><div class="track">Unit 2 · Lesson 08</div><h2>Socket programming with UDP</h2><p>A socket exposes transport-layer operations to a program. The OS performs IP and transport processing. The program decides what data to send, when to send it and how to interpret received data. The course uses Python socket programming to illustrate this interface.</p>
+<h3>Understand the socket calls</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Python operation</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>socket(AF_INET, SOCK_DGRAM)</code></td>
+<td>Create IPv4 UDP socket</td>
+</tr>
+<tr>
+<td><code>bind((address, port))</code></td>
+<td>Associate socket with local endpoint</td>
+</tr>
+<tr>
+<td><code>sendto(bytes, (host, port))</code></td>
+<td>Send one datagram to a named destination</td>
+</tr>
+<tr>
+<td><code>recvfrom(size)</code></td>
+<td>Receive a datagram and its sender address</td>
+</tr>
+<tr>
+<td><code>settimeout(seconds)</code></td>
+<td>Limit blocking time for applicable calls</td>
+</tr>
+<tr>
+<td><code>close()</code></td>
+<td>Release the local socket</td>
+</tr>
+</tbody>
+</table></div>
+<p>The address family <code>AF_INET</code> selects IPv4. <code>SOCK_DGRAM</code> selects the datagram service, normally UDP for this family. An empty address <code>''</code> in <code>bind</code> means all local IPv4 interfaces, not a remote destination. A server commonly binds to a known port. A client can let the OS choose an ephemeral port when it first sends.</p>
+<h3>Course application: convert a sentence to uppercase</h3>
+<p>The client reads a line from the keyboard. It encodes the string as bytes, sends those bytes to the server, receives the reply and decodes it. The server receives a datagram, extracts the sender's address, converts the text to uppercase and sends a reply to that address.</p>
+<figure class="cn-figure"><svg aria-label="UDP request and reply" role="img" viewbox="0 0 760 364"><defs><marker id="ar-S1003" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">UDP client (ephemeral port)</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="349"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">UDP server (12000)</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="349"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">Create socket; sendto(b'hello', server address)</text><line marker-end="url(#ar-S1003)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">recvfrom returns b'hello' and client address</text><line marker-end="url(#ar-S1003)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Reply sendto(b'HELLO', client address)</text><line marker-end="url(#ar-S1003)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">Client recvfrom; print HELLO</text><line marker-end="url(#ar-S1003)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line></svg><figcaption>UDP request and reply · time flows down</figcaption></figure>
+<p>No transport handshake occurs before the first datagram. Each outgoing datagram can specify a destination. The server can handle messages from different clients through one socket. The returned address from <code>recvfrom</code> tells the server where to send the response.</p>
+<h4>UDP server (Python)</h4>
+<pre><code class="language-python">from socket import AF_INET, SOCK_DGRAM, socket
+
+serverPort = 12000
+with socket(AF_INET, SOCK_DGRAM) as serverSocket:
+    serverSocket.bind(('', serverPort))
+    print('Server is ready')
+    while True:
+        message, clientAddress = serverSocket.recvfrom(2048)
+        modifiedMessage = message.decode('utf-8').upper()
+        serverSocket.sendto(modifiedMessage.encode('utf-8'), clientAddress)
+</code></pre>
+<h4>UDP client (Python)</h4>
+<pre><code class="language-python">from socket import AF_INET, SOCK_DGRAM, socket, timeout
+
+serverName = '127.0.0.1'
+serverPort = 12000
+with socket(AF_INET, SOCK_DGRAM) as clientSocket:
+    clientSocket.settimeout(3)
+    message = input('Input lowercase sentence: ')
+    clientSocket.sendto(message.encode('utf-8'), (serverName, serverPort))
+    try:
+        reply, serverAddress = clientSocket.recvfrom(2048)
+        print(reply.decode('utf-8'))
+    except timeout:
+        print('No response received before timeout')
+</code></pre>
+<p>The code follows the course's uppercase example, with a timeout and automatic socket cleanup added. Run the server in one terminal and the client in another. <code>127.0.0.1</code> is the loopback address, so both programs run on the same host for the demonstration. For a remote server, use a reachable server address and permit the appropriate traffic through the firewall.</p>
+<h3>Trace the code line by line</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Client</th>
+<th>Server</th>
+<th>Network</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Not yet sending</td>
+<td>Creates and binds port 12000</td>
+<td>No request yet</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Creates UDP socket</td>
+<td>Blocks at recvfrom</td>
+<td>No handshake</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Encodes <code>hello</code> to five bytes</td>
+<td>Still waiting</td>
+<td>Datagram with destination port 12000</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Waits in recvfrom</td>
+<td>Receives bytes and source address</td>
+<td>IP and UDP demultiplex incoming data</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Receives reply</td>
+<td>Sends <code>HELLO</code> to the returned address</td>
+<td>Source and destination endpoints reversed</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Prints HELLO and closes</td>
+<td>Waits for next request</td>
+<td>No TCP-style connection teardown</td>
+</tr>
+</tbody>
+</table></div>
+<p>The send call returning successfully usually means the OS accepted the data for transmission. It does not prove that the remote application received it. If the request or reply is lost, the client cannot know which one was lost just from a timeout. A robust application may retry, use request identifiers and reject duplicate responses. A retry may cause the server to process the same request more than once. Uppercase conversion is harmless to repeat; a financial transaction is not necessarily harmless to repeat.</p>
+<h3>Datagram boundaries and buffer limits</h3>
+<p>UDP preserves message boundaries. If the client sends two datagrams, the receiver normally receives two separate datagrams. A receive buffer smaller than the next datagram can cause truncation and loss of the remainder, depending on the API and OS. It does not convert the remaining bytes into a reliable second datagram. <code>recvfrom(2048)</code> means at most 2048 bytes can be copied into that receive buffer. It does not guarantee that a complete arbitrary-length message fits.</p>
+<p>UDP applications may use <code>connect()</code> to set a default peer and filter received datagrams in the OS. This does not create a TCP-style handshake or reliable connection. The course's <code>sendto</code>/<code>recvfrom</code> examples show the ordinary unconnected use.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>UDP uses SOCK_DGRAM. <code>bind</code> selects a local endpoint; <code>sendto</code> selects a destination.</li>
+<li><code>recvfrom</code> returns bytes and the sender address, which permits a reply through the same socket.</li>
+<li>There is no transport handshake. UDP preserves datagram boundaries but may lose, reorder or duplicate datagrams.</li>
+<li>A timeout indicates missing timely response, not definitive proof of which packet was lost.</li>
+<li><code>encode()</code> converts text to bytes; <code>decode()</code> interprets bytes as text.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV08" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC08" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.9 · Socket programming with TCP" data-toc="s" id="CN2L09"><div class="track">Unit 2 · Lesson 09</div><h2>Socket programming with TCP</h2><p>A server that accepts a TCP connection must maintain independent state for each client. The application must be able to accept new clients while retaining a communication endpoint for existing clients. TCP sockets therefore use a different API from the unconnected UDP example.</p>
+<h3>TCP socket calls</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>socket(AF_INET, SOCK_STREAM)</code></td>
+<td>Create IPv4 TCP socket</td>
+</tr>
+<tr>
+<td><code>bind((address, port))</code></td>
+<td>Assign local endpoint</td>
+</tr>
+<tr>
+<td><code>listen(backlog)</code></td>
+<td>Prepare socket to accept new connections</td>
+</tr>
+<tr>
+<td><code>accept()</code></td>
+<td>Return a new connected socket and peer address</td>
+</tr>
+<tr>
+<td><code>connect((address, port))</code></td>
+<td>Actively establish TCP connection</td>
+</tr>
+<tr>
+<td><code>sendall(bytes)</code></td>
+<td>Send all supplied bytes or raise an error</td>
+</tr>
+<tr>
+<td><code>recv(size)</code></td>
+<td>Read up to size bytes from stream</td>
+</tr>
+<tr>
+<td><code>shutdown(SHUT_WR)</code></td>
+<td>Finish sending, while still allowing receive</td>
+</tr>
+<tr>
+<td><code>close()</code></td>
+<td>Release local socket reference</td>
+</tr>
+</tbody>
+</table></div>
+<p>A server creates its listening socket before the client connects. <code>listen</code> makes the socket passive. Its backlog relates to pending connections, not the maximum total number of connected clients. When a connection is ready, <code>accept</code> returns a <strong class="term-highlight">new connected socket</strong>. The original listening socket can accept another client. A sequential server handles clients one at a time at the application level. A concurrent server can use threads, processes or asynchronous I/O.</p>
+<figure class="cn-figure ascii"><pre>Server process
+  Listening socket: port 12000
+          │ accept()
+          ├── Connected socket 1 (client A) ── byte stream
+          ├── Connected socket 2 (client B) ── byte stream
+          └── Listening socket remains available</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Course example and robust message framing</h3>
+<p>The lecture's simplified client sends a sentence with <code>send</code> and reads the reply using one <code>recv</code>. This is suitable for illustrating the basic API. But TCP is a byte stream, so a single <code>recv(1024)</code> need not return the whole sentence. TCP does not preserve the application's send boundaries. Also, <code>send</code> can send fewer bytes than requested. Use <code>sendall</code> and a message framing rule to avoid assuming one call equals one message.</p>
+<p>The following adaptation uses end-of-stream as the framing rule for exactly one request and one reply per connection. The client sends its request and calls <code>shutdown(SHUT_WR)</code>. The server reads until it sees end-of-stream, converts the complete text to uppercase and sends the reply. When the server closes the connection, the client reads end-of-stream after the reply. This is a teaching example; an application with many messages per connection should use length-prefix or delimiter framing instead.</p>
+<h4>TCP server (Python)</h4>
+<pre><code class="language-python">from socket import AF_INET, SOCK_STREAM, socket
+
+serverPort = 12000
+with socket(AF_INET, SOCK_STREAM) as serverSocket:
+    serverSocket.bind(('', serverPort))
+    serverSocket.listen(5)
+    print('Server is ready')
+    while True:
+        connectionSocket, addr = serverSocket.accept()
+        with connectionSocket:
+            parts = []
+            while True:
+                data = connectionSocket.recv(1024)
+                if not data:
+                    break
+                parts.append(data)
+            sentence = b''.join(parts).decode('utf-8')
+            connectionSocket.sendall(sentence.upper().encode('utf-8'))
+</code></pre>
+<h4>TCP client (Python)</h4>
+<pre><code class="language-python">from socket import AF_INET, SOCK_STREAM, SHUT_WR, socket
+
+with socket(AF_INET, SOCK_STREAM) as clientSocket:
+    clientSocket.connect(('127.0.0.1', 12000))
+    sentence = input('Input lowercase sentence: ')
+    clientSocket.sendall(sentence.encode('utf-8'))
+    clientSocket.shutdown(SHUT_WR)
+    parts = []
+    while True:
+        data = clientSocket.recv(1024)
+        if not data:
+            break
+        parts.append(data)
+    print('From server:', b''.join(parts).decode('utf-8'))
+</code></pre>
+<p>Do not run the UDP and TCP versions expecting the same type of socket to communicate with the other. TCP and UDP use distinct transport namespaces even if the port numbers match. An IPv4 UDP server on port 12000 cannot accept a TCP connection on port 12000 unless a separate TCP listener is also present.</p>
+<figure class="cn-figure"><svg aria-label="TCP socket workflow" role="img" viewbox="0 0 760 624"><defs><marker id="ar-S1004" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">TCP client</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="609"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">TCP server</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="609"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">connect() initiates SYN</text><line marker-end="url(#ar-S1004)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">SYN + ACK</text><line marker-end="url(#ar-S1004)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">ACK; connection established</text><line marker-end="url(#ar-S1004)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">sendall(request bytes)</text><line marker-end="url(#ar-S1004)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">shutdown write (FIN after queued bytes)</text><line marker-end="url(#ar-S1004)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="350" y2="350"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="407">Server reads request to EOF; sendall(reply)</text><line marker-end="url(#ar-S1004)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="415" y2="415"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="472">Server closes its sending direction</text><line marker-end="url(#ar-S1004)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="480" y2="480"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="537">Client reads reply to EOF and closes</text><line marker-end="url(#ar-S1004)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="545" y2="545"></line></svg><figcaption>TCP socket workflow · time flows down</figcaption></figure>
+<p>The diagram is conceptual. TCP may combine ACKs with data, divide the byte stream into many segments, and use other ACKs during the exchange. The exact packet sequence depends on buffering and timing.</p>
+<h3>Byte stream dry run</h3>
+<p>Suppose the client calls <code>sendall(b'HELLO')</code> and then <code>sendall(b'WORLD')</code>. The receiver has a buffer size of 8 bytes. Legal results include <code>b'HELLOWOR'</code>, then <code>b'LD'</code>; or <code>b'HELLO'</code>, then <code>b'WORLD'</code>; or other subdivisions. All bytes appear in the same order. The receiver cannot infer two original sends just from these chunks. If the application protocol expects two records, it must define how to identify each record.</p>
+<p>Three common framing methods:</p>
+<ul class="study-points">
+<li><strong class="term-highlight">Fixed length:</strong> Each message has an agreed number of bytes. Read until that count is satisfied.</li>
+<li><strong class="term-highlight">Delimiter:</strong> A special sequence such as a newline marks message end. Escape or prohibit delimiter data where necessary.</li>
+<li><strong class="term-highlight">Length prefix:</strong> A header gives message length. Read the entire header first, then exactly that many bytes. Validate the length before allocating memory.</li>
+</ul>
+<p><code>recv</code> returning <code>b''</code> indicates orderly end of the incoming stream, not a temporary lack of data on an ordinary blocking socket. A socket error can indicate a reset or another failure instead. The sending side can close while the receiving side remains open. TCP is full duplex.</p>
+<h3>UDP versus TCP APIs</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>UDP</th>
+<th>TCP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Socket type</td>
+<td>SOCK_DGRAM</td>
+<td>SOCK_STREAM</td>
+</tr>
+<tr>
+<td>Server preparation</td>
+<td>bind</td>
+<td>bind, listen, accept</td>
+</tr>
+<tr>
+<td>Client contact</td>
+<td>sendto (ordinary unconnected use)</td>
+<td>connect</td>
+</tr>
+<tr>
+<td>Sending</td>
+<td>sendto</td>
+<td>send/sendall</td>
+</tr>
+<tr>
+<td>Receiving</td>
+<td>recvfrom</td>
+<td>recv</td>
+</tr>
+<tr>
+<td>Data abstraction</td>
+<td>Datagram</td>
+<td>Ordered byte stream</td>
+</tr>
+<tr>
+<td>Boundaries</td>
+<td>Preserved</td>
+<td>Not preserved</td>
+</tr>
+<tr>
+<td>Remote delivery guarantee</td>
+<td>Not provided by UDP</td>
+<td>TCP repairs loss if connection succeeds</td>
+</tr>
+<tr>
+<td>Connection state</td>
+<td>No transport handshake</td>
+<td>State per connection</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>TCP uses SOCK_STREAM; servers use bind, listen and accept; clients use connect.</li>
+<li><code>accept()</code> returns a separate connected socket. Do not close the listener after every accepted client.</li>
+<li>A byte stream does not preserve send boundaries. Use framing and repeated receives.</li>
+<li><code>sendall</code> handles partial sends; a successful call does not mean the remote application has processed the message.</li>
+<li><code>shutdown(SHUT_WR)</code> closes one direction. TCP can still receive until the peer finishes its direction.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV09" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC09" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.10 · UDP segment structure and checksum" data-toc="s" id="CN2L10"><div class="track">Unit 2 · Lesson 10</div><h2>UDP segment structure and checksum</h2><p>An application sometimes prefers a simple service with little transport overhead. It may not need retransmission, or it may need to decide for itself which data is worth retransmitting. UDP offers this flexibility. DNS, network monitoring, real-time multimedia and QUIC are examples of applications or protocols that use UDP.</p>
+<h3>Why UDP exists</h3>
+<ul class="study-points">
+<li><strong class="term-highlight">No connection establishment:</strong> A sender can transmit its first datagram without a TCP-style handshake. This avoids the handshake delay, although an application may introduce its own handshake.</li>
+<li><strong class="term-highlight">Small header:</strong> UDP adds only 8 bytes to a normal datagram. TCP requires at least 20 bytes before options.</li>
+<li><strong class="term-highlight">No built-in reliable delivery:</strong> UDP does not maintain a retransmission queue, sequence number or acknowledgment state. Each datagram is handled independently.</li>
+<li><strong class="term-highlight">Application control:</strong> The application chooses its message boundaries and can design reliability or timing behavior suited to its requirements.</li>
+<li><strong class="term-highlight">No built-in flow or congestion control:</strong> UDP does not automatically slow down when a receiver or network is overloaded. This is not permission to flood a network. UDP-based applications that send substantial traffic need appropriate congestion behavior.</li>
+</ul>
+<p>UDP can deliver datagrams out of order. It can also lose them, duplicate them or report an error. A checksum helps detect corruption, but it cannot recover a missing datagram. An application that uses UDP can add acknowledgments, sequence numbers, timers and retransmission if it needs reliability. QUIC is a major example of a protocol that supplies these mechanisms above UDP.</p>
+<h3>UDP header: four fields</h3>
+<figure class="cn-figure ascii"><pre>                  32 bits per row
+        0                 15 16               31
+        ┌───────────────────┬───────────────────┐
+        │ Source port       │ Destination port  │  4 B
+        ├───────────────────┼───────────────────┤
+        │ UDP length        │ Checksum          │  4 B
+        ├───────────────────┴───────────────────┤
+        │                                       │
+        │            Application data           │  variable
+        │                                       │
+        └───────────────────────────────────────┘</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Width</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source port</td>
+<td>16 bits</td>
+<td>Identifies sending endpoint; may be zero in special IPv4 UDP use</td>
+</tr>
+<tr>
+<td>Destination port</td>
+<td>16 bits</td>
+<td>Identifies receiving endpoint</td>
+</tr>
+<tr>
+<td>Length</td>
+<td>16 bits</td>
+<td>Total UDP header plus payload in bytes</td>
+</tr>
+<tr>
+<td>Checksum</td>
+<td>16 bits</td>
+<td>Error-detection value covering UDP and IP pseudo-header</td>
+</tr>
+</tbody>
+</table></div>
+<p>The smallest ordinary UDP datagram has a length of 8 bytes and no payload. The length field can represent up to 65535 bytes. This gives a theoretical UDP payload maximum of 65527 bytes based on the UDP length field alone. An ordinary IPv4 datagram has a total length limit of 65535 bytes, including its IP header. With a 20-byte IPv4 header, the UDP payload maximum is therefore 65507 bytes. IPv6 jumbograms are a special case outside the ordinary model. Practical datagrams are often much smaller to avoid fragmentation.</p>
+<div id="CN2F10-theory"><div class="cn-math" role="math">L<sub>UDP</sub> = 8 + L<sub>payload</sub></div></div>
+<div id="CN2F11-theory"><div class="cn-math" role="math">L<sub>payload,max</sub> = MTU − H<sub>IP</sub> − 8</div></div>
+<p>The second expression calculates the largest UDP payload that fits in one IP packet under the stated MTU and header size. The MTU here is the maximum IP packet size supported by the link, not a complete Ethernet frame length. For ordinary Ethernet MTU 1500 bytes and IPv4 header 20 bytes, a UDP payload of 1472 bytes fits without IP fragmentation. With a base IPv6 header of 40 bytes and no extension headers, the corresponding value is 1452 bytes.</p>
+<div class="box eg" id="CN2EX09-theory"><p class="bt">Worked illustration · UDP overhead and MTU</p><p>A sender creates a UDP datagram containing 1400 application bytes. IPv4 has a 20-byte header. The link MTU is 1500 bytes. Compute the UDP length, IP total length, unused MTU space and application efficiency relative to the IP packet.</p>
+<ol>
+<li>UDP length = 1400 + 8 = 1408 B.</li>
+<li>IP length = 1408 + 20 = 1428 B.</li>
+<li>Available MTU space = 1500 − 1428 = 72 B. No fragmentation is needed on this link.</li>
+<li>Efficiency = 1400 / 1428 × 100% ≈ 98.04%.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> UDP length 1408 B, IP total length 1428 B, remaining MTU 72 B, IP-level payload efficiency 98.04%. Link-layer overhead would reduce overall wire efficiency.</p>
+</div>
+<div id="CN2F12-theory"><div class="cn-math" role="math">η = <span class="frac"><span>L<sub>payload&lt;</sub></span><span>sub&gt;/L<sub>total</sub></span></span> × 100%</div></div>
+<h3>Why a checksum is necessary</h3>
+<p>Physical and link layers can sometimes deliver corrupted bits despite their own error detection. UDP uses an end-to-end checksum to detect many such errors. It also covers selected IP-layer fields so that corruption of addressing or protocol information can be detected. This is why the UDP checksum includes a <strong class="term-highlight">pseudo-header</strong>, even though the pseudo-header is not part of the transmitted UDP header.</p>
+<p>For IPv4, the conceptual pseudo-header contains source IPv4 address (32 bits), destination IPv4 address (32 bits), a zero byte (8 bits), protocol number 17 (8 bits), and UDP length (16 bits). Its total size is 12 bytes. IPv6 uses a different pseudo-header with 128-bit addresses, an upper-layer length and a next-header value. The pseudo-header is constructed from the IP and UDP information by the sender and receiver. It is not an extra 12-byte field sent after the IP header.</p>
+<figure class="cn-figure ascii"><pre>IPv4 UDP checksum input (conceptual)
+[ source IPv4 address ] [ destination IPv4 address ]
+[ zero | protocol=17 | UDP length ]        pseudo-header
+[ source port | destination port ]        UDP header
+[ UDP length  | checksum initially 0 ]
+[ application data ] [ optional zero pad for calculation ]</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>One's-complement arithmetic</h3>
+<p>The checksum uses 16-bit words. Split the input into pairs of bytes in network byte order. If the input ends with an odd byte, append a zero byte for calculation only. Do not increase the UDP length because of this padding. Add the 16-bit words using one's-complement addition.</p>
+<ol>
+<li>Set the checksum field to zero while computing the checksum.</li>
+<li>Add all 16-bit words. If a carry extends beyond bit 15, add the carry back into the low 16 bits. This is an <strong class="term-highlight">end-around carry</strong>.</li>
+<li>Repeat the folding if another carry remains.</li>
+<li>Complement all 16 bits of the final sum. The result is the checksum.</li>
+<li>At the receiver, sum the same covered words including the received checksum. A valid result is all ones (0xFFFF), assuming the checksum is in use. A different result detects an error.</li>
+</ol>
+<div id="CN2F13-theory"><div class="cn-math" role="math">C = ¬(w<sub>1</sub> ⊕ w<sub>2</sub> ⊕ … ⊕ w<sub>n</sub>)</div></div>
+<p>Here ⊕ denotes one's-complement addition, not XOR. ¬ means complement all 16 bits. This notation is local to this formula. In a CRC question, XOR has a different meaning. An equivalent computational form for a raw sum S is to fold it as follows until no carry remains.</p>
+<div id="CN2F14-theory"><div class="cn-math" role="math">S<sub>fold</sub> = (S mod 65,536) + ⌊<span class="frac"><span>S</span><span>65,536</span></span>⌋</div></div>
+<div id="CN2F15-theory"><div class="cn-math" role="math">C = 65,535 − S<sub>fold</sub></div></div>
+<div class="box eg" id="CN2EX10-theory"><p class="bt">Worked illustration · Checksum calculation with a carry</p><p>Use two 16-bit words from the course's example: 1110 0110 0110 0110 and 1101 0101 0101 0101. Compute their one's-complement checksum. These words represent the supplied checksum input, not an entire real UDP segment.</p>
+<ol>
+<li>Convert to hex: 0xE666 and 0xD555.</li>
+<li>Ordinary addition: 0xE666 + 0xD555 = 0x1BBBB. The leading 1 is the carry outside the 16-bit field.</li>
+<li>Fold the carry: 0xBBBB + 0x0001 = 0xBBBC.</li>
+<li>Complement: 0xFFFF − 0xBBBC = 0x4443.</li>
+<li>Binary result: 0100 0100 0100 0011.</li>
+<li>Verification: folded sum 0xBBBC + checksum 0x4443 = 0xFFFF.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> 0x4443 (0100010001000011). The receiver's verification sum is all ones.</p>
+</div>
+<div class="box eg" id="CN2EX11-theory"><p class="bt">Worked illustration · Complete small IPv4 UDP checksum</p><p>Source IPv4 = 192.0.2.1, destination IPv4 = 198.51.100.2, source port = 10000, destination port = 53, payload = the three bytes 0x41 0x42 0x43. Compute the checksum including the pseudo-header. The UDP length is 11 bytes.</p>
+<ol>
+<li>Source IP words: C000, 0201. Destination IP words: C633, 6402. Protocol word: 0011. Length word: 000B. These six words form the pseudo-header.</li>
+<li>UDP header words: 2710 (10000), 0035 (53), 000B (11), 0000 (checksum placeholder).</li>
+<li>Payload words: 4142, 4300. The last zero is only a checksum pad.</li>
+<li>Add all words in hexadecimal: C000 + 0201 + C633 + 6402 + 0011 + 000B + 2710 + 0035 + 000B + 0000 + 4142 + 4300 = 0x297E4.</li>
+<li>End-around carry: 0x97E4 + 0x0002 = 0x97E6.</li>
+<li>Complement: 0xFFFF − 0x97E6 = 0x6819.</li>
+<li>Verify: 0x97E6 + 0x6819 = 0xFFFF.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> 0x6819. UDP length remains 11 bytes even though the checksum algorithm processes the odd payload as two 16-bit words.</p>
+</div>
+<h3>What a checksum cannot do</h3>
+<p>A checksum can detect many errors but not all errors. For example, suppose two words are 0x1234 and 0x5678. If corruption changes them to 0x1235 and 0x5677, the sum is unchanged. The original checksum still passes. This is a simple example of compensating bit errors. A checksum is not a cryptographic authentication mechanism. It also does not indicate which bit changed or how to correct it.</p>
+<p>For IPv4 UDP, a transmitted checksum field of zero can mean that the sender omitted checksum calculation. If the computed checksum is numerically zero, transmit it as all ones instead. Ordinary UDP over IPv6 requires a nonzero checksum, with limited special exceptions for particular tunnel protocols. These rules distinguish a computed zero result from the absence of a checksum.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>UDP is connectionless, datagram-oriented and has no built-in retransmission, flow control or congestion control.</li>
+<li>Four 16-bit header fields = 8 bytes. Length includes header and payload.</li>
+<li>Use MTU minus IP header minus 8 for the unfragmented payload limit.</li>
+<li>Checksum includes IP pseudo-header, UDP header and payload. Odd-byte padding is for calculation only.</li>
+<li>Fold the carry, then complement. Receiver checks for all ones. Passing the checksum does not prove that no error occurred.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV10" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC10" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.11 · Principles of reliable data transfer: rdt1.0 to rdt2.2" data-toc="s" id="CN2L11"><div class="track">Unit 2 · Lesson 11</div><h2>Principles of reliable data transfer: rdt1.0 to rdt2.2</h2><p>IP is best effort. A data packet can become corrupted, disappear or arrive more than once. An application that needs correct, ordered data cannot simply assume every transmission succeeds. A <strong class="term-highlight">reliable data transfer (RDT)</strong> protocol creates a reliable service abstraction above an unreliable channel. The course builds this abstraction gradually. Each RDT version addresses one new channel problem.</p>
+<h3>Service model and protocol interface</h3>
+<p>A sender accepts data from the application through a call such as <code>rdt_send(data)</code>. It creates a packet and passes it to the unreliable channel through <code>udt_send(packet)</code>. The receiving side receives a packet through an event such as <code>rdt_rcv(packet)</code>. If the protocol accepts the data, it calls <code>deliver_data(data)</code> for the receiving application.</p>
+<figure class="cn-figure ascii"><pre>Sending application                         Receiving application
+       │ rdt_send(data)                              ▲ deliver_data(data)
+       ▼                                             │
+Reliable sender RDT ◄──── ACK / feedback ──── Reliable receiver RDT
+       │ udt_send(packet)                            ▲ rdt_rcv(packet)
+       └───────── unreliable underlying channel ────┘</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A transport protocol can have more than one possible state. A <strong class="term-highlight">finite-state machine (FSM)</strong> represents a finite set of states, the events that trigger transitions, and the actions associated with each transition. The sender and receiver have separate FSMs. They do not directly read one another's internal variables. They learn about the other side only through messages and local observations such as timer expiry.</p>
+<p>For each RDT version, ask three questions: what errors can the underlying channel cause, how does the receiver recognize an error, and how does the sender determine what to do next? Do not introduce a mechanism before identifying the problem it solves.</p>
+<h3>rdt1.0: perfectly reliable channel</h3>
+<p>Assume the underlying channel never corrupts or loses data and preserves order. The sender can pass each application message straight to the channel. The receiver extracts the data and delivers it. No checksum, acknowledgment, retransmission or timer is required in this artificial model.</p>
+<figure class="cn-figure ascii"><pre>Sender FSM                       Receiver FSM
+Wait for call from above         Wait for call from below
+    │ rdt_send(data)                 │ rdt_rcv(packet)
+    │ makepkt, udt_send               │ extract, deliver_data
+    └── return to same state          └── return to same state</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The receiver's output equals the sender's data because the channel itself satisfies the reliability requirement. This model provides a baseline, not a realistic description of the Internet.</p>
+<h3>rdt2.0: channel can corrupt bits, but cannot lose packets</h3>
+<p>The sender must know if the receiver received a correct packet. Add three mechanisms.</p>
+<ul class="study-points">
+<li><strong class="term-highlight">Checksum:</strong> Allows the receiver to detect many corruption errors.</li>
+<li><strong class="term-highlight">ACK (positive acknowledgment):</strong> Tells the sender the receiver accepted the packet.</li>
+<li><strong class="term-highlight">NAK (negative acknowledgment):</strong> Tells the sender a corrupted packet arrived.</li>
+</ul>
+<p>The sender transmits one packet, retains a copy and waits for feedback. If it receives an ACK, it accepts the next application message. If it receives a NAK, it retransmits the stored packet. The receiver verifies the checksum. It delivers correct data and sends ACK. It discards corrupted data and sends NAK. This pattern is called <strong class="term-highlight">Automatic Repeat reQuest (ARQ)</strong>. It repairs errors through retransmission.</p>
+<figure class="cn-figure"><svg aria-label="rdt2.0: corrupted data and recovery" role="img" viewbox="0 0 760 429"><defs><marker id="ar-S1005" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Sender</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="414"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Receiver</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="414"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">Send packet A (corrupted in channel)</text><line marker-end="url(#ar-S1005)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">NAK: data corrupted</text><line marker-end="url(#ar-S1005)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Retransmit saved packet A</text><line marker-end="url(#ar-S1005)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">ACK: A accepted</text><line marker-end="url(#ar-S1005)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">Send next packet B</text><line marker-end="url(#ar-S1005)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="350" y2="350"></line></svg><figcaption>rdt2.0: corrupted data and recovery · time flows down</figcaption></figure>
+<p>The sender does not accept another application message while waiting for feedback in this stop-and-wait protocol. It retains the last packet so it can send exactly the same data again.</p>
+<h4>The fatal flaw in rdt2.0</h4>
+<p>What if the ACK or NAK itself becomes corrupted? A sender cannot tell whether the receiver delivered the original packet. It cannot safely treat corrupted feedback as an ACK, because the original data may have been corrupted. It cannot safely retransmit without another mechanism, because the receiver may have already delivered the original data. The receiver would deliver a duplicate message.</p>
+<figure class="cn-figure ascii"><pre>Sender                          Receiver
+   │ A ───────────────────────► │ delivers A
+   │ ◄───── corrupted ACK ────── │
+   │ A retransmitted ──────────► │ cannot tell A is a duplicate
+   │                             │ might deliver A twice</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A checksum on the feedback detects the corruption, but it does not reveal whether the original feedback was ACK or NAK. The protocol needs a way to recognize retransmissions.</p>
+<h3>rdt2.1: sequence numbers solve the duplicate problem</h3>
+<p>The sender attaches a <strong class="term-highlight">sequence number</strong> to each packet. The receiver maintains the number of the next packet it expects. It only delivers a correct packet if its number matches the expected number. A duplicate packet can be acknowledged again but must not be delivered again.</p>
+<p>Because stop-and-wait has at most one outstanding new data packet, two sequence numbers (0 and 1) suffice for the textbook channel model. After the sender receives correct feedback for packet 0, it uses 1 for the next packet. The receiver alternates the expected number after delivering a correct new packet. The checksum also covers the control information needed to distinguish packets.</p>
+<figure class="cn-figure"><svg aria-label="rdt2.1: corrupted ACK, safe retransmission" role="img" viewbox="0 0 760 494"><defs><marker id="ar-S1006" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Sender</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="479"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Receiver</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="479"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">pkt0(A)</text><line marker-end="url(#ar-S1006)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">Deliver A; ACK corrupted on return</text><line marker-end="url(#ar-S1006)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Retransmit pkt0(A)</text><line marker-end="url(#ar-S1006)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">Already expects 1: discard duplicate; ACK again</text><line marker-end="url(#ar-S1006)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">pkt1(B)</text><line marker-end="url(#ar-S1006)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="350" y2="350"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="407">Deliver B; ACK</text><line marker-end="url(#ar-S1006)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="415" y2="415"></line></svg><figcaption>rdt2.1: corrupted ACK, safe retransmission · time flows down</figcaption></figure>
+<p>The sender has states for waiting for application data 0, waiting for feedback on 0, waiting for data 1, and waiting for feedback on 1. In rdt2.1 the sender retransmits on a NAK or corrupted feedback. The receiver alternates between expecting 0 and expecting 1. When it receives a valid duplicate, it acknowledges it without delivering it. When it receives a corrupted packet, it sends a NAK.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Receiver state</th>
+<th>Incoming packet</th>
+<th>Action</th>
+<th>New expected number</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Expect 0</td>
+<td>Correct pkt0</td>
+<td>Deliver, ACK</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Expect 0</td>
+<td>Correct pkt1</td>
+<td>Duplicate; ACK, no delivery</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Expect 0</td>
+<td>Corrupt</td>
+<td>NAK, no delivery</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Expect 1</td>
+<td>Correct pkt1</td>
+<td>Deliver, ACK</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Expect 1</td>
+<td>Correct pkt0</td>
+<td>Duplicate; ACK, no delivery</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Expect 1</td>
+<td>Corrupt</td>
+<td>NAK, no delivery</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<h3>rdt2.2: remove the NAK</h3>
+<p>A NAK is not strictly necessary if ACKs identify the last correctly received packet. In <strong class="term-highlight">rdt2.2</strong>, the receiver sends an ACK containing the number of the last valid, in-order packet. A duplicate ACK can tell the sender that the receiver has not accepted the new packet yet.</p>
+<p>Suppose the receiver has accepted packet 0 and expects packet 1. It receives corrupted data. It sends ACK0 again. The sender is waiting for ACK1. A valid ACK0 is not the expected feedback, so the sender retransmits packet 1. This achieves the same behavior as a NAK in this model.</p>
+<figure class="cn-figure"><svg aria-label="rdt2.2: duplicate ACK instead of NAK" role="img" viewbox="0 0 760 494"><defs><marker id="ar-S1007" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Sender</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="479"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Receiver</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="479"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">pkt0(A)</text><line marker-end="url(#ar-S1007)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">ACK0 (A delivered)</text><line marker-end="url(#ar-S1007)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">pkt1(B), corrupted</text><line marker-end="url(#ar-S1007)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">ACK0 (still expects 1)</text><line marker-end="url(#ar-S1007)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">pkt1(B), retransmission</text><line marker-end="url(#ar-S1007)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="350" y2="350"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="407">ACK1 (B delivered)</text><line marker-end="url(#ar-S1007)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="415" y2="415"></line></svg><figcaption>rdt2.2: duplicate ACK instead of NAK · time flows down</figcaption></figure>
+<p>An ACK in this protocol carries a sequence number, unlike a bare ACK in the basic rdt2.0 design. The sender must check both the integrity and number of the feedback. A corrupted ACK is not valid feedback. A valid ACK for the wrong number does not allow the sender to advance. The receiver can use the complement of the expected bit to represent the last accepted bit in the initial model state.</p>
+<h3>What these versions still cannot handle</h3>
+<p>If a packet is lost, the receiver sees nothing. It cannot know that it should send a NAK. If feedback is lost, the sender waits forever. Rdt2.0, rdt2.1 and rdt2.2 assume loss does not occur. Their retransmissions depend on receiving feedback. The next version must let a sender recover without receiving anything at all.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Channel assumption</th>
+<th>New mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>rdt1.0</td>
+<td>Reliable channel</td>
+<td>Direct send and receive</td>
+</tr>
+<tr>
+<td>rdt2.0</td>
+<td>Bit corruption, no loss</td>
+<td>Checksum, ACK, NAK, retransmission</td>
+</tr>
+<tr>
+<td>rdt2.1</td>
+<td>Data or feedback can corrupt</td>
+<td>Sequence numbers and duplicate suppression</td>
+</tr>
+<tr>
+<td>rdt2.2</td>
+<td>Same corruption model</td>
+<td>Numbered ACKs, no NAK</td>
+</tr>
+<tr>
+<td>rdt3.0</td>
+<td>Corruption and loss</td>
+<td>Timeout-based retransmission</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>RDT's objective is reliable delivery despite unreliable underlying transmission.</li>
+<li>FSM events trigger actions and state transitions. Sender and receiver state are separate.</li>
+<li>rdt2.0 fails when feedback is corrupted because retransmissions can cause duplicate delivery.</li>
+<li>rdt2.1 uses alternating sequence numbers to identify duplicates. rdt2.2 replaces NAKs with numbered ACK feedback.</li>
+<li>These versions assume no loss. Without a timer, missing feedback can stop the protocol permanently.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV11" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC11" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.12 · rdt3.0, stop-and-wait performance and pipelining" data-toc="s" id="CN2L12"><div class="track">Unit 2 · Lesson 12</div><h2>rdt3.0, stop-and-wait performance and pipelining</h2><p>The sender cannot distinguish a lost packet from a packet delayed for a long time. The same uncertainty applies to ACKs. A <strong class="term-highlight">timer</strong> gives the sender a rule for deciding when to retransmit even when no feedback arrives. The rule cannot perfectly detect loss. It can only detect that the expected ACK has not arrived within the selected time.</p>
+<h3>rdt3.0: alternating-bit protocol</h3>
+<p>Rdt3.0 builds on numbered ACKs and sequence numbers. The sender starts a timer when it transmits a packet. If a valid ACK for that packet arrives, it stops the timer and advances to the next sequence bit. If the timer expires first, it retransmits the saved packet and restarts the timer. In the standard rdt3.0 FSM, corrupted or wrong-number ACKs are ignored while waiting; the timer handles recovery.</p>
+<p>The receiver continues to accept only the expected sequence number. It acknowledges a correct new packet and delivers it exactly once. For corrupted or duplicate packets, it repeats the ACK for the last accepted packet. It does not change its expected bit.</p>
+<figure class="cn-figure ascii"><pre>Sender: wait data 0 ── send pkt0/start timer ──► wait ACK0
+          ▲                                         │
+          │      timeout: resend pkt0, restart ────┘ (loop)
+          │                                         │ valid ACK0
+          │                                         ▼ stop timer
+          │                                     wait data 1
+          │                                         │ send pkt1
+          │                                         ▼
+          └── valid ACK1 / stop timer ───────── wait ACK1
+                 timeout: resend pkt1 (loop)</pre><figcaption>Concept diagram</figcaption></figure>
+<h4>Four dry runs</h4>
+<p>Case 1: no loss. Packet 0 and its ACK arrive. The sender sends packet 1. Both sides change state only when their expected event occurs.</p>
+<figure class="cn-figure"><svg aria-label="Case 1: normal exchange" role="img" viewbox="0 0 760 429"><defs><marker id="ar-S1008" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Sender</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="414"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Receiver</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="414"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">pkt0</text><line marker-end="url(#ar-S1008)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">ACK0, deliver data 0</text><line marker-end="url(#ar-S1008)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">pkt1</text><line marker-end="url(#ar-S1008)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">ACK1, deliver data 1</text><line marker-end="url(#ar-S1008)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">pkt0 (new data)</text><line marker-end="url(#ar-S1008)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="350" y2="350"></line></svg><figcaption>Case 1: normal exchange · time flows down</figcaption></figure>
+<p>Case 2: data packet lost. Receiver never receives packet 1 and sends no ACK1. Timer expires at sender. Sender retransmits packet 1. The receiver still expects 1, accepts it and sends ACK1.</p>
+<figure class="cn-figure"><svg aria-label="Case 2: lost data" role="img" viewbox="0 0 760 299"><defs><marker id="ar-S1009" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Sender</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="284"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Receiver</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="284"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">pkt1 lost (does not reach receiver)</text><line marker-end="url(#ar-S1009)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">Timer expires; resend pkt1</text><line marker-end="url(#ar-S1009)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">ACK1, deliver once</text><line marker-end="url(#ar-S1009)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="220" y2="220"></line></svg><figcaption>Case 2: lost data · time flows down</figcaption></figure>
+<p>Case 3: ACK lost. The receiver has already accepted packet 1. Its ACK disappears. The sender still believes 1 is outstanding. It retransmits after timeout. The receiver now expects 0, recognizes the duplicate 1 and sends ACK1 again without delivering the payload.</p>
+<figure class="cn-figure"><svg aria-label="Case 3: lost ACK" role="img" viewbox="0 0 760 364"><defs><marker id="ar-S1010" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Sender</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="349"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Receiver</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="349"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">pkt1</text><line marker-end="url(#ar-S1010)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">ACK1 lost; receiver delivered data</text><line marker-end="url(#ar-S1010)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Timer expires; resend pkt1</text><line marker-end="url(#ar-S1010)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">ACK1 repeated; no duplicate delivery</text><line marker-end="url(#ar-S1010)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line></svg><figcaption>Case 3: lost ACK · time flows down</figcaption></figure>
+<p>Case 4: premature timeout. The packet or ACK takes longer than expected. The sender retransmits even though the first attempt succeeded. The original ACK may arrive after retransmission. The sender advances when it receives valid ACK1. A later duplicate ACK1 must not acknowledge packet 0. The receiver ignores duplicate data using its expected bit.</p>
+<figure class="cn-figure"><svg aria-label="Case 4: delayed feedback" role="img" viewbox="0 0 760 559"><defs><marker id="ar-S1011" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Sender</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="544"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Receiver</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="544"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">pkt1</text><line marker-end="url(#ar-S1011)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">ACK1 delayed in channel</text><line marker-end="url(#ar-S1011)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Timeout; resend pkt1</text><line marker-end="url(#ar-S1011)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">Original ACK1 arrives; sender advances</text><line marker-end="url(#ar-S1011)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">pkt0 new data</text><line marker-end="url(#ar-S1011)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="350" y2="350"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="407">Duplicate ACK1 arrives; ignore</text><line marker-end="url(#ar-S1011)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="415" y2="415"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="472">ACK0 arrives</text><line marker-end="url(#ar-S1011)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="480" y2="480"></line></svg><figcaption>Case 4: delayed feedback · time flows down</figcaption></figure>
+<p>Alternating bits are sufficient in the simplified stop-and-wait model with bounded stale-packet behavior. They do not uniquely identify every packet forever. If arbitrarily old duplicates can survive through many complete sequence-number cycles, additional assumptions or mechanisms are necessary. TCP uses a much larger byte sequence space and additional protections.</p>
+<h3>Why stop-and-wait wastes a fast link</h3>
+<p>The sender may transmit a packet in a few microseconds, but the signal and acknowledgment may take milliseconds to travel. During the wait, the link can be idle even though the application has more data ready. Define packet length L bits, transmission rate R bit/s, and RTT as the round-trip propagation plus other relevant nonserialization delays in the simplified model. Ignore ACK serialization and processing unless specified.</p>
+<figure class="cn-figure ascii"><pre>Sender A                                  Receiver B
+ t=0  first bit ──────────────────────────────►
+ t=L/R last bit ──────────────────────────────►
+            &lt;----- packet propagation -------&gt;
+                           last bit received; ACK sent
+       ◄───────────────────────────── ACK arrives
+ next packet starts at t = L/R + RTT
+
+<p>Sender active: [L/R]...............idle...............[L/R]</p></pre><figcaption>Concept diagram</figcaption></figure>
+<p>The sender actively serializes data for L/R seconds. One complete cycle lasts RTT + L/R seconds. The fraction of time spent transmitting is sender utilization. This is not the fraction of the path occupied by bits; it is the fraction of time the sending link is busy with these data transmissions.</p>
+<div id="CN2F16-theory"><div class="cn-math" role="math">d<sub>trans</sub> = <span class="frac"><span>L</span><span>R</span></span></div></div>
+<div id="CN2F17-theory"><div class="cn-math" role="math">T<sub>cycle</sub> = RTT + <span class="frac"><span>L</span><span>R</span></span></div></div>
+<div id="CN2F18-theory"><div class="cn-math" role="math">U<sub>sender</sub> = <span class="frac"><span>L</span><span>R × RTT + L</span></span></div></div>
+<div id="CN2F19-theory"><div class="cn-math" role="math">T<sub>stopwait</sub> = <span class="frac"><span>L</span><span>RTT + <span class="frac"><span>L</span><span>R</span></span></span></span> = R × U<sub>sender</sub></div></div>
+<p>The throughput expression counts packet bits. If only S of the L bits are application payload, application goodput is S/(RTT + L/R). Utilization is dimensionless; multiply by 100 to express it as a percentage. If RTT already includes serialization as measured from first bit to ACK, do not add L/R a second time. State the convention before substituting.</p>
+<div class="box eg" id="CN2EX12-theory"><p class="bt">Worked illustration · Course stop-and-wait performance</p><p>A link has R = 1 Gbps, packet size L = 8000 bits and one-way propagation delay 15 ms. Ignore ACK transmission and processing. Find sender utilization and throughput.</p>
+<ol>
+<li>RTT = 2 × 15 ms = 30 ms = 0.030 s.</li>
+<li>Transmission delay = 8000 / 10⁹ = 0.000008 s = 0.008 ms.</li>
+<li>Cycle = 30 + 0.008 = 30.008 ms = 0.030008 s.</li>
+<li>U = 0.008 / 30.008 ≈ 0.0002666, or 0.02666%.</li>
+<li>Throughput = 8000 / 0.030008 ≈ 266,596 bit/s = 266.6 kbps.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> Utilization ≈ 0.0267%; throughput ≈ 266.6 kbps. The 1 Gbps physical rate remains available, but stop-and-wait permits very little data in flight.</p>
+</div>
+<h3>Include non-negligible ACK transmission</h3>
+<p>If the data and ACK directions have different link rates, calculate each serialization delay using its own rate. If the ACK length is A bits and reverse rate R_ack, a simple no-loss direct-link cycle becomes the following. Add any additional fixed processing or queueing terms stated in the question.</p>
+<div id="CN2F20-theory"><div class="cn-math" role="math">T<sub>cycle</sub> = <span class="frac"><span>L</span><span>R<sub>data</sub></span></span> + d<sub>prop,fwd</sub> + <span class="frac"><span>A</span><span>R<sub>ack</sub></span></span> + d<sub>prop,rev</sub> + d<sub>processing</sub></div></div>
+<div class="box eg" id="CN2EX13-theory"><p class="bt">Worked illustration · Stop-and-wait with different data and ACK rates</p><p>A 1000-byte packet uses a 2 Mbps forward link. The 40-byte ACK uses a 1 Mbps reverse link. Propagation takes 10 ms in each direction. Total receiver and sender processing is 0.8 ms. Find the cycle time, sender utilization and throughput of packet bits.</p>
+<ol>
+<li>Data serialization = 8000 / 2,000,000 = 0.004 s = 4 ms.</li>
+<li>ACK serialization = 320 / 1,000,000 = 0.00032 s = 0.32 ms.</li>
+<li>Cycle = 4 + 10 + 0.32 + 10 + 0.8 = 25.12 ms.</li>
+<li>Sender utilization = 4 / 25.12 = 0.15924 ≈ 15.92%.</li>
+<li>Throughput = 8000 / 0.02512 ≈ 318,471 bit/s = 318.47 kbps.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> 25.12 ms, 15.92%, 318.47 kbps. Count ACK serialization once, not as a second data-packet transmission.</p>
+</div>
+<h3>Pipelining: send before the previous ACK arrives</h3>
+<p>Pipelining lets several unacknowledged packets remain in flight. A <strong class="term-highlight">window</strong> limits the number of outstanding packets. With window size N, the sender can transmit up to N packets before waiting for a window slot to become available. When an ACK advances the window, the sender can send another packet. This keeps the link busy while earlier packets propagate.</p>
+<figure class="cn-figure ascii"><pre>Stop-and-wait                 Pipeline of 3
+S                     R       S                     R
+│ pkt0 ──────────────►│       │ pkt0 ──────────────►│
+│      waiting        │       │ pkt1 ──────────────►│
+│      waiting        │       │ pkt2 ──────────────►│
+│◄────────────── ACK0 │       │◄────────────── ACK0 │
+│ pkt1 ──────────────►│       │ pkt3 ──────────────►│
+│                     │       │◄────────────── ACK1 │</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Pipelining requires a larger sequence number space because multiple packets are outstanding. It also requires sender buffering for unacknowledged data. Some protocols buffer out-of-order packets at the receiver. Go-Back-N and Selective Repeat differ in their ACK and recovery rules.</p>
+<p>For equal-sized packets, negligible ACK serialization, a continuously backlogged sender, no loss, and one fixed RTT excluding data serialization, the ideal steady-state utilization is capped at 1. If N packet transmissions fit entirely before the first ACK, utilization increases approximately in proportion to N. If N is sufficiently large, the sender never needs to wait for an available slot.</p>
+<div id="CN2F21-theory"><div class="cn-math" role="math">U<sub>window</sub> = min(1, <span class="frac"><span>NL</span><span>R × RTT + L</span></span>)</div></div>
+<div id="CN2F22-theory"><div class="cn-math" role="math">T<sub>window</sub> = min(R, <span class="frac"><span>NL</span><span>RTT + <span class="frac"><span>L</span><span>R</span></span></span></span>)</div></div>
+<div id="CN2F23-theory"><div class="cn-math" role="math">N<sub>full</sub> = ⌈1 + <span class="frac"><span>RTT × R</span><span>L</span></span>⌉</div></div>
+<div class="box eg" id="CN2EX14-theory"><p class="bt">Worked illustration · Window size for full utilization</p><p>Use the earlier 1 Gbps link with L = 8000 bits and RTT = 30 ms. Find utilization with N = 3 and the minimum ideal window for full utilization.</p>
+<ol>
+<li>One packet serialization = 8 μs. Cycle time = 30,008 μs.</li>
+<li>For three packets, active time in one unsaturated cycle = 3 × 8 = 24 μs.</li>
+<li>U = 24 / 30,008 ≈ 0.0007998 = 0.07998%. Throughput ≈ 799.8 kbps.</li>
+<li>To eliminate the idle gap, N × 8 μs must be at least 30,008 μs.</li>
+<li>N ≥ 30,008 / 8 = 3751. The minimum integer is 3751 packets.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> U ≈ 0.0800% with N=3; minimum N=3751 in this ideal model. The protocol must also have enough sequence numbers and buffer space to support that window.</p>
+</div>
+<h3>Loss and finite transfers: do not apply the steady-state formula blindly</h3>
+<p>If packets are lost, retransmissions consume time and capacity. Stop-and-wait cycle length can depend on whether an attempt succeeds or times out. For an independent success probability q per attempt, the expected number of attempts per successful delivery is 1/q. If each failed attempt consumes T_fail seconds and a successful attempt consumes T_success seconds, the following renewal model applies. It assumes independent identically distributed attempts and one outstanding packet.</p>
+<div id="CN2F24-theory"><div class="cn-math" role="math">E[attempts] = <span class="frac"><span>1</span><span>q</span></span></div></div>
+<div id="CN2F25-theory"><div class="cn-math" role="math">E[delivery time] = T<sub>success</sub> + <span class="frac"><span>(1−q)</span><span>q</span></span> × T<sub>fail</sub></div></div>
+<div id="CN2F26-theory"><div class="cn-math" role="math">Goodput = [S/E[delivery time]]</div></div>
+<div class="box eg" id="CN2EX15-theory"><p class="bt">Worked illustration · Stop-and-wait with random loss (supporting model)</p><p>A packet carries 8000 useful bits. Each attempt succeeds with probability 0.9. Success takes 20 ms. A failed attempt takes 50 ms until timeout. Find expected delivery time and long-run useful throughput.</p>
+<ol>
+<li>Expected attempts = 1 / 0.9 = 1.1111. Expected failures before success = 0.1 / 0.9 = 0.1111.</li>
+<li>Expected time = 20 + 0.1111 × 50 = 25.5556 ms.</li>
+<li>Goodput = 8000 / 0.0255556 = 313,043 bit/s ≈ 313.0 kbps.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> 25.56 ms and about 313 kbps. Multiplying the no-loss goodput by 0.9 would be incorrect here because failed attempts take longer than successful attempts.</p>
+</div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>rdt3.0 adds a timer and handles lost data, lost ACKs and premature timeouts.</li>
+<li>Retransmit saved data with the same sequence bit. The receiver must not deliver a duplicate.</li>
+<li>Stop-and-wait utilization is serialization time divided by the full send-and-ACK cycle.</li>
+<li>Pipelining allows up to N outstanding packets; ideal utilization is capped at 100%.</li>
+<li>State RTT assumptions. Do not double-count serialization or use the no-loss formula for a loss trace without justification.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV12" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC12" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.13 · Go-Back-N (GBN): cumulative acknowledgments and recovery" data-toc="s" id="CN2L13"><div class="track">Unit 2 · Lesson 13</div><h2>Go-Back-N (GBN): cumulative acknowledgments and recovery</h2><p>Stop-and-wait cannot keep a high-bandwidth, high-delay link busy. A window protocol lets the sender transmit several packets before waiting for an ACK. <strong class="term-highlight">Go-Back-N</strong> is a pipelined ARQ protocol that simplifies receiver behavior by delivering only the next expected packet. Its recovery rule can retransmit several packets after one loss.</p>
+<h3>Sender window and sequence space</h3>
+<p>The sender keeps two logical counters: <strong class="term-highlight">base</strong>, the sequence number of the oldest outstanding packet, and <strong class="term-highlight">nextseqnum</strong>, the number to assign to the next new packet. The window has N positions, beginning at base. A new packet may be sent if nextseqnum lies inside the current window. The sender stores a copy of every outstanding packet.</p>
+<figure class="cn-figure ascii"><pre>Logical packet indices (not wrapped yet)
+ 0    1    2    3    4    5    6    7    8    9
+[ACK][ACK][sent][sent][free][free][out ][out ][out ][out ]
+           ↑                 ↑
+          base=2           next new packet = 4
+          |&lt;------ N = 4 positions: 2,3,4,5 ------&gt;|</pre><figcaption>Concept diagram</figcaption></figure>
+<p>In this diagram, packets 0 and 1 have been cumulatively acknowledged. Packets 2 and 3 are outstanding. Packets 4 and 5 can be sent immediately. Packet 6 cannot be sent until the window advances. The term window size is the number of permitted sequence positions, not necessarily the number currently outstanding.</p>
+<p>With a k-bit packet sequence number, the wire values range from 0 through 2ᵏ−1. Sequence numbers wrap modulo 2ᵏ. The sender can maintain increasing logical indices internally and encode each as the index modulo the sequence-space size. A textbook GBN sender window must be no larger than the sequence-space size minus one. The receiver's acceptance window is one.</p>
+<div id="CN2F27-theory"><div class="cn-math" role="math">M = 2<sup>k</sup></div></div>
+<div id="CN2F28-theory"><div class="cn-math" role="math">1 ≤ N ≤ M − 1 = 2<sup>k</sup> − 1</div></div>
+<div id="CN2F29-theory"><div class="cn-math" role="math">k<sub>min</sub> = ⌈log<sub>2</sub>(N+1)⌉</div></div>
+<h3>Cumulative acknowledgment</h3>
+<p>The course uses ACK(n) to mean that packet n and every preceding packet in the current ordered stream have been accepted. An ACK for a later packet can therefore cover earlier ACKs that were lost. The sender updates base to n+1 (using the appropriate logical index). It must not move its window backward when an old duplicate ACK arrives.</p>
+<p>This ACK numbering is different from TCP's convention. In GBN, ACK2 in the textbook model means packet 2 is accepted. In TCP, ACK2 means byte number 2 is next expected. Read the convention given in the question.</p>
+<p>The sender uses one logical timer for the oldest outstanding packet. When the sender receives a new cumulative ACK, it advances the base. If outstanding packets remain, it starts or restarts the timer according to the textbook algorithm. If all sent packets are acknowledged, it stops the timer. When the timer expires, it retransmits all sent but not cumulatively acknowledged packets from base to nextseqnum−1. It does not send every unused position in the window merely because it is part of the window.</p>
+<h3>Receiver algorithm</h3>
+<p>The standard textbook GBN receiver remembers <code>expectedseqnum</code>. If the next packet is correct and matches that number, the receiver delivers it, sends a cumulative ACK for that packet and advances its expected sequence number. If a packet is corrupted or out of order, the receiver discards it and repeats the ACK for the last in-order packet. The course notes also mention that buffering may be an implementation decision. The dry runs in this lesson use the standard discard model.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Receiver action</th>
+<th>Expected number changes?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correct expected packet</td>
+<td>Deliver and ACK it</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Correct packet after a gap</td>
+<td>Discard, repeat last ACK</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Duplicate packet before expected</td>
+<td>Discard, repeat last ACK</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Corrupt packet</td>
+<td>Discard, repeat last ACK</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>The advantage is a simple receiver. It needs only enough state to track the next expected packet, rather than maintaining a collection of accepted out-of-order packets. The disadvantage is that correctly transmitted packets after a missing packet may need to be sent again.</p>
+<h3>Trace one lost packet</h3>
+<p>Assume N=4, sequence numbers large enough to avoid wraparound, packets 0–3 are sent before feedback, packet 1 is lost on its first transmission, and the receiver discards out-of-order packets. For clarity, assume no new packets are sent after this batch. All ACKs except those corresponding to the lost packet arrive.</p>
+<figure class="cn-figure ascii"><pre>Sender                                Receiver
+  │ pkt0 ───────────────────────────► │ accept 0, expect 1
+  │ pkt1 ─────── X                     │
+  │ pkt2 ───────────────────────────► │ discard 2 (gap)
+  │ pkt3 ───────────────────────────► │ discard 3 (gap)
+  │ ◄────────────────────────── ACK0 │
+  │ ◄────────────────────────── ACK0 │ duplicate
+  │ ◄────────────────────────── ACK0 │ duplicate
+  │ timeout at base=1                 │
+  │ pkt1 ───────────────────────────► │ accept 1
+  │ pkt2 ───────────────────────────► │ accept 2
+  │ pkt3 ───────────────────────────► │ accept 3
+  │ ◄────────────────────────── ACK3 │ cumulative completion</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th style="text-align:right">Sender base</th>
+<th style="text-align:right">Next logical new index</th>
+<th style="text-align:right">Receiver expected</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initial</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td>Window permits 0–3</td>
+</tr>
+<tr>
+<td>First four sends</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0 initially</td>
+<td>1 is lost</td>
+</tr>
+<tr>
+<td>Receiver processes 0</td>
+<td style="text-align:right">0 (ACK not yet received)</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">1</td>
+<td>ACK0</td>
+</tr>
+<tr>
+<td>Receiver processes 2,3</td>
+<td style="text-align:right">0 or 1</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">1</td>
+<td>Discard, repeat ACK0</td>
+</tr>
+<tr>
+<td>Sender receives ACK0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">1</td>
+<td>Timer tracks oldest outstanding</td>
+</tr>
+<tr>
+<td>Timeout</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">1</td>
+<td>Retransmit 1,2,3</td>
+</tr>
+<tr>
+<td>Recovery complete</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>ACK3 covers 1–3</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first four attempts plus three retransmissions give 7 data transmissions. The successful delivery count is four, not seven. There are no new application packets in the retransmitted copies.</p>
+<div class="box eg" id="CN2EX16-theory"><p class="bt">Worked illustration · GBN continuous sender with a sliding window</p><p>A sender has packets 0–5, N=3, and starts by sending 0,1,2. Packet 1 is lost only on its first transmission. The receiver uses standard discard behavior. Assume ACK0 arrives before timeout, so the sender sends packet 3 into the newly available slot. All later original packets that arrive before the gap closes are discarded. No other losses occur. Count data transmissions until all six are delivered.</p>
+<ol>
+<li>First attempts: 0,1,2. Receiver accepts 0 and expects 1; packet 2 is discarded.</li>
+<li>ACK0 moves base to 1. The permitted window is now 1,2,3. Sender transmits 3. Receiver discards it because it still expects 1.</li>
+<li>The timer for packet 1 expires. At this instant base=1 and nextseqnum=4. The sender retransmits 1,2,3 (three transmissions).</li>
+<li>Receiver accepts 1,2,3 in order. Cumulative ACKs free slots for 4 and 5. Sender transmits them once and receives their ACKs.</li>
+<li>Count original attempts for 0–5: 6. Count retransmissions: 3. Total = 9.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> 9 data transmissions, including 3 retransmissions. Packet 3 was not part of the initial batch, but it was in flight when recovery began. Count actual outstanding packets at timeout.</p>
+</div>
+<div id="CN2F30-theory"><div class="cn-math" role="math">N<sub>transmissions</sub> = N<sub>original</sub> + Σ N<sub>retransmitted</sub> per recovery</div></div>
+<h3>Lost ACK versus lost data</h3>
+<p>If packet 0 arrives and ACK0 is lost, but packets 1 and 2 also arrive correctly, ACK2 can acknowledge all three. The sender need not retransmit. If the last cumulative ACK is lost and no later ACK arrives before the timer expires, the sender retransmits the unacknowledged suffix. The receiver may have already delivered those packets, so it discards duplicates and sends a cumulative ACK again.</p>
+<h3>Why the window must be less than the full sequence space</h3>
+<p>Suppose the sequence space contains only 0,1,2,3 and the sender can send all four without receiving ACKs. The receiver accepts all four and wraps its expected number to 0. If every ACK is lost, the sender times out and retransmits old packet 0. The receiver now expects 0 and can mistakenly accept old data as new. Restricting the sender window to at most M−1 prevents this ambiguity in the standard model with the usual stale-packet assumptions.</p>
+<div class="box eg" id="CN2EX17-theory"><p class="bt">Worked illustration · Sequence number design</p><p>Find the minimum number of sequence bits for a Go-Back-N sender with window 31. What is the maximum window if the header contains 8 sequence bits?</p>
+<ol>
+<li>Need 2ᵏ ≥ N+1 = 32. Thus k = 5 bits.</li>
+<li>With k=8, M=256 and N_max=256−1=255.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> 5 bits for N=31; maximum GBN window 255 for an 8-bit sequence field. Do not use 256.</p>
+</div>
+<div class="box trap"><p class="bt">Underspecified retransmission questions</p><p>The course notes mention that every fifth transmission is lost when sending ten packets and give a total of 18 for GBN. This count cannot be derived uniquely without specifying window size, whether losses refer to original packets or all attempts, ACK timing, and which packets are outstanding at each timeout. Do not memorize 18 as a universal rule. Trace the specified schedule. If the exam gives exactly the slide's scenario and no additional assumptions, distinguish the listed classroom answer from a mathematically well-specified problem.</p>
+</div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>GBN uses a sender window, a cumulative ACK and a timer for the oldest outstanding packet.</li>
+<li>The standard receiver accepts only the next expected packet. It repeats the previous cumulative ACK for out-of-order data.</li>
+<li>Timeout retransmits the outstanding suffix, not already acknowledged packets or unsent window positions.</li>
+<li>GBN sequence space M=2ᵏ must satisfy N≤M−1.</li>
+<li>Lost earlier ACKs can be covered by later cumulative ACKs. Count original attempts and retransmissions separately.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV13" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC13" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.14 · Selective Repeat (SR): individual ACKs and buffering" data-toc="s" id="CN2L14"><div class="track">Unit 2 · Lesson 14</div><h2>Selective Repeat (SR): individual ACKs and buffering</h2><p>Go-Back-N can waste capacity by retransmitting packets that arrived correctly after a gap. This cost is especially large when the sender has a large window and losses are rare. <strong class="term-highlight">Selective Repeat</strong> accepts correct out-of-order packets and retransmits only those that remain unacknowledged. This saves link capacity at the cost of more state and buffering.</p>
+<h3>Sender state and timer rules</h3>
+<p>The sender maintains a window of N consecutive sequence positions. It stores every outstanding packet and records whether each has been individually acknowledged. It also maintains a logical timer for each unacknowledged packet. An implementation can manage timers with a shared timer mechanism; the protocol abstraction is per-packet timing.</p>
+<p>When ACK(n) arrives, the sender marks packet n as acknowledged if it corresponds to an outstanding packet. The window advances only when its base and any immediately following positions are acknowledged. An ACK for a higher packet can arrive while base remains unacknowledged. That ACK does not permit the sender to skip the gap at base.</p>
+<figure class="cn-figure ascii"><pre>SR sender window N=4
+ index:      0       1       2       3       4       5
+ status:   [ACK]   [WAIT]  [ACK]   [ACK]   [FREE]  [OUT]
+                     ↑                       
+                    base = 1   (window covers 1,2,3,4)
+ After ACK1: advance past already-ACKed 2,3 → base=4</pre><figcaption>Concept diagram</figcaption></figure>
+<p>In the diagram, index 4 is now eligible because base is 1; it may be unsent. Index 5 is outside the window until base advances. ACK2 and ACK3 do not individually slide past missing ACK1. They are remembered. When ACK1 arrives, the sender can advance across all consecutively acknowledged positions.</p>
+<p>When a timer for packet n expires, the sender retransmits packet n only. Other unacknowledged packets retain their own recovery state. The protocol does not automatically retransmit all higher packets.</p>
+<h3>Receiver state and delivery</h3>
+<p>The receiver has a window of N acceptable sequence positions beginning at <strong class="term-highlight">rcv_base</strong>, the next packet to deliver. When a correct packet within the receive window arrives, the receiver sends an individual ACK for it. If it is out of order, it stores the data in a buffer. When the missing base packet arrives, it delivers that packet and any contiguous buffered successors. It advances rcv_base accordingly.</p>
+<p>A correct duplicate in the previous receive window is acknowledged again. This rule matters because the receiver may have advanced while the sender's ACK was lost. If the receiver simply ignored that duplicate without sending another ACK, the sender might never finish the transmission. Packets outside both the current and relevant previous window are ignored under the standard model.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Incoming packet</th>
+<th>Receiver action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correct and in current window</td>
+<td>ACK individually; store if not already buffered</td>
+</tr>
+<tr>
+<td>At rcv_base</td>
+<td>Deliver and release contiguous buffered packets; advance base</td>
+</tr>
+<tr>
+<td>Correct duplicate from previous window</td>
+<td>Repeat ACK, do not deliver again</td>
+</tr>
+<tr>
+<td>Corrupt or outside relevant windows</td>
+<td>Ignore; do not accept as new</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Trace the same lost packet used in GBN</h3>
+<p>Use the same initial four packets and single loss: N=4, packets 0–3 are sent before feedback, packet 1 is lost on the first attempt. No extra new packets are sent. All other packets and ACKs arrive. SR behaves differently after the gap.</p>
+<figure class="cn-figure ascii"><pre>Sender                                 Receiver
+ │ pkt0 ────────────────────────────► │ deliver 0; ACK0
+ │ pkt1 ────── X                       │
+ │ pkt2 ────────────────────────────► │ buffer 2; ACK2
+ │ pkt3 ────────────────────────────► │ buffer 3; ACK3
+ │ ◄─────────────────────────── ACK0 │
+ │ ◄─────────────────────────── ACK2 │
+ │ ◄─────────────────────────── ACK3 │
+ │ timeout for 1                      │
+ │ pkt1 ────────────────────────────► │ deliver 1,2,3; ACK1
+ │ ◄─────────────────────────── ACK1 │</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Receiver delivery</th>
+<th>Buffer after event</th>
+<th>ACK</th>
+<th>Sender base after feedback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pkt0</td>
+<td>0</td>
+<td>empty</td>
+<td>ACK0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>pkt1 lost</td>
+<td>none</td>
+<td>empty</td>
+<td>none</td>
+<td>1</td>
+</tr>
+<tr>
+<td>pkt2</td>
+<td>none</td>
+<td>2</td>
+<td>ACK2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>pkt3</td>
+<td>none</td>
+<td>2,3</td>
+<td>ACK3</td>
+<td>1</td>
+</tr>
+<tr>
+<td>pkt1 retransmitted</td>
+<td>1,2,3</td>
+<td>empty</td>
+<td>ACK1</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only packet 1 is retransmitted. The receiver delivers packets 2 and 3 later without needing another copy. SR requires five total data transmissions, compared with seven in the matched GBN example. The two correctly received packets after the gap consumed receive-buffer space until packet 1 arrived.</p>
+<div class="box eg" id="CN2EX18-theory"><p class="bt">Worked illustration · Compare GBN and SR for ten packets</p><p>Ten packets numbered 0–9 are sent in two isolated batches of five; each batch must finish before the next begins. All five originals in each batch are transmitted before feedback. Packets 2 and 7 are lost on their first attempts; no other losses occur. All ACKs arrive. GBN uses cumulative ACK and discards out-of-order packets. SR buffers them. Find total transmissions for both.</p>
+<ol>
+<li>Batch 0–4: GBN accepts 0,1. Packet 2 is lost. Packets 3,4 are discarded. Timeout retransmits 2,3,4, giving 5+3=8 attempts.</li>
+<li>Batch 5–9: GBN accepts 5,6. Packet 7 is lost. Packets 8,9 are discarded. Timeout retransmits 7,8,9, giving 8 attempts.</li>
+<li>GBN total = 8+8=16 data transmissions.</li>
+<li>SR individually acknowledges 0,1,3,4 in the first batch. Only 2 is retransmitted. Second batch similarly retransmits only 7.</li>
+<li>SR total = 10+2=12. Extra attempts avoided by SR = 16−12=4.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> GBN 16 transmissions; SR 12. This result depends on the specified batch and loss schedule. It is not a universal rule for ten packets.</p>
+</div>
+<h3>Sequence-number ambiguity in SR</h3>
+<p>SR accepts a range of out-of-order packets. If its receive window is too large, the range of acceptable new numbers can overlap the range of old numbers that the sender may retransmit after ACK loss. The receiver cannot determine whether a packet in the overlap belongs to the old cycle or the new cycle.</p>
+<p>Example: sequence space M=4 (0,1,2,3), sender and receiver windows N=3. The receiver initially expects any of 0,1,2. It receives all three and delivers them. Its new receive window is 3,0,1. Suppose all ACKs were lost. The sender retransmits old 0. The new receive window contains 0, so the receiver can buffer old packet 0 as if it were new. This is incorrect.</p>
+<figure class="cn-figure ascii"><pre>M=4, N=3 (unsafe)
+Old sender window:       [0] [1] [2]  3
+New receiver window:     [0] [1]  2  [3]
+Overlap:                  0   1        ← ambiguity
+
+<p>M=6, N=3 (illustrative safe disjoint ranges)
+Old sender window:       [0] [1] [2]  3   4   5
+New receiver window:      0   1   2  [3] [4] [5]</p></pre><figcaption>Concept diagram</figcaption></figure>
+<p>For equal sender and receiver windows, the sequence-number space must be at least twice the window size. In a k-bit sequence-number field, M is a power of two. Use the following standard constraints. For unequal windows, the supporting general rule is that sender-window size plus receiver-window size cannot exceed the sequence space under the usual bounded stale-packet model.</p>
+<div id="CN2F31-theory"><div class="cn-math" role="math">2N ≤ M = 2<sup>k</sup></div></div>
+<div id="CN2F32-theory"><div class="cn-math" role="math">N<sub>max</sub> = ⌊<span class="frac"><span>M</span><span>2</span></span>⌋ = 2<sup>k−1</sup></div></div>
+<div id="CN2F33-theory"><div class="cn-math" role="math">k<sub>min</sub> = ⌈log<sub>2</sub>(2N)⌉</div></div>
+<div class="box eg" id="CN2EX19-theory"><p class="bt">Worked illustration · Compare GBN and SR sequence field requirements</p><p>A protocol designer requires a window of 100 packets. Find the minimum sequence-number field width for GBN and SR. For a fixed 7-bit field, calculate their maximum window sizes.</p>
+<ol>
+<li>GBN needs M≥101. 2⁶=64 is too small; 2⁷=128 is enough. k=7.</li>
+<li>SR needs M≥200. 2⁷=128 is too small; 2⁸=256 is enough. k=8.</li>
+<li>With k=7, GBN maximum=128−1=127 packets. SR maximum=128/2=64 packets.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> GBN 7 bits, SR 8 bits for N=100; with 7 bits the maxima are 127 and 64 respectively.</p>
+</div>
+<h3>Integrated bandwidth and sequence-space design</h3>
+<p>A protocol needs a sufficiently large window to avoid idling the link and enough sequence numbers to represent that window safely. First compute the performance requirement. Then compute the protocol-specific sequence field requirement. If the field is fixed, cap the window at the protocol's maximum and recompute utilization.</p>
+<div class="box eg" id="CN2EX20-theory"><p class="bt">Worked illustration · Choose window and sequence bits</p><p>A 10 Mbps link transmits 1000-byte packets, with RTT=40 ms excluding packet serialization. Ignore losses and ACK serialization. Find the minimum full-utilization window and the minimum sequence bits for both GBN and SR.</p>
+<ol>
+<li>L=8000 bits. Serialization=8000/10⁷=0.0008 s=0.8 ms.</li>
+<li>The cycle is 40.8 ms. Need N×0.8≥40.8, so N≥51 packets.</li>
+<li>GBN needs 2ᵏ≥52. Since 2⁶=64, k=6.</li>
+<li>SR needs 2ᵏ≥102. Since 2⁷=128, k=7.</li>
+<li>If only 6 bits are available for SR, N≤32. Ideal utilization is 32×0.8/40.8=0.62745, or 62.75%.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> N=51, GBN k=6, SR k=7; SR with a 6-bit field is limited to about 62.75% utilization in this model.</p>
+</div>
+<h3>GBN versus SR: final comparison</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Go-Back-N</th>
+<th>Selective Repeat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACK</td>
+<td>Cumulative</td>
+<td>Individual</td>
+</tr>
+<tr>
+<td>Sender timer</td>
+<td>Oldest outstanding packet</td>
+<td>Conceptually one per unACKed packet</td>
+</tr>
+<tr>
+<td>Out-of-order receive</td>
+<td>Discard in standard model</td>
+<td>Accept and buffer within window</td>
+</tr>
+<tr>
+<td>Timeout recovery</td>
+<td>Outstanding suffix</td>
+<td>Only expired packet</td>
+</tr>
+<tr>
+<td>Receive window</td>
+<td>1</td>
+<td>N (standard equal-window model)</td>
+</tr>
+<tr>
+<td>Maximum send window for k bits</td>
+<td>2ᵏ−1</td>
+<td>2ᵏ⁻¹</td>
+</tr>
+<tr>
+<td>Main advantage</td>
+<td>Simpler receiver</td>
+<td>Less unnecessary retransmission</td>
+</tr>
+<tr>
+<td>Main cost</td>
+<td>Wasted retransmissions after gap</td>
+<td>Buffering and per-packet state</td>
+</tr>
+</tbody>
+</table></div>
+<p>TCP is not exactly either textbook protocol. It uses cumulative byte ACKs and can buffer out-of-order data. Optional selective acknowledgment (SACK) conveys more information about received ranges. TCP also includes flow control and congestion control. Do not classify TCP as a pure SR protocol just because it can retransmit an individual missing segment.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>SR acknowledges valid packets individually and buffers valid out-of-order data.</li>
+<li>Sender and receiver window bases advance only past a contiguous completed prefix.</li>
+<li>Timeout retransmits the specific unacknowledged packet; old duplicates can require repeated ACKs.</li>
+<li>Equal SR windows require M≥2N. GBN instead requires M≥N+1.</li>
+<li>Choose a performance window first, then check sequence-space constraints and buffer requirements.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV14" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC14" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.15 · TCP: connection-oriented byte stream, segment header and sequence numbers" data-toc="s" id="CN2L15"><div class="track">Unit 2 · Lesson 15</div><h2>TCP: connection-oriented byte stream, segment header and sequence numbers</h2><p>Applications such as file transfers and Web requests often need every byte in its correct order. TCP provides this service above best-effort IP. It establishes state between two endpoints, manages a byte stream, detects errors, acknowledges received data and retransmits missing bytes. It also controls how much data can be in flight. This lesson focuses on the service and segment format. Congestion control belongs to Unit 3.</p>
+<h3>Properties of TCP</h3>
+<ul class="study-points">
+<li><strong class="term-highlight">Point-to-point:</strong> One TCP connection has two endpoints. It is not a broadcast or multicast transport connection.</li>
+<li><strong class="term-highlight">Connection-oriented:</strong> TCP normally establishes shared connection state through a three-way handshake before ordinary transfer.</li>
+<li><strong class="term-highlight">Reliable, in-order byte stream:</strong> TCP hides ordinary loss and reordering from the application by retransmitting and ordering bytes. It does not preserve message boundaries.</li>
+<li><strong class="term-highlight">Full duplex:</strong> Both endpoints may send and receive data simultaneously. Each direction has its own sequence numbers and acknowledgment state.</li>
+<li><strong class="term-highlight">Pipelined:</strong> Several segments can be outstanding. Flow control and congestion control constrain the amount of data in flight.</li>
+<li><strong class="term-highlight">Flow controlled:</strong> The receiver advertises buffer space. The sender avoids exceeding the advertised receive window.</li>
+</ul>
+<p>TCP buffers data from the application and packages portions of the byte stream into segments. It may choose segment boundaries according to the maximum segment size (MSS), data av

@@ -1,0 +1,1143 @@
+and H the overhead bits per packet. If F is exactly divisible by P, L = F/P + H. </li><li>For equal links, substitute this L in the pipeline expression. If a maximum payload size S is specified, P = ceil(F/S); the last packet can be shorter. Total bits transmitted on each link are F+PH, assuming one header of H bits per packet and no retransmissions. For unequal final packet length, calculate the actual timeline.</li></ul>
+<div class="box eg" id="CNEX08-theory"><p class="bt">Worked illustration · Compare an unsegmented message with segmented transfer</p><p>A 12,000-bit message crosses three equal 1 Mbps links. Propagation and headers are negligible. Without segmentation, the router stores the entire message: 3 × 12,000 / 10⁶ = 36 ms. Divide the message into four 3,000-bit packets. Serialization is 3 ms per packet. Pipeline time = (3+4−1)×3 ms = <strong>18 ms</strong>. If each packet also has a 200-bit header, L=3,200 bits. Pipeline time rises to 6×3.2 = <strong>19.2 ms</strong>. Segmentation improves completion time, but header overhead prevents arbitrary packet size reduction from being free.</p>
+</div>
+<h3>The caravan analogy and reverse calculations</h3>
+<ul class="study-points"><li>A toll booth that serves one car every 12 s is like a transmitter that serializes one bit in 12 s. Ten cars form one packet. Serving all ten takes 120 s. If the next booth is 100 km away and cars travel at 100 km/h, propagation takes 1 hour. </li><li>The last car arrives after 1 hour and 120 s. A faster toll booth reduces serialization, not travel time. With <strong class="term-highlight">store-and-forward</strong>, the next booth waits for all ten cars before serving the caravan.</li><li>To find an unknown rate from a delay, isolate the transmission component first: R=L/d_trans. To find an unknown distance, isolate propagation: d=s d_prop. To compare equal transmission and propagation delays, set L/R=d/s, then solve d=Ls/R or R=Ls/d. If a question gives <strong class="term-highlight">round-trip time</strong> (<strong class="term-highlight">RTT</strong>), do not use it as one-way propagation delay unless symmetric path and negligible other delays are explicitly assumed.</li></ul>
+<div class="box trap"><p class="bt">Exam conventions</p><p>A one-hop link is not the same as one intermediate router. Count links and routers separately. Convert bytes to bits before dividing by bits/s. Do not multiply propagation by the number of packets when their transmissions are pipelined. Do not add an independent queueing formula if the timeline already includes waiting for an occupied output link. The infinite-buffer mean delay formula does not apply at ρ ≥ 1.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV06" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC06" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U1.7 · Throughput, bottlenecks and bandwidth-delay product" data-toc="s" id="CN1L07"><div class="track">Unit 1 · Lesson 07</div><h2>Throughput, bottlenecks and bandwidth-delay product</h2><p><strong class="term-highlight">Bandwidth</strong> measures the capacity of a link. <strong class="term-highlight">Throughput</strong> measures the actual rate at which data reaches a chosen measurement point. A large bandwidth does not guarantee a large throughput. The path can contain slower links. Other flows can share the capacity. Packet headers and retransmissions also consume capacity.</p>
+<h3>Instantaneous and average throughput</h3>
+<p>Instantaneous <strong class="term-highlight">throughput</strong> is the rate over a short observation interval. Average throughput is the total number of bits successfully delivered divided by the elapsed time. Specify whether the bits counted are all transmitted bits or useful application payload. <strong>Goodput</strong> counts useful application data delivered per unit time, excluding <strong class="term-highlight">protocol</strong> overhead and retransmitted duplicates.</p>
+<div id="CNF20-theory"><div class="cn-math" role="math">T<sub>avg</sub> = <span class="frac"><span>B<sub>delivered&lt;</sub></span><span>sub&gt;/t<sub>elapsed</sub></span></span></div></div>
+<div id="CNF21-theory"><div class="cn-math" role="math">G = <span class="frac"><span>B<sub>application&lt;</sub></span><span>sub&gt;/t<sub>elapsed</sub></span></span></div></div>
+<h3>Serial links: the bottleneck</h3>
+<p>Suppose a server sends a large file through a 10 Mbps link followed by a 2 Mbps link. If the server continuously sends at 10 Mbps, the intermediate router receives data faster than it can forward it. The output queue grows. Over a long transfer, the receiver cannot receive more than 2 Mbps. The slowest available rate on the path is the <strong class="term-highlight">bottleneck</strong>. A <strong class="term-highlight">protocol</strong> may control its sending rate to avoid persistent overload.</p>
+<figure class="cn-figure"><svg aria-label="Bottleneck path" role="img" viewbox="0 0 760 254"><defs><marker id="arrow-F7" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F7)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F7)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F7)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M656.0 86 L656.0 128" fill="none" marker-end="url(#arrow-F7)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="52"><tspan dy="0" x="104.0">Server</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="52"><tspan dy="0" x="288.0">10 Mbps</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="52"><tspan dy="0" x="472.0">Router / queue</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="52"><tspan dy="0" x="656.0">2 Mbps bottleneck</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="168"><tspan dy="0" x="656.0">Client</tspan></text></svg><figcaption>Bottleneck path</figcaption></figure>
+<div id="CNF22-theory"><div class="cn-math" role="math">T<sub>max</sub> = min(R<sub>1</sub>,R<sub>2</sub>,…,R<sub>N</sub>)</div></div>
+<p>For a large file, transfer time is approximately F/T, ignoring setup, startup, protocol overhead and propagation. For a small file or one packet, calculate end-to-end completion time rather than relying on this large-file approximation.</p>
+<h3>Shared links</h3>
+<p>If n simultaneous flows fairly share a common link with rate R, each flow's share is R/n under the equal-share assumption. The flow's own access links may impose a smaller limit. For a server with access rate R_s and a client with rate R_c:</p>
+<div id="CNF23-theory"><div class="cn-math" role="math">T<sub>flow</sub> = min(R<sub>s</sub>,R<sub>c</sub>,<span class="frac"><span>R</span><span>n</span></span>)</div></div>
+<p>If some flows cannot use their equal share because another link limits them, the remaining capacity may be redistributed. Equal division is only a specified or simplified assumption. Real allocation depends on scheduling and congestion-control behavior.</p>
+<div class="box eg" id="CNEX09-theory"><p class="bt">Worked illustration · Shared backbone</p><p>Ten server-client transfers share a 300 Mbps link. Each server link is 50 Mbps, each client link 90 Mbps. Equal share of common link = 300/10 = 30 Mbps. Each flow throughput = min(50,90,30)=30 Mbps. A 150 MB file contains 1,200 Mb. Ideal large-file transfer time = 1,200/30=<strong>40 s</strong>. The aggregate throughput is 300 Mbps. With only two active flows, each has a backbone share of 150 Mbps, but the server link limits each to 50 Mbps.</p>
+</div>
+<h3>Parallel links and load allocation</h3>
+<p>Parallel links are different from serial links. If independent paths can be used simultaneously and data can be divided freely, their ideal aggregate rates add. To minimize completion time, assign data in proportion to each path's rate when propagation and other delays are equal or negligible. If paths have different fixed latencies, use a completion-time equation for each active path; a very slow or high-latency path may not help a small transfer.</p>
+<div id="CNF24-theory"><div class="cn-math" role="math">R<sub>parallel</sub> = Σ<sub>i</sub> R<sub>i</sub>,     F<sub>i</sub> = F<span class="frac"><span>R<sub>i&lt;</sub></span><span>sub&gt;/(Σ<sub>j</sub> R<sub>j</sub>)</span></span></div></div>
+<div class="box eg" id="CNEX10-theory"><p class="bt">Worked illustration · Parallel path file split</p><p>Transfer 5.5 GB over independent 1 Gbps and 100 Mbps links. Use decimal units. Total data = 44 Gbit. Aggregate capacity = 1.1 Gbps. Minimum ideal transfer time = 44/1.1=40 s. Allocate 5 GB to the first link and 0.5 GB to the second, a 10:1 ratio. First finishes after 40 Gbit/1 Gbps=40 s. Second finishes after 4 Gbit/0.1 Gbps=40 s. Both finish together. <strong>Answer: 40 s.</strong> This assumes both links can be used concurrently and no shared bottleneck elsewhere.</p>
+</div>
+<h3>Bandwidth-delay product (BDP)</h3>
+<p>A signal takes time to reach the far end of a link. During that time the transmitter can place more bits on the link. If it transmits continuously at R bits/s, the number of bits in flight on a one-way link is the product of <strong class="term-highlight">transmission rate</strong> and one-way <strong class="term-highlight">propagation delay</strong>. This is the bandwidth-delay product for that link.</p>
+<div id="CNF25-theory"><div class="cn-math" role="math">BDP<sub>one-way</sub> = R d<sub>prop</sub> = <span class="frac"><span>Rd</span><span>s</span></span></div></div>
+<ul class="study-points"><li>The spatial length of one bit is s/R metres. The number of bits that fit on a link of length d is d/(s/R), which gives the same formula. A packet containing L bits occupies a spatial length Ls/R when serialized continuously. </li><li>At a sufficiently high rate, a link can contain many packets at once. If the file contains fewer bits than the <strong class="term-highlight">BDP</strong>, the link cannot contain more bits than the file. Dividing BDP by L gives packet equivalents, not necessarily the exact number of completely contained packets at every instant.</li></ul>
+<div id="CNF26-theory"><div class="cn-math" role="math">ℓ<sub>bit</sub> = <span class="frac"><span>s</span><span>R</span></span>,     N<sub>packet-equivalents</sub> = <span class="frac"><span>BDP</span><span>L</span></span></div></div>
+<figure class="cn-figure ascii"><pre> transmitter → [P5][P4][P3][P2][P1] → receiver
+               ←── bits simultaneously in flight ──→
+         bit duration = 1/R seconds; spatial bit length = s/R metres</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="box eg" id="CNEX11-theory"><p class="bt">Worked illustration · Bits and packets in flight</p><p>A 5,000 km link has R=10 Mbps and s=2×10⁸ m/s. Propagation delay = 5×10⁶ / (2×10⁸)=0.025 s. BDP=10⁷×0.025=250,000 bits=31,250 bytes. If packet length is 1,000 bytes, the link holds 31.25 packet equivalents in steady transmission. At most 31 complete 1,000-byte packets fit in the length, with possible partial packets at its ends. Bit length = 2×10⁸ / 10⁷=20 m. The result also follows from 5×10⁶/20=250,000 bits.</p>
+</div>
+<p>The round-trip BDP, R×<strong class="term-highlight">RTT</strong>, is a different quantity. It estimates how much data a sender may need to keep outstanding to fill a path when acknowledgment-based <strong class="term-highlight">flow control</strong> is used. It is important in Unit 2 and Unit 3. For a single-link physical occupancy question, use one-way propagation delay, not RTT.</p>
+<h3>Throughput, utilization and efficiency</h3>
+<p>If the measured <strong class="term-highlight">throughput</strong> is T and <strong class="term-highlight">link capacity</strong> is R, the throughput-to-capacity ratio is T/R. For a fully utilized link, the link may carry headers, control packets and retransmissions, so useful goodput may still be less than R. If all frames have payload S and total length S+H, no loss and no additional gaps, payload efficiency is S/(S+H). Multiply the actual wire throughput by that fraction for goodput.</p>
+<div id="CNF27-theory"><div class="cn-math" role="math">η<sub>payload</sub> = <span class="frac"><span>S</span><span>(S+H)</span></span>,     G = T η<sub>payload</sub></div></div>
+<div class="box eg" id="CNEX12-theory"><p class="bt">Worked illustration · Frames per minute to throughput</p><p>A 10 Mbps link delivers 30,000 frames/min. Each frame is 500 bytes, of which 460 bytes are payload. Frames per second=30,000/60=500. Wire throughput=500×500×8=2,000,000 bits/s=2 Mbps. Goodput=500×460×8=1.84 Mbps. Utilization based on the frame bits alone is 2/10=20%. Payload efficiency=460/500=92%. Distinguish 20% link utilization from 92% framing efficiency.</p>
+</div>
+<div class="box key"><p class="bt">Revision anchors</p><p>Serial capacity is limited by the minimum available link rate. Independent parallel capacity adds. Throughput and goodput are measured rates, not guarantees. BDP is bits, not bits/s. For finite files, use the timing model that includes startup and propagation if the problem asks for exact completion time.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV07" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC07" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U1.8 · Protocol layers, OSI and TCP/IP" data-toc="s" id="CN1L08"><div class="track">Unit 1 · Lesson 08</div><h2>Protocol layers, OSI and TCP/IP</h2><p>A network must perform many tasks. It must represent bits, move data across a link, select a route, deliver data to the correct process and interpret application messages. Putting all tasks inside one large <strong class="term-highlight">protocol</strong> makes the system difficult to design, modify and test. Layering divides the tasks into groups. Each layer has a defined responsibility and an interface to the layer above it.</p>
+<h3>Service, interface and protocol</h3>
+<ul class="study-points"><li>A <strong>service</strong> describes what a layer provides to the layer above. An <strong>interface</strong> describes how the upper layer accesses the service. A <strong>protocol</strong> describes the rules that peer entities at the same layer follow when they communicate. These are related but not identical.</li><li>For example, <strong class="term-highlight">TCP</strong> provides a reliable ordered byte-stream service to an application. The <strong class="term-highlight">socket interface</strong> allows the application to use that service. The TCP protocol specifies how the TCP implementations on two hosts exchange segments, acknowledge bytes and handle loss. The application does not implement TCP's internal reliability mechanism. The peer TCP entities communicate logically, although their segments physically travel through lower layers.</li><li>Layering allows a browser to use Wi-Fi or Ethernet without changing <strong class="term-highlight">HTTP</strong> message semantics. It also allows network equipment to operate without knowing the application details. A layer can change its implementation if it preserves the relevant service and interface. Layering can add header overhead and can duplicate functions at multiple layers. It also hides information that might otherwise help cross-layer optimization. These are trade-offs, not reasons to abandon layering.</li></ul>
+<h3>The OSI reference model</h3>
+<p>The Open Systems Interconnection (<strong>OSI</strong>) model defines seven layers. Read it from bottom to top to understand how raw signals become application data. Read it from top to bottom to understand <strong class="term-highlight">encapsulation</strong> at a sender.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Name</th>
+<th>Responsibility</th>
+<th>Typical examples / units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7</td>
+<td>Application</td>
+<td>Network services and message semantics for applications</td>
+<td>HTTP, DNS, SMTP; message</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Presentation</td>
+<td>Representation, translation, encoding, compression and encryption</td>
+<td>Data representation, codecs; data</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Session</td>
+<td>Establish/manage dialogue, synchronization, checkpoints and recovery</td>
+<td>Session management; data</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Transport</td>
+<td>End-to-end process communication, optionally reliability and flow control</td>
+<td>TCP/UDP; segment/datagram</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Network</td>
+<td>Logical addressing and forwarding across interconnected networks</td>
+<td>IP; datagram/packet</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Data link</td>
+<td>Transfer frames between adjacent nodes over a link</td>
+<td>Ethernet, Wi-Fi; frame</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Physical</td>
+<td>Represent bits as electrical, optical or radio signals</td>
+<td>Cables, radio PHY; bits</td>
+</tr>
+</tbody>
+</table></div>
+<h4>Application layer</h4>
+<p>The <strong class="term-highlight">application layer</strong> defines how network applications exchange messages. <strong class="term-highlight">HTTP</strong> specifies requests and responses. DNS specifies name lookup messages. It does not define the application user interface. The browser's window and rendering engine are not HTTP itself.</p>
+<h4>Presentation and session layers</h4>
+<p>The <strong class="term-highlight">presentation layer</strong> makes information meaningful at both endpoints. It can specify a common encoding, byte order, compression format or encryption representation. The <strong class="term-highlight">session layer</strong> controls dialogs and synchronizes exchanges. A checkpoint can allow an exchange to resume without starting from the beginning. In the Internet protocol stack, these functions do not generally form separate universal layers. Applications, libraries and protocols provide them when necessary.</p>
+<h4>Transport layer</h4>
+<p>The <strong class="term-highlight">transport layer</strong> supports communication between processes on different hosts. Ports help identify receiving application endpoints. <strong class="term-highlight">TCP</strong> provides reliable ordered delivery and controls flow and congestion. UDP provides a lightweight connectionless datagram service. Unit 2 examines both protocols.</p>
+<h4>Network layer</h4>
+<p>The <strong class="term-highlight">network layer</strong> delivers datagrams toward the destination host across multiple networks. IP addresses identify interfaces and support <strong class="term-highlight">routing</strong>. Routers make forwarding decisions using network-layer information. The Internet's basic IP service is best effort; it does not guarantee delivery, order or bounded latency.</p>
+<h4>Data-link layer</h4>
+<p>The <strong class="term-highlight">link layer</strong> transfers a frame between adjacent nodes on one link or local network. A router can receive an Ethernet frame on one interface and send a Wi-Fi frame on another. Local framing and addressing can change across the path. Link protocols may detect bit errors, coordinate medium access or provide local retransmission, depending on the technology.</p>
+<h4>Physical layer</h4>
+<p>The <strong class="term-highlight">physical layer</strong> transmits raw bits using signals. It specifies electrical, optical or radio characteristics, symbol encoding, timing and related physical properties. It does not need to know the IP destination of a bit.</p>
+<h3>Internet protocol stack (TCP/IP)</h3>
+<p>The course uses the five-layer Internet model: application, transport, network, link and physical. A common four-layer <strong class="term-highlight">TCP/IP</strong> reference model combines link and physical into a network-access layer. Both conventions describe the same general stack at different levels of detail. State the convention if a question asks how many layers TCP/IP has.</p>
+<figure class="cn-figure ascii"><pre>    OSI reference model          Internet textbook model
+   ┌────────────────────┐        ┌────────────────────┐
+ 7 │ Application        │ ─┐     │                    │
+ 6 │ Presentation       │ ─┼────→│ Application        │
+ 5 │ Session            │ ─┘     │                    │
+   ├────────────────────┤        ├────────────────────┤
+ 4 │ Transport          │ ──────→│ Transport          │
+   ├────────────────────┤        ├────────────────────┤
+ 3 │ Network            │ ──────→│ Network            │
+   ├────────────────────┤        ├────────────────────┤
+ 2 │ Data link          │ ──────→│ Link               │
+   ├────────────────────┤        ├────────────────────┤
+ 1 │ Physical           │ ──────→│ Physical           │
+   └────────────────────┘        └────────────────────┘</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Encapsulation and decapsulation</h3>
+<p>Every layer requires control information. Instead of modifying the application data directly, a layer usually treats the upper-layer unit as its payload. It adds a header (and in some protocols a trailer) containing the control information. This is <strong>encapsulation</strong>. At the receiver, the corresponding layer reads and removes its own control information and delivers the payload upwards. This is <strong>decapsulation</strong>.</p>
+<figure class="cn-figure ascii"><pre> Application      [                  M                  ]  message
+ Transport        [ H_t ][            M                ]  segment
+ Network          [ H_n ][ H_t ][       M             ]  IP datagram
+ Data link        [ H_l ][ H_n ][ H_t ][ M ][ trailer ]  frame
+ Physical         101101100010101101001101...              bits/signals
+                  ↓ Sender encapsulates; receiver reverses ↑</pre><figcaption>Concept diagram</figcaption></figure>
+<ul class="study-points"><li>H_t is the transport header, H_n the network header and H_l the link header. A link frame may have a trailer such as the Ethernet frame check sequence. The complete transport segment is the payload of the IP <strong class="term-highlight">datagram</strong>. </li><li>The complete IP datagram is the payload of the link frame. Not every layer adds a separate header in every <strong class="term-highlight">protocol</strong>. If the upper-layer message is large, several segments or packets may be needed. The diagram illustrates one encapsulated unit, not a guarantee that a whole application message fits into one segment.</li></ul>
+<h3>What happens at an intermediate device?</h3>
+<ul class="study-points"><li>Consider host A connected to an Ethernet switch. A router connects the LAN to a second network. Host B receives the data on that network. The source creates a frame. The Ethernet switch examines the link header and forwards the frame. </li><li>The router removes the incoming link <strong class="term-highlight">encapsulation</strong>, processes the IP header, selects an outgoing interface and creates a new link frame for that interface. The destination removes all layers of encapsulation and delivers the application payload.</li></ul>
+<figure class="cn-figure ascii"><pre> Host A             Ethernet switch        Router               Host B
+ App  ───────────────── logical app-to-app exchange ───────────── App
+ TCP  ───────────────── logical TCP-to-TCP exchange ───────────── TCP
+ IP   ───────────────────────────────────── IP ────────────────── IP
+ Link ── frame 1 ─────── Link ── frame 1 ─── Link ── frame 2 ───── Link
+ PHY  ══════════════════ PHY ═══════════════ PHY ═════════════════ PHY</pre><figcaption>Concept diagram</figcaption></figure>
+<p>This is the textbook model. An ordinary router does not need to terminate the <strong class="term-highlight">TCP</strong> connection or interpret <strong class="term-highlight">HTTP</strong>. Firewalls, NAT devices and proxies may examine or modify higher-layer fields, so the simple model is not a universal description of all middleboxes. IP header fields can also change along the path (for example, TTL). The IP payload normally remains an end-to-end transport segment unless a middlebox or fragmentation changes the representation.</p>
+<h3>Encapsulation size and efficiency</h3>
+<p>If M bytes of application data receive a transport header H_t, network header H_n, link header H_l and trailer T_l, the resulting frame size (before any additional padding or physical-layer overhead) is their sum. Use a consistent unit for all lengths.</p>
+<div id="CNF28-theory"><div class="cn-math" role="math">L<sub>frame</sub> = M + H<sub>t</sub> + H<sub>n</sub> + H<sub>l</sub> + T<sub>l</sub></div></div>
+<div id="CNF29-theory"><div class="cn-math" role="math">η = <span class="frac"><span>M</span><span>L<sub>frame</sub></span></span> × 100%</div></div>
+<div class="box eg" id="CNEX13-theory"><p class="bt">Worked illustration · Header overhead from end to end</p><p>A 1,000-byte application payload is carried in a TCP segment with 20-byte TCP header and a 20-byte IPv4 header. Ethernet adds a 14-byte header and a 4-byte FCS. Segment size=1,020 bytes. IP datagram size=1,040 bytes. Ethernet frame size=1,058 bytes. Payload efficiency=1,000/1,058×100=94.52%. The frame contains 8,464 bits, so serialization at 100 Mbps takes 8,464/10⁸=84.64 μs. We ignore preamble, interframe gap, VLAN tag, padding and options because the question does not include them. The router replaces link framing at each routed hop; it does not keep appending Ethernet headers from every previous link.</p>
+</div>
+<div class="box trap"><p class="bt">Exam distinctions</p><p>The physical-layer unit is a bit; a link-layer unit is a frame; an IP unit is a datagram; a TCP unit is a segment; an application-layer unit is a message. A UDP unit is also called a datagram. A router forwards IP packets, a switch forwards frames. OSI has seven layers; the textbook Internet model has five; a four-layer TCP/IP representation combines the two lower layers.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV08" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC08" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U1.9 · Network application architectures and process communication" data-toc="s" id="CN1L09"><div class="track">Unit 1 · Lesson 09</div><h2>Network application architectures and process communication</h2><p>The <strong class="term-highlight">network core</strong> delivers information between hosts. The goal of a network application is different: exchange useful information between programs. A program can run on one machine and interact with programs on other machines. The network application design specifies which programs communicate, what messages they send and what service they require from the <strong class="term-highlight">transport layer</strong>.</p>
+<h3>Why applications run at end systems</h3>
+<ul class="study-points"><li>A new network application should not require new software on every router. Routers provide general packet delivery. A developer can therefore create a new service by writing software for <strong class="term-highlight">end systems</strong>, selecting suitable application and transport protocols, and deploying the software to hosts. </li><li>Network equipment continues to forward packets. This is a major reason applications can evolve independently from the <strong class="term-highlight">network core</strong>. Certain proxies or application-aware network services are exceptions; the principle remains that ordinary packet <strong class="term-highlight">forwarding</strong> does not require every router to understand each application.</li></ul>
+<h3>Client-server architecture</h3>
+<p>A server is an application process that accepts requests. It normally runs on an available host with a reachable address or domain name. Servers can use fixed or changing addresses with mechanisms that provide discovery. A client initiates a request. Clients can connect intermittently and can have dynamically assigned IP addresses. In the simple client-server model, clients do not directly exchange the application's data with one another; they communicate via servers.</p>
+<figure class="cn-figure"><svg aria-label="Client-server interaction" role="img" viewbox="0 0 760 138"><defs><marker id="arrow-F8" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M242.5 52 L270.0 52" fill="none" marker-end="url(#arrow-F8)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M485.0 52 L512.5 52" fill="none" marker-end="url(#arrow-F8)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="210" x="32.5" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="137.5" y="52"><tspan dy="0" x="137.5">Client A</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="210" x="275.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="380.0" y="52"><tspan dy="0" x="380.0">Central server</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="210" x="517.5" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="622.5" y="52"><tspan dy="0" x="622.5">Client B</tspan></text></svg><figcaption>Client-server interaction</figcaption></figure>
+<p>The central server can authenticate users, store shared data and enforce service policy. A Web server supplies resources; a browser requests them. A real service may use many server hosts, load balancers and replicated data centers rather than a single physical server. If demand grows, the service must add server capacity or distribute work. Centralized service management is convenient, but inadequate redundancy can create a failure point and the server operator bears infrastructure cost.</p>
+<h3>Peer-to-peer architecture</h3>
+<p>A <strong>peer</strong> is an <strong class="term-highlight">end system</strong> that can both request and supply a service. Peers can exchange data directly without requiring an always-on central server for every transfer. For example, a peer that downloads part of a file can upload that part to another peer. As new peers join, they generate demand and can also contribute upload capacity. This property is called self-scalability. It does not imply infinite capacity or automatic fairness.</p>
+<figure class="cn-figure ascii"><pre>                 Peer A ←────────→ Peer B
+                    ↕   ╲        ╱   ↕
+                    ↕     ╲    ╱     ↕
+                 Peer C ←────────→ Peer D
+          Each peer may download and upload data.</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Peers can disconnect unexpectedly, change IP addresses or have limited upload <strong class="term-highlight">bandwidth</strong>. Locating resources, authenticating peers, handling churn and enforcing policy are more complex than in a centralized service. Some P2P applications still use central discovery or coordination servers; the actual data transfer can remain peer-to-peer. Unit 2 covers P2P file distribution in more detail.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Client-server</th>
+<th>Peer-to-peer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main role</td>
+<td>Server provides service, clients request</td>
+<td>Peers provide and request service</td>
+</tr>
+<tr>
+<td>Availability</td>
+<td>Server usually stays available</td>
+<td>Peers can join and leave</td>
+</tr>
+<tr>
+<td>Scaling</td>
+<td>Operator provisions server capacity</td>
+<td>New peers may contribute capacity</td>
+</tr>
+<tr>
+<td>Control</td>
+<td>Centralized management is easier</td>
+<td>Distributed discovery and coordination</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>Web HTTP service</td>
+<td>BitTorrent data exchange</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Processes communicate, not entire hosts</h3>
+<p>A <strong>process</strong> is a program in execution. On one host, processes can communicate through mechanisms supplied by the operating system (inter-process communication). Across different hosts, processes exchange messages using the network. A server process waits to be contacted. A client process initiates the communication session. Even in a P2P exchange, one peer can act as client and another as server for a particular request. The same program can take different roles at different times.</p>
+<h3>Socket: the application interface</h3>
+<ul class="study-points"><li>A process needs a way to submit data to the <strong class="term-highlight">transport layer</strong>. The <strong>socket</strong> is an operating-system abstraction and programming interface that provides this access. The application creates or opens a <strong class="term-highlight">socket</strong>, selects a transport protocol and uses operations to send and receive data. </li><li>The transport implementation and lower layers deliver data according to the chosen service. The developer controls application message design and some socket parameters. The OS normally implements <strong class="term-highlight">TCP</strong> and <strong class="term-highlight">UDP</strong>, although some protocols can be implemented in user space.</li></ul>
+<figure class="cn-figure ascii"><pre> Host A                                      Host B
+ ┌────────────────┐                          ┌────────────────┐
+ │ Client process │                          │ Server process │
+ └───────┬────────┘                          └───────┬────────┘
+       Socket                                      Socket
+ ────────┼──── OS boundary ─────────────────────────┼───────────
+       TCP/UDP                                    TCP/UDP
+         IP                                         IP
+       Link / PHY ═══════ network path ═══════ Link / PHY</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Addressing a process: IP address and port</h3>
+<ul class="study-points"><li>An <strong class="term-highlight">IP address</strong> helps the network deliver a packet to the destination host/interface. A host can run several applications simultaneously. An IP address alone cannot determine which application should receive the data. </li><li>A <strong>port number</strong> identifies a transport endpoint within the host and <strong class="term-highlight">protocol</strong> context. <strong class="term-highlight">TCP</strong> and UDP have separate port namespaces. Port numbers have 16 bits and range from 0 to 65,535. Port 0 is reserved for special uses rather than ordinary remote service addressing.</li><li>A Web server commonly listens on TCP port 80 for <strong class="term-highlight">HTTP</strong> and TCP port 443 for <strong class="term-highlight">HTTPS</strong>. A client often uses an ephemeral source port chosen by the operating system. The destination's transport layer uses connection or socket information to deliver data to the correct receiving endpoint. </li><li>For TCP, an established connection is identified by a four-tuple (source IP, source port, destination IP, destination port), within the TCP protocol context. Multiple clients can connect to the same listening server port at the same time. Unit 2 explains multiplexing and demultiplexing.</li></ul>
+<div class="box eg" id="CNEX14-theory"><p class="bt">Worked illustration · Identify an exchange</p><p>A browser at 192.0.2.10 uses TCP source port 51000. It connects to 198.51.100.20 on port 80. The destination IP identifies the server network interface; the destination port identifies the Web service's transport endpoint. The server replies to 192.0.2.10 port 51000, with source port 80. Another browser connection can use source port 51001 and still reach the same server port. The network layer uses the IP addresses; TCP uses the endpoint tuple to distinguish the connections.</p>
+</div>
+<h3>What does an application-layer protocol specify?</h3>
+<p>It specifies message types (requests, responses, announcements), message syntax (fields and delimiters), message semantics (what each field means), and rules for sending and responding to messages. <strong class="term-highlight">HTTP</strong> defines the meaning of <strong class="term-highlight">GET</strong> and 404. It does not define the router's forwarding algorithm. Some application protocols are open and documented in RFCs; others are proprietary. An application can use several protocols, such as DNS for name resolution and HTTP for fetching a document.</p>
+<div class="box key"><p class="bt">Revision anchors</p><p>A socket is an interface, not a cable. An IP address is insufficient to identify a receiving process. Port numbers belong to the transport layer. Client and server are process roles. P2P transfers can coexist with centralized coordination.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV09" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC09" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U1.10 · Transport services available to network applications" data-toc="s" id="CN1L10"><div class="track">Unit 1 · Lesson 10</div><h2>Transport services available to network applications</h2><p>A network application must select a transport service that matches its requirements. Different applications value different properties. A file download must deliver every byte correctly. A voice call needs small delay; a very late voice sample can be useless even if it is correct. Therefore, a transport <strong class="term-highlight">protocol</strong> should not be judged only by its speed.</p>
+<h3>Four service requirements</h3>
+<h4>Reliable data transfer and data integrity</h4>
+<ul class="study-points"><li>A reliable service delivers all data that it accepts for successful transfer, without duplicate application delivery and in the correct order when the service promises ordering. Errors and loss can occur inside the network. A reliable transport <strong class="term-highlight">protocol</strong> detects relevant problems and retransmits missing data. </li><li>The application does not need to implement each retransmission itself. A file transfer, e-mail transfer and Web document download typically require accurate bytes. Multimedia and some games may tolerate lost samples or updates. <strong class="term-highlight">Reliability</strong> in transport does not mean a network connection can never fail. When recovery fails, the application must handle the error.</li></ul>
+<h4>Throughput requirement</h4>
+<p>Some applications need a minimum useful rate. A live video stream may require sustained <strong class="term-highlight">throughput</strong> to avoid interruptions. These are bandwidth-sensitive applications. An elastic application can make progress at a wide range of rates; a file download can finish later if <strong class="term-highlight">bandwidth</strong> is limited. Adaptive video may lower quality when available throughput falls. Neither TCP nor UDP alone provides a guaranteed minimum throughput over the best-effort Internet.</p>
+<h4>Timing requirement</h4>
+<p>Interactive applications require a response before a useful deadline. <strong class="term-highlight">Latency</strong> is the time delay; jitter is variation in packet delay. High jitter can disrupt smooth playback. A playback buffer absorbs some jitter but adds latency. A game or call can favor timely delivery of recent information instead of waiting for retransmission of old information. <strong class="term-highlight">TCP</strong> and UDP do not provide hard delay bounds. Network capacity and scheduling influence real latency.</p>
+<h4>Security requirement</h4>
+<p><strong class="term-highlight">Confidentiality</strong> prevents unauthorized reading of data. <strong class="term-highlight">Integrity</strong> in the cryptographic sense detects unauthorized modification. Authentication verifies the identity of a communicating entity. TCP and UDP do not themselves provide these cryptographic services. Applications can use TLS or other security protocols. A basic transport checksum detects many accidental transmission errors but is not a cryptographic authentication mechanism.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Reliability need</th>
+<th>Throughput need</th>
+<th>Timing need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>File download</td>
+<td>All bytes correct</td>
+<td>Elastic</td>
+<td>Usually not hard real-time</td>
+</tr>
+<tr>
+<td>Web page</td>
+<td>Correct resource data</td>
+<td>Elastic, affects responsiveness</td>
+<td>Low delay desirable</td>
+</tr>
+<tr>
+<td>E-mail</td>
+<td>All message bytes correct</td>
+<td>Elastic</td>
+<td>Usually delay tolerant</td>
+</tr>
+<tr>
+<td>Live voice/video</td>
+<td>Some loss can be tolerated</td>
+<td>Sustained media rate</td>
+<td>Low delay/jitter important</td>
+</tr>
+<tr>
+<td>Interactive game</td>
+<td>Depends on message type</td>
+<td>Usually modest but variable</td>
+<td>Very low latency desirable</td>
+</tr>
+</tbody>
+</table></div>
+<h3>TCP: connection-oriented transport</h3>
+<ul class="study-points"><li><strong class="term-highlight">TCP</strong> (Transmission Control <strong class="term-highlight">Protocol</strong>) establishes a logical connection before normal application data transfer. It maintains connection state at both endpoints. The three-way handshake synchronizes initial sequence information. TCP exposes a reliable ordered byte stream. The application can write bytes in chunks, but TCP does not preserve the application's write boundaries. The receiver can read a different grouping of bytes. The application protocol must define how to identify complete messages.</li><li>TCP uses sequence numbers, acknowledgments and retransmission to recover from loss. It provides full-duplex communication: both endpoints can send and receive. <strong>Flow control</strong> prevents a sender from overrunning the receiver's available buffer. <strong>Congestion control</strong> adjusts the offered rate to reduce excessive load on the network. These solve different problems. A large receiver buffer does not imply the network has enough <strong class="term-highlight">bandwidth</strong>.</li><li>TCP does not provide inherent encryption, a guaranteed delivery deadline or a guaranteed minimum <strong class="term-highlight">throughput</strong>. Retransmission and in-order delivery can increase delay when data is lost. TCP can report failure if it cannot maintain a connection. A TCP connection is not a circuit reservation: the underlying IP network still shares packet-switched links.</li></ul>
+<h3>UDP: connectionless transport</h3>
+<ul class="study-points"><li><strong class="term-highlight">UDP</strong> (User <strong class="term-highlight">Datagram</strong> Protocol) sends independent datagrams without an initial transport handshake. It preserves datagram boundaries. It adds a small transport header, including ports, length and checksum. UDP does not provide built-in reliable delivery, ordering, retransmission, flow control or congestion control. </li><li>Datagrams can be lost, arrive out of order or be duplicated. The receiving application must handle the cases that matter to its service. Applications that use UDP should implement appropriate <strong class="term-highlight">congestion control</strong> or rate management when necessary.</li><li>UDP can be useful for short request-response exchanges, real-time media and applications that implement their own transport functions. It removes the <strong class="term-highlight">TCP</strong> setup requirement but cannot guarantee that packets will arrive sooner. A UDP application can still implement acknowledgments, retransmission and encryption. QUIC, introduced in Unit 3, builds reliable streams, security and congestion control over UDP.</li></ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>TCP</th>
+<th>UDP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connection setup</td>
+<td>Yes</td>
+<td>No built-in setup</td>
+</tr>
+<tr>
+<td>Service unit</td>
+<td>Ordered byte stream</td>
+<td>Datagram</td>
+</tr>
+<tr>
+<td>Reliable delivery</td>
+<td>Built in, subject to connection success</td>
+<td>Not built in</td>
+</tr>
+<tr>
+<td>Flow control</td>
+<td>Yes</td>
+<td>No built-in mechanism</td>
+</tr>
+<tr>
+<td>Congestion control</td>
+<td>Yes</td>
+<td>No built-in mechanism</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Not intrinsic</td>
+<td>Not intrinsic</td>
+</tr>
+<tr>
+<td>Hard latency/rate guarantee</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Common uses</td>
+<td>HTTP/1.1, HTTP/2, SMTP, FTP</td>
+<td>DNS queries, media, QUIC</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box eg"><p class="bt">Why TCP and UDP are both needed</p><p>A 100 MB file is useful only if all bytes arrive correctly. TCP is a natural choice. A live audio application sends an audio sample every 20 ms. If a sample arrives after playback has passed its time, retransmission may not help. A UDP-based application can choose to skip stale samples, conceal loss and keep playing. A real streaming service may instead use TCP/QUIC and buffering, depending on the application's latency and reliability goals.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV10" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC10" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U1.11 · The Web, HTTP and HTTP connections" data-toc="s" id="CN1L11"><div class="track">Unit 1 · Lesson 11</div><h2>The Web, HTTP and HTTP connections</h2><p>The World Wide Web consists of resources and hyperlinks. <strong class="term-highlight">HTTP</strong> defines the rules that clients and servers use to transfer representations of these resources. A Web browser is an HTTP client. A Web server receives HTTP requests and sends HTTP responses. The browser interprets HTML and other formats after the transfer. HTTP is not HTML: HTML describes document structure; HTTP describes communication.</p>
+<h3>Web pages, objects and URLs</h3>
+<p>A Web page can contain a base HTML document plus references to separate objects, such as images, stylesheets, scripts and fonts. The browser often needs to make additional requests after it receives and parses the base document. Each resource can have its own Uniform Resource Locator (<strong class="term-highlight">URL</strong>).</p>
+<p>Example: <code>https://www.example.com:443/course/unit1.html?mode=learn#delay</code></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scheme</td>
+<td>https</td>
+<td>Protocol scheme</td>
+</tr>
+<tr>
+<td>Host</td>
+<td>www.example.com</td>
+<td>Server hostname</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>443</td>
+<td>Explicit service port (default for HTTPS)</td>
+</tr>
+<tr>
+<td>Path</td>
+<td>/course/unit1.html</td>
+<td>Resource path</td>
+</tr>
+<tr>
+<td>Query</td>
+<td>mode=learn</td>
+<td>Query parameters supplied to server</td>
+</tr>
+<tr>
+<td>Fragment</td>
+<td>delay</td>
+<td>Client-side reference within resource</td>
+</tr>
+</tbody>
+</table></div>
+<p>The browser resolves the hostname to a network address using DNS if necessary. DNS is covered in Unit 2. It establishes or reuses a suitable connection, sends the <strong class="term-highlight">HTTP</strong> request, receives the response, interprets the representation and fetches referenced objects. The URL fragment is not normally transmitted to the HTTP server as part of the request target. The path and query can be transmitted.</p>
+<h3>HTTP properties</h3>
+<ul class="study-points"><li><strong class="term-highlight">HTTP</strong> follows a request-response model. The client requests an operation on a resource. The server responds with a status, headers and possibly content. HTTP is <strong>stateless</strong>: the <strong class="term-highlight">protocol</strong> does not require the server to remember previous requests in order to interpret each new request. </li><li>Each request must contain the information necessary for its own processing, subject to the selected application mechanism. A server can still keep a database, cache, login session or <strong class="term-highlight">TCP</strong> connection state. Cookies let an application associate multiple HTTP requests with a user context. Stateless HTTP does not mean the server stores no information.</li><li><strong class="term-highlight">HTTP/1.0</strong> and <strong class="term-highlight">HTTP/1.1</strong> commonly use TCP. HTTP/2 commonly uses TLS over TCP. HTTP/3 uses QUIC over UDP. Therefore, do not say that every HTTP version uses TCP. The connection timing formulas in this lesson refer to HTTP/1.x over TCP unless explicitly stated.</li></ul>
+<h3>Round-trip time (RTT)</h3>
+<ul class="study-points"><li>A <strong class="term-highlight">round-trip time</strong> is the time for a signal or small packet to travel from client to server and for a corresponding response to travel back. It can include propagation, transmission, processing and <strong class="term-highlight">queueing</strong> on both directions. </li><li>In simplified <strong class="term-highlight">HTTP</strong> problems, the <strong class="term-highlight">RTT</strong> already represents these network delays. Do not add a second copy of propagation delay unless the problem specifically separates it. A symmetric path with negligible other delays gives RTT ≈ 2 × one-way propagation delay.</li></ul>
+<h3>Non-persistent HTTP</h3>
+<p><strong class="term-highlight">HTTP/1.0</strong> uses non-persistent connections by default. One connection transfers at most one requested object in the basic textbook model. The client opens a <strong class="term-highlight">TCP</strong> connection, sends the HTTP request, receives the response and closes the connection. The next object requires another connection. Connection establishment creates overhead even when the requested object is small.</p>
+<figure class="cn-figure"><svg aria-label="Non-persistent HTTP: one object" role="img" viewbox="0 0 760 429"><defs><marker id="ar-S2" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Client</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="414"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Server</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="414"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">TCP SYN</text><line marker-end="url(#ar-S2)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">TCP SYN-ACK</text><line marker-end="url(#ar-S2)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">TCP ACK + HTTP request (conceptual)</text><line marker-end="url(#ar-S2)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">First response bytes</text><line marker-end="url(#ar-S2)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">Remaining object bytes</text><line marker-end="url(#ar-S2)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="350" y2="350"></line></svg><figcaption>Non-persistent HTTP: one object · time flows down</figcaption></figure>
+<ul class="study-points"><li>The textbook model counts one <strong class="term-highlight">RTT</strong> for TCP connection setup and one RTT for the request to reach the server and the first response bytes to reach the client. The object then takes its transmission time. </li><li>The third TCP <strong class="term-highlight">handshake</strong> message can accompany the request; no additional full RTT is charged in this model. TCP teardown is not included in object retrieval time unless requested. Ignore DNS, <strong class="term-highlight">TLS</strong>, request serialization, processing and TCP slow start unless the problem supplies those costs.</li></ul>
+<div id="CNF30-theory"><div class="cn-math" role="math">T<sub>one object</sub> = 2RTT + <span class="frac"><span>L</span><span>R</span></span></div></div>
+<p>If the page includes one base HTML and m additional objects, there are n=m+1 objects. For serial non-persistent requests, each object uses its own connection:</p>
+<div id="CNF31-theory"><div class="cn-math" role="math">T<sub>serial</sub> = 2nRTT + Σ<sub>i</sub><span class="frac"><span>L<sub>i&lt;</sub></span><span>sub&gt;/R<sub>i</sub></span></span></div></div>
+<p>If all objects share a common response <strong class="term-highlight">transmission rate</strong> R, the transmission sum is the total object bits divided by R. If the problem gives only a total transmission time, add it once, not once per object.</p>
+<div class="box eg" id="CNEX15-theory"><p class="bt">Worked illustration · Serial non-persistent retrieval</p><p>A base HTML has size 20 kB. It references four images of 100 kB each on the same server. RTT=40 ms and response rate R=10 Mbps. There are 5 objects. Control delay=2×5×40=400 ms. Total object bits=(20+400)×1,000×8=3,360,000 bits. Transmission delay=3,360,000/10⁷=0.336 s=336 ms. Total time=400+336=<strong>736 ms</strong>. Assume requests are negligible and the base must finish before image requests start.</p>
+</div>
+<h3>Parallel non-persistent connections</h3>
+<p>A browser can open several <strong class="term-highlight">TCP</strong> connections at the same time and request different objects. Their <strong class="term-highlight">handshake</strong> and request RTTs overlap. The base HTML usually arrives first, because the browser must discover its referenced objects. If it can open c simultaneous connections, m equal embedded objects need ceil(m/c) batches in the simple model.</p>
+<div id="CNF32-theory"><div class="cn-math" role="math">T<sub>control</sub> = 2RTT<span class="frac"><span>1 + ⌈m</span><span>c⌉</span></span></div></div>
+<p>The data transmission term depends on the <strong class="term-highlight">bandwidth</strong> assumption. If every connection has its own independent rate R, a batch of equal objects takes L/R for the data transmission stage. If they share a single <strong class="term-highlight">bottleneck</strong> of total rate R, a batch of b equal objects needs bL/R aggregate transmission time under fair sharing and ideal simultaneous starts. Do not treat every parallel connection as having the full shared link capacity.</p>
+<div class="box eg" id="CNEX16-theory"><p class="bt">Worked illustration · Parallel objects on one bottleneck</p><p>The preceding page has four images. The browser opens two connections at once. Base control=80 ms. Base transmission=20,000×8/10⁷=16 ms. Images require two batches. Each batch has 80 ms of control and 200,000×8/10⁷=160 ms of shared-link transmission. Total=96+2×240=<strong>576 ms</strong>. The control term is smaller than the serial case, but the total bits still cross the same bottleneck.</p>
+</div>
+<h3>Persistent HTTP: connection reuse</h3>
+<p><strong class="term-highlight">HTTP/1.1</strong> uses persistent connections by default, unless an endpoint indicates closure. The client and server keep the <strong class="term-highlight">TCP</strong> connection open after an object transfer. The next request can use the established connection. This eliminates repeated TCP connection setup for resources on the same connection. Connections can close after a timeout or a protocol error. Resources on different origins may need separate connections. A persistent connection is not the same as a pipelined connection.</p>
+<h4>Persistent without pipelining</h4>
+<p>The client sends the next request only after the previous response completes. It pays one setup <strong class="term-highlight">RTT</strong>, then one request-response RTT per object. With n objects:</p>
+<div id="CNF33-theory"><div class="cn-math" role="math">T<sub>persistent serial</sub> = (n+1)RTT + Σ<sub>i</sub><span class="frac"><span>L<sub>i&lt;</sub></span><span>sub&gt;/R<sub>i</sub></span></span></div></div>
+<h4>Persistent with pipelining</h4>
+<ul class="study-points"><li>The client can send multiple requests without waiting for each previous response. It still needs the base document to discover its referenced resources in the basic page problem. It fetches the base using one request-response <strong class="term-highlight">RTT</strong>, then sends all embedded requests together on the open connection. </li><li>The embedded group costs approximately one additional RTT plus object transfer time. The simplified control cost is 3RTT for a newly opened connection with at least one embedded object, or 2RTT if the connection already exists. If the page contains only the base, a new connection costs 2RTT before transmission. <strong class="term-highlight">HTTP/1.1</strong> <strong class="term-highlight">pipelining</strong> requires ordered responses on a connection; it is not identical to HTTP/2 multiplexing.</li></ul>
+<figure class="cn-figure"><svg aria-label="Persistent pipelined retrieval" role="img" viewbox="0 0 760 429"><defs><marker id="ar-S3" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Client</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="414"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Server</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="414"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">TCP setup exchange (1 RTT)</text><line marker-end="url(#ar-S3)" marker-start="url(#ar-S3)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">GET base HTML</text><line marker-end="url(#ar-S3)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Base HTML response</text><line marker-end="url(#ar-S3)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">GET image 1, GET image 2, GET image 3</text><line marker-end="url(#ar-S3)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">Responses 1, 2, 3 in request order</text><line marker-end="url(#ar-S3)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="350" y2="350"></line></svg><figcaption>Persistent pipelined retrieval · time flows down</figcaption></figure>
+<div class="box eg" id="CNEX17-theory"><p class="bt">Worked illustration · Compare all four timing models</p><p>Reuse the previous base HTML plus four images, RTT=40 ms and shared 10 Mbps bottleneck. Total serialization=336 ms. Serial non-persistent: 10RTT+336=736 ms. Two parallel non-persistent connections: 6RTT+336=576 ms. Persistent serial: 6RTT+336=576 ms. Persistent pipelined: 3RTT+336=456 ms. <strong>Fastest under the stated model: persistent pipelined, 456 ms.</strong> If the TCP connection already exists, subtract one setup RTT for the persistent models. Real timings may include DNS, TLS, slow start, browser scheduling and dependencies between resources.</p>
+</div>
+<h3>HTTP/2 and the head-of-line problem (bridge to Unit 3)</h3>
+<ul class="study-points"><li>In <strong class="term-highlight">HTTP/1.1</strong> <strong class="term-highlight">pipelining</strong>, responses must appear in order. A large response can block later small responses. This is application-layer head-of-line (HOL) blocking. HTTP/2 divides messages into frames and multiplexes multiple streams on one TCP connection. The server can interleave frames belonging to different resources. </li><li>Header compression reduces repeated header overhead. <strong class="term-highlight">HTTP/2</strong> also specified server push, though deployment support varies. <strong class="term-highlight">TCP</strong> still provides one ordered byte stream. A missing TCP segment can delay delivery of later bytes from multiple streams. HTTP/3 uses QUIC streams to reduce this cross-stream transport HOL blocking. It still has connection-level congestion control and cannot eliminate all delay or loss effects. Unit 3 covers QUIC in detail; these concepts explain why HTTP versions evolved.</li></ul>
+<div class="box trap"><p class="bt">Timing exam traps</p><p>Count the base HTML as an object. Distinguish a new connection from an already open connection. Parallel connections overlap control delay but may share bandwidth. Persistent does not automatically mean pipelined. RTT is already round trip. Do not add TLS costs to plain HTTP unless the question says HTTPS.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV11" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC11" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U1.12 · HTTP request and response message formats" data-toc="s" id="CN1L12"><div class="track">Unit 1 · Lesson 12</div><h2>HTTP request and response message formats</h2><p>A client and server must agree on how to separate the method, resource identifier, metadata and content. <strong class="term-highlight">HTTP</strong> defines that structure. HTTP/1.x uses text-based start lines and <strong class="term-highlight">header fields</strong>. The message body can contain binary data. Therefore, not every byte of an HTTP message is readable text. HTTP/2 and HTTP/3 encode the same general HTTP semantics using different binary framing.</p>
+<h3>HTTP/1.x request structure</h3>
+<p>A request begins with a <strong class="term-highlight">request line</strong>. The request line contains the method, a space, the request target, another space and the <strong class="term-highlight">HTTP</strong> version. It ends with carriage return and line feed (CRLF). Next come zero or more header fields, each terminated by CRLF. A blank line (an additional CRLF) marks the end of the header section. The body follows if the request has content.</p>
+<figure class="cn-figure ascii"><pre> ┌───────────────────────────────────────────────────┐
+ │ method SP request-target SP version CRLF          │ Request line
+ ├───────────────────────────────────────────────────┤
+ │ field-name: field-value CRLF                      │ Header fields
+ │ field-name: field-value CRLF                      │
+ ├───────────────────────────────────────────────────┤
+ │ CRLF                                              │ Empty line
+ ├───────────────────────────────────────────────────┤
+ │ Optional message body                             │ Content
+ └───────────────────────────────────────────────────┘
+ SP = space; CR = carriage return; LF = line feed.</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Example request (line endings are displayed as ordinary newlines):</p>
+<pre><code class="language-http">GET /course/unit1.html HTTP/1.1
+Host: www.example.com
+User-Agent: ExampleBrowser/1.0
+Accept: text/html
+Accept-Language: en
+Connection: keep-alive
+
+</code></pre>
+<ul class="study-points"><li>The method <strong class="term-highlight">GET</strong> requests a representation of the resource. The target is the path on the server. The version indicates <strong class="term-highlight">HTTP/1.1</strong>. The Host header identifies the hostname because one server address can serve several websites. Host is required in HTTP/1.1 requests. </li><li>User-Agent describes client software. Accept describes acceptable media types. Accept-Language expresses language preferences. Connection: close asks to close the connection after the response; keep-alive is normally implicit in HTTP/1.1. A direct HTTP/1.1 request often uses the origin-form path and query. A request to a <strong class="term-highlight">forward proxy</strong> can use an absolute URI.</li></ul>
+<h3>Common HTTP methods</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+<th>Important semantics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td>Retrieve a representation</td>
+<td>Safe, idempotent; query parameters may be in URL</td>
+</tr>
+<tr>
+<td>HEAD</td>
+<td>Retrieve response metadata without response content</td>
+<td>Same general semantics as GET; no response body</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>Submit content for processing</td>
+<td>Often creates or changes state; not generally idempotent</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td>Create or replace the state of the resource at the target URI</td>
+<td>Idempotent; request body contains new representation</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td>Request removal of the association with the target resource</td>
+<td>Idempotent in intended effect; response codes can differ</td>
+</tr>
+<tr>
+<td>OPTIONS</td>
+<td>Obtain communication options</td>
+<td>Safe; used for capability and CORS-related queries</td>
+</tr>
+</tbody>
+</table></div>
+<ul class="study-points"><li>A <strong>safe</strong> method has read-only intended semantics. Logging and incidental side effects do not invalidate that definition. An <strong>idempotent</strong> method has the same intended server-side effect after repeated identical requests as after one request. <strong class="term-highlight">GET</strong>, <strong class="term-highlight">HEAD</strong>, PUT and DELETE are idempotent by definition. </li><li><strong class="term-highlight">POST</strong> can be implemented idempotently for a particular API, but <strong class="term-highlight">HTTP</strong> does not generally promise that. This distinction matters when a client retries a request after a network failure, and in TLS 0-RTT replay discussions.</li></ul>
+<h4>GET versus POST form data</h4>
+<p><strong class="term-highlight">GET</strong> can include query data in the request target: <code>GET /search?q=networks HTTP/1.1</code>. <strong class="term-highlight">POST</strong> typically places form data in the request body. Content-Type identifies its format. Content-Length indicates body length in octets when used. The following ASCII body is 16 bytes long.</p>
+<pre><code class="language-http">POST /search HTTP/1.1
+Host: www.example.com
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 16
+
+q=networks&amp;n=100
+</code></pre>
+<p>POST does not automatically encrypt data. With plain <strong class="term-highlight">HTTP</strong>, both query parameters and request bodies can be observed or modified in <strong class="term-highlight">transit</strong>. HTTPS protects both while in transit to the TLS endpoint. URLs can still appear in browser history, logs and other systems, so avoid placing secrets in query strings. GET request content has no generally defined semantics in HTTP; do not assume that GET needs a body.</p>
+<h3>HTTP response structure</h3>
+<p>The response starts with a <strong class="term-highlight">status line</strong> containing the <strong class="term-highlight">HTTP</strong> version, a three-digit status code and, in HTTP/1.x, an optional reason phrase. Header fields follow. A blank line separates headers from the body. The status code tells the client the general result of the request.</p>
+<pre><code class="language-http">HTTP/1.1 200 OK
+Date: Mon, 07 Dec 2026 12:00:00 GMT
+Server: ExampleServer
+Content-Type: text/plain; charset=utf-8
+Content-Length: 5
+
+Hello
+</code></pre>
+<p>The body in this example consists of the five ASCII bytes <code>Hello</code> (no trailing newline is assumed). Date gives the message origination time. Server can identify server software. Content-Type describes the representation format. Content-Length declares its length in bytes. Last-Modified can provide a modification timestamp. <strong class="term-highlight">ETag</strong> can provide a validator for a particular representation. <strong class="term-highlight">Cache-Control</strong> describes cache handling. A response can have no body, for example a response to HEAD or a 304 response. For HTTP/1.1, message framing can also use Transfer-Encoding: chunked or other protocol-defined framing rules; a blank line alone does not identify the end of a variable-length body.</p>
+<h3>HTTP status codes</h3>
+<p>The first digit classifies a status code. 1xx is informational, 2xx indicates success, 3xx indicates redirection or cache-related outcomes, 4xx indicates a problem with the request or access, and 5xx indicates a server-side failure to fulfill a valid request.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>Browser/client implication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200 OK</td>
+<td>Request succeeded</td>
+<td>Process the returned content if any</td>
+</tr>
+<tr>
+<td>201 Created</td>
+<td>Resource created</td>
+<td>Creation succeeded</td>
+</tr>
+<tr>
+<td>204 No Content</td>
+<td>Success without content</td>
+<td>No response body</td>
+</tr>
+<tr>
+<td>301 Moved Permanently</td>
+<td>Resource has a permanent new URI</td>
+<td>Follow Location if appropriate</td>
+</tr>
+<tr>
+<td>302 Found</td>
+<td>Temporary redirect</td>
+<td>Follow Location subject to method semantics</td>
+</tr>
+<tr>
+<td>304 Not Modified</td>
+<td>Conditional request found cached representation valid</td>
+<td>Reuse cached content; no representation body</td>
+</tr>
+<tr>
+<td>400 Bad Request</td>
+<td>Invalid or malformed request</td>
+<td>Correct request before retrying</td>
+</tr>
+<tr>
+<td>401 Unauthorized</td>
+<td>Authentication required or invalid</td>
+<td>Supply valid credentials if appropriate</td>
+</tr>
+<tr>
+<td>403 Forbidden</td>
+<td>Server refuses access</td>
+<td>Permission/policy issue</td>
+</tr>
+<tr>
+<td>404 Not Found</td>
+<td>Target resource not found or not disclosed</td>
+<td>Check resource URL</td>
+</tr>
+<tr>
+<td>500 Internal Server Error</td>
+<td>Unexpected server failure</td>
+<td>Server-side problem</td>
+</tr>
+<tr>
+<td>503 Service Unavailable</td>
+<td>Server temporarily unable to serve request</td>
+<td>Retry according to policy</td>
+</tr>
+<tr>
+<td>505 HTTP Version Not Supported</td>
+<td>Server does not support requested HTTP version</td>
+<td>Use compatible HTTP version</td>
+</tr>
+</tbody>
+</table></div>
+<h3>A complete message exchange</h3>
+<ol>
+<li>The browser sends <strong class="term-highlight">GET</strong> /course/unit1.html with the Host header.</li>
+<li>The server parses the <strong class="term-highlight">request line</strong> and headers. It checks whether it can serve the resource.</li>
+<li>If the resource exists and is accessible, it returns a 200 status, metadata and the HTML bytes.</li>
+<li>The browser uses Content-Type to interpret the bytes. It uses message framing to identify the end of the response.</li>
+<li>The browser parses HTML. If it discovers an image reference, it sends another request, possibly on the same <strong class="term-highlight">persistent connection</strong>.</li>
+<li>If the image is missing, the server can return 404 for the image request while the base HTML remains successfully loaded.</li>
+</ol>
+<div class="box trap"><p class="bt">Exam traps</p><p>404 is not a TCP connection failure. It is an HTTP response from a reachable server. 304 is not a redirect to another page. HEAD requests do not return the requested representation body. HTTPS uses HTTP methods and status codes; encryption does not replace HTTP semantics. Header names are case-insensitive in HTTP, although field values have their own rules.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV12" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC12" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U1.13 · HTTPS and TLS 1.3" data-toc="s" id="CN1L13"><div class="track">Unit 1 · Lesson 13</div><h2>HTTPS and TLS 1.3</h2><p>Plain <strong class="term-highlight">HTTP</strong> sends messages without built-in cryptographic protection. A network intermediary that can observe the traffic may read request bodies, cookies and responses. An active attacker may also try to modify data or impersonate a server. <strong class="term-highlight">HTTPS</strong> solves these problems by using HTTP with a secure transport mechanism. For HTTP/1.1 and HTTP/2, this is typically TLS over TCP. HTTP/3 integrates TLS 1.3 into QUIC instead.</p>
+<h3>Security goals</h3>
+<p><strong>Confidentiality</strong> means that unauthorized parties cannot read protected data. <strong>Integrity</strong> means that unauthorized changes to protected data can be detected. <strong>Authentication</strong> means verifying the identity of a peer. <strong class="term-highlight">HTTPS</strong> normally authenticates the server; client <strong class="term-highlight">authentication</strong> by certificate is optional. An HTTPS connection does not prove that the website's business or content is trustworthy. It proves the authenticated identity and protects the connection according to the protocol and its configuration.</p>
+<figure class="cn-figure ascii"><pre>   Plain HTTP                      HTTPS (HTTP/1.1 or HTTP/2)
+   ┌───────────────┐               ┌───────────────┐
+   │ HTTP messages │               │ HTTP messages │
+   ├───────────────┤               ├───────────────┤
+   │ TCP           │               │ TLS records   │ ← encryption / integrity
+   ├───────────────┤               ├───────────────┤
+   │ IP            │               │ TCP           │
+   └───────────────┘               ├───────────────┤
+                                   │ IP            │
+   Default port 80                 └───────────────┘  default port 443</pre><figcaption>Concept diagram</figcaption></figure>
+<p><strong class="term-highlight">TLS</strong> does not normally hide the destination <strong class="term-highlight">IP address</strong>, packet sizes or timing. Some other metadata may also remain visible depending on DNS and handshake configuration. A padlock in a browser is not evidence that every application action is safe.</p>
+<h3>Cryptographic foundations</h3>
+<h4>Symmetric encryption</h4>
+<p>The sender and receiver use shared secret key material. Symmetric algorithms are efficient for large quantities of application data. <strong class="term-highlight">TLS 1.3</strong> derives separate traffic keys for each direction and uses authenticated encryption with associated data (<strong class="term-highlight">AEAD</strong>). AEAD provides confidentiality and authentication of protected content and associated metadata. Examples are AES-GCM and ChaCha20-Poly1305. The key must remain secret. Sending a secret key in plaintext to the peer would allow an observer to learn it.</p>
+<h4>Asymmetric cryptography and digital signatures</h4>
+<ul class="study-points"><li>Asymmetric algorithms use a public/<strong class="term-highlight">private key</strong> pair. The <strong class="term-highlight">public key</strong> can be distributed; the private key remains with its owner. Some asymmetric schemes support encryption, others support signatures or key agreement. A digital signature is not simply encryption with a private key. </li><li>A server signs specified <strong class="term-highlight">handshake</strong> data with its private key. The client verifies the signature with the corresponding public key. The verification proves possession of the private key and binds the <strong class="term-highlight">authentication</strong> to the handshake.</li></ul>
+<h4>Key agreement and Diffie-Hellman</h4>
+<ul class="study-points"><li>The endpoints must derive shared secret material without sending the secret itself over the network. Diffie-Hellman (DH), or elliptic-curve DH (ECDH), allows them to derive the same shared secret from exchanged public values and their own private values. </li><li>For illustration, classic finite-field DH uses public parameters p and g. The client selects private a and sends gᵃ mod p. The server selects private b and sends gᵇ mod p. Both compute gᵃᵇ mod p. An observer sees the public shares but should not be able to calculate the shared secret with secure parameters. The following tiny numbers are educational only; real <strong class="term-highlight">TLS</strong> uses strong standardized groups, key derivation and <strong class="term-highlight">authentication</strong>.</li></ul>
+<div class="box eg" id="CNEX18-theory"><p class="bt">Worked illustration · Small Diffie-Hellman dry run</p><p>Let p=23, g=5, client private a=6, server private b=15. Client public A=5⁶ mod 23=8. Server public B=5¹⁵ mod 23=19. Client shared value=19⁶ mod 23=2. Server shared value=8¹⁵ mod 23=2. Both have the same value without transmitting the private exponents. These toy parameters offer no real security. DH alone does not authenticate the other endpoint; a man-in-the-middle can establish separate secrets with both parties if authentication is absent.</p>
+</div>
+<p>TLS uses a key schedule (based on <strong class="term-highlight">HKDF</strong> in <strong class="term-highlight">TLS 1.3</strong>) to derive handshake keys and application traffic keys from shared secrets and the handshake transcript. It does not use the raw DH value directly as the application encryption key.</p>
+<h3>Certificates and authentication</h3>
+<ul class="study-points"><li>If an attacker can present a different <strong class="term-highlight">public key</strong> and claim it belongs to the server, encryption alone is insufficient. A client needs a trusted way to connect a server identity to its public key. The server presents an X.509 <strong class="term-highlight">certificate</strong> chain. </li><li>A certificate contains identity information (such as DNS names), a public key, validity information and a signature by an issuer. The browser or OS maintains trust anchors for certificate validation. It validates the chain to a trusted anchor, verifies signatures, checks validity and hostname and applies other relevant certificate policy. An expired, untrusted or wrong-name certificate should not be accepted as normal.</li><li>The certificate alone does not prove the current peer controls the <strong class="term-highlight">private key</strong>, because certificates are public. In a typical certificate-authenticated <strong class="term-highlight">TLS 1.3</strong> handshake, the server sends CertificateVerify, which signs the handshake transcript using the certificate's private key. The client verifies that signature. Finished messages authenticate the transcript with derived secret key material. These checks detect tampering with negotiation. A client can then trust that the authenticated peer participated in the key agreement.</li></ul>
+<figure class="cn-figure ascii"><pre>              Trusted root certificate (trust anchor)
+                           │ signs / authorizes
+                           ▼
+              Intermediate CA certificate
+                           │ signs / authorizes
+                           ▼
+              Server certificate: example.com + public key
+                           │
+       Verify hostname, chain, time, signature and policy
+                           │
+       Verify CertificateVerify with server public key
+                           ▼
+       Authenticated peer has demonstrated private-key possession</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>TLS 1.3 full handshake: 1 RTT</h3>
+<ul class="study-points"><li><strong class="term-highlight">TLS 1.3</strong> (<strong class="term-highlight">RFC</strong> 8446) reduces negotiation latency compared with older common full TLS 1.2 handshakes. The client sends supported protocol versions, cipher suites, supported groups and a key share in its first ClientHello. It does not normally wait for the server to choose a group before sending a share. </li><li>The server selects parameters, sends its key share in ServerHello and derives <strong class="term-highlight">handshake</strong> secrets. After ServerHello, subsequent normal handshake messages are encrypted using handshake traffic keys. The server sends EncryptedExtensions, its <strong class="term-highlight">certificate</strong> chain, CertificateVerify and Finished (in the usual certificate-authenticated full handshake). The client validates the certificate, verifies the signatures and Finished message, derives the corresponding secrets, then sends its Finished message and can send protected application data.</li></ul>
+<figure class="cn-figure"><svg aria-label="TLS 1.3 normal full handshake (after TCP setup)" role="img" viewbox="0 0 760 429"><defs><marker id="ar-S4" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Client</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="414"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Server</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="414"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">ClientHello + supported suites + key share</text><line marker-end="url(#ar-S4)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">ServerHello + selected suite + key share</text><line marker-end="url(#ar-S4)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="195">EncryptedExtensions, Certificate, CertificateVerify, Finished</text><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">(encrypted)</text><line marker-end="url(#ar-S4)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">Client Finished + encrypted HTTP request</text><line marker-end="url(#ar-S4)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">Encrypted HTTP response</text><line marker-end="url(#ar-S4)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="350" y2="350"></line></svg><figcaption>TLS 1.3 normal full handshake (after TCP setup) · time flows down</figcaption></figure>
+<p>In the simple model, the client waits one <strong class="term-highlight">TLS</strong> round trip before it can send application data. A fresh <strong class="term-highlight">TCP</strong> connection still requires its own setup. A HelloRetryRequest can add a round trip when the original key share is unsuitable. Client certificate authentication or network failures can also change the timing. A TLS handshake round trip is not the entire time to obtain a Web object.</p>
+<h4>Cipher suites and forward secrecy</h4>
+<ul class="study-points"><li><strong class="term-highlight">TLS 1.3</strong> removes many legacy algorithms and modes, including RSA key transport and non-AEAD record protection. A TLS 1.3 cipher suite selects an <strong class="term-highlight">AEAD</strong> algorithm and hash used by the key schedule. Key agreement groups and signature algorithms are negotiated separately. This is a useful distinction from older TLS versions, where cipher suite names could include key-exchange and authentication algorithms.</li><li><strong>Forward secrecy</strong> protects past sessions against later compromise of a long-term <strong class="term-highlight">authentication</strong> <strong class="term-highlight">private key</strong> when ephemeral key agreement is used and temporary secret material has been erased. Each ordinary ephemeral-DH full handshake derives fresh secrets. </li><li>Stealing the server's <strong class="term-highlight">certificate</strong> private key later does not by itself reconstruct those past traffic keys. TLS 1.3 supports PSK-only resumption as well as PSK with ephemeral DH; do not claim that every possible TLS 1.3 mode, or <strong class="term-highlight">0-RTT</strong> early data, has identical forward-secrecy properties.</li></ul>
+<h3>TLS 1.3 session resumption and 0-RTT</h3>
+<ul class="study-points"><li>A server can supply a client with resumption information after an earlier successful <strong class="term-highlight">handshake</strong>. The client can use a pre-shared key (PSK) for a later handshake. If the server permits early data, the client can include encrypted application data with its first ClientHello. </li><li>This is <strong>0-RTT early data</strong>: no extra <strong class="term-highlight">TLS</strong> round trip is required before the client sends those early bytes. The server can accept or reject them. If rejected, the client may need to resend after the handshake, subject to application policy. A fresh <strong class="term-highlight">TCP</strong> connection still requires TCP setup. The server still needs time to receive and respond to the request.</li></ul>
+<figure class="cn-figure"><svg aria-label="TLS 1.3 resumption with accepted early data" role="img" viewbox="0 0 760 299"><defs><marker id="ar-S5" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Client</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="284"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Server</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="284"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">ClientHello + PSK information + encrypted early HTTP request</text><line marker-end="url(#ar-S5)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">Server handshake messages + response (if accepted)</text><line marker-end="url(#ar-S5)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Client Finished</text><line marker-end="url(#ar-S5)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line></svg><figcaption>TLS 1.3 resumption with accepted early data · time flows down</figcaption></figure>
+<ul class="study-points"><li>Early data has a replay risk: an attacker can attempt to replay an observed early-data flight. A request that changes money, places orders or performs another non-idempotent action must not be treated as automatically safe for early data. </li><li>Applications and servers need replay defenses and policies. Some safe retrieval requests may be suitable, provided their actual application behavior is safe. The phrase zero round trip describes the ability to start sending early data, not zero end-to-end <strong class="term-highlight">latency</strong>.</li></ul>
+<h3>HTTPS delay models</h3>
+<ul class="study-points"><li>Assume a fresh <strong class="term-highlight">TCP</strong> connection, no DNS cost, negligible request size, one object and <strong class="term-highlight">RTT</strong> measured for small request/response flights. Plain HTTP takes 1 RTT for TCP setup and 1 RTT for HTTP request/first response bytes, plus the response serialization time. </li><li>Normal full <strong class="term-highlight">TLS 1.3</strong> adds 1 RTT between TCP setup and the application request. With accepted TLS 1.3 early data, that extra pre-request <strong class="term-highlight">TLS</strong> RTT can be removed. A reused TCP+TLS connection incurs neither setup again. If a simplified question assumes TLS 1.2 full handshake costs 2 RTT, add those two RTTs instead. This is a teaching model; real implementations can overlap stages or need extra flights.</li></ul>
+<div id="CNF34-theory"><div class="cn-math" role="math">T<sub>HTTPS full</sub> ≈ 3RTT + <span class="frac"><span>L</span><span>R</span></span></div></div>
+<div id="CNF35-theory"><div class="cn-math" role="math">T<sub>HTTPS early</sub> ≈ 2RTT + <span class="frac"><span>L</span><span>R</span></span></div></div>
+<div id="CNF36-theory"><div class="cn-math" role="math">T<sub>HTTPS reused</sub> ≈ RTT + <span class="frac"><span>L</span><span>R</span></span></div></div>
+<div class="box eg" id="CNEX19-theory"><p class="bt">Worked illustration · TLS timing, from first request to last bit</p><p>RTT=50 ms. Response is 50 kB at 10 Mbps. Serialization=50,000×8/10⁷=40 ms. Fresh plain HTTP=2×50+40=140 ms. Fresh TCP + full TLS 1.3=3×50+40=190 ms. New TCP + accepted TLS early data=2×50+40=140 ms. Existing TCP+TLS connection=50+40=90 ms. A normal fresh full TLS 1.2 model with 2 TLS RTTs would give 4×50+40=240 ms. The comparison excludes DNS, processing, retry and teardown. 0-RTT saves one TLS RTT in this example, not all latency.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV13" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC13" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U1.14 · Cookies and user-server interaction" data-toc="s" id="CN1L14"><div class="track">Unit 1 · Lesson 14</div><h2>Cookies and user-server interaction</h2><p><strong class="term-highlight">HTTP</strong> does not require a server to remember previous requests. Many applications need continuity across requests. A shopping cart must retain selected items. A website must know whether a user has logged in. A service may remember preferences. If each request arrives without a means of association, the application cannot identify the previous interaction reliably. Cookies provide one mechanism to associate requests with a browser context.</p>
+<h3>The four textbook components</h3>
+<ol>
+<li>A <strong class="term-highlight">Set-Cookie</strong> response header tells the browser to store a cookie.</li>
+<li>A Cookie request header sends applicable stored cookies back to the server.</li>
+<li>The browser maintains a local cookie store, subject to <strong class="term-highlight">cookie attributes</strong> and browser policy.</li>
+<li>The server can maintain a backend database that associates the cookie value with session or user information.</li>
+</ol>
+<p>A common <strong class="term-highlight">session cookie</strong> contains an opaque identifier, not the full user account or shopping cart. The server looks up that identifier in its database. Other designs use signed or encrypted tokens that store some state in the cookie; the four-component model describes a typical server-side session design.</p>
+<figure class="cn-figure"><svg aria-label="First visit, then a later request" role="img" viewbox="0 0 760 429"><defs><marker id="ar-S6" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Browser</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="414"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Origin server</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="414"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">GET /shop (no session cookie)</text><line marker-end="url(#ar-S6)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">200 OK + Set-Cookie: sid=7392</text><line marker-end="url(#ar-S6)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Browser stores sid=7392</text><line marker-end="url(#ar-S6)" marker-start="url(#ar-S6)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">GET /cart + Cookie: sid=7392</text><line marker-end="url(#ar-S6)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">Server finds session 7392; returns cart</text><line marker-end="url(#ar-S6)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="350" y2="350"></line></svg><figcaption>First visit, then a later request · time flows down</figcaption></figure>
+<h3>Complete dry run: shopping cart</h3>
+<p>A browser visits a shop for the first time. It sends <strong class="term-highlight">GET</strong> /shop without a session identifier. The server creates session 7392 in a database. It sends a response with <code>Set-Cookie: sid=7392; Path=/; Secure; HttpOnly; SameSite=Lax</code>. The browser stores the cookie according to its rules. Later, the user selects a product. The browser sends <strong class="term-highlight">POST</strong> /cart with the product details and <code>Cookie: sid=7392</code>. The server retrieves session 7392 and adds the product to the cart. The user closes the TCP connection. On a later visit, the browser may establish an entirely new TCP connection. If the cookie is still valid and applicable, it sends the same identifier. The server can restore the cart from the database. This demonstrates why an application session can outlive a TCP connection.</p>
+<figure class="cn-figure ascii"><pre>  Browser cookie store                       Server database
+  ┌──────────────────┐                       ┌────────────────────────┐
+  │ shop: sid=7392   │── Cookie: sid=7392 ──→│ 7392 → cart, preferences│
+  └──────────────────┘                       └────────────────────────┘
+               Identifier travels; server state can remain at server.</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Cookie attributes and lifetime</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Domain</td>
+<td>Controls which matching domain hosts can receive cookie; omission makes it host-only</td>
+</tr>
+<tr>
+<td>Path</td>
+<td>Limits which request paths match; not a robust security isolation boundary</td>
+</tr>
+<tr>
+<td>Expires / Max-Age</td>
+<td>Specifies persistence/lifetime; Max-Age takes precedence when both apply</td>
+</tr>
+<tr>
+<td>Secure</td>
+<td>Restricts sending to secure transport under normal browser rules</td>
+</tr>
+<tr>
+<td>HttpOnly</td>
+<td>Prevents ordinary client-side script access through document.cookie</td>
+</tr>
+<tr>
+<td>SameSite</td>
+<td>Controls sending in certain cross-site request contexts</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong class="term-highlight">session cookie</strong> has no persistent expiry specified and generally lasts for the browser session, subject to browser session-restoration behavior. A <strong class="term-highlight">persistent cookie</strong> has a specified lifetime. The server-side session can expire independently. The browser can delete the cookie; the server can invalidate the session. A cookie is not automatically a user identity across different devices or profiles. A missing cookie can result from deletion, expiry or policy restrictions.</p>
+<h3>First-party and third-party cookies</h3>
+<ul class="study-points"><li>A <strong class="term-highlight">first-party cookie</strong> is used in the context of the site the user is visiting. A <strong class="term-highlight">third-party cookie</strong> can be associated with another site embedded in the page, such as an advertising service. </li><li>If two visited sites embed the same third-party service and browser policy permits that service's cookie to be sent, the service can associate requests from the same browser with a common identifier. Referrer information and other signals may also contribute, subject to policy. Modern browsers may block or partition third-party cookies. Do not assume cross-site tracking always succeeds.</li></ul>
+<figure class="cn-figure ascii"><pre>   Site A ── embedded request ──→ Ad service (cookie ID 91)
+   Site B ── embedded request ──→ Ad service (cookie ID 91)
+                 Same permitted ID can link the two visits.</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Cookies can support authorization, carts, personalization and session management. They can also support tracking. A stolen <strong class="term-highlight">session cookie</strong> can allow impersonation if the server accepts it as proof of an authenticated session. Secure transport, careful <strong class="term-highlight">cookie attributes</strong>, expiration, session rotation and server-side validation reduce risks. HttpOnly does not prevent all script-triggered requests; SameSite is one control against some cross-site request forgery cases, not a complete replacement for application security measures.</p>
+<div class="box trap"><p class="bt">Distinguish state and connection</p><p>Persistent HTTP means reusing a transport connection. A persistent cookie means browser storage with a specified lifetime. An authenticated session is application state. These are three different mechanisms. HTTP remains stateless at the protocol level even when an application maintains user sessions.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV14" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC14" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U1.15 · Web caching, proxy servers and conditional GET" data-toc="s" id="CN1L15"><div class="track">Unit 1 · Lesson 15</div><h2>Web caching, proxy servers and conditional GET</h2><p>A popular object can be requested repeatedly by many clients. Fetching the same bytes from a distant <strong class="term-highlight">origin server</strong> for every request consumes <strong class="term-highlight">bandwidth</strong> and adds delay. A cache stores a reusable copy of a representation. If a later request can use that copy, the client can obtain the object without another full transfer from the origin server.</p>
+<h3>Cache placement and roles</h3>
+<ul class="study-points"><li>A browser cache stores objects on the client's device. A shared <strong class="term-highlight">forward proxy</strong> cache can serve many clients in an institution or ISP network. A <strong class="term-highlight">reverse proxy</strong> or content delivery cache can serve objects on behalf of an origin server, closer to users. </li><li>The textbook example focuses on a forward proxy cache connected to a fast institutional LAN. A cache can act as a server toward a client and as a client toward the <strong class="term-highlight">origin server</strong>.</li></ul>
+<figure class="cn-figure ascii"><pre>  Campus LAN (fast)                    Access link (bottleneck)
+  Browser ←────→ Web cache ───────→ Campus router ═══ Internet ═══ Origin
+                │
+                └─ If a usable cached copy exists, serve locally.
+                   Otherwise fetch from origin, then respond.</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Cache hit and cache miss</h3>
+<ul class="study-points"><li>A <strong>cache hit</strong> occurs when a request can be satisfied from cached data according to cache policy. The cache returns the local representation. A <strong>cache miss</strong> occurs when no suitable usable representation exists. </li><li>The cache sends a request to the origin, obtains the response, may store it if allowed, and forwards it to the client. The cache must consider more than the <strong class="term-highlight">URL</strong>. The request method, response headers, relevant request headers (Vary), <strong class="term-highlight">authentication</strong> and caching directives can affect whether a stored representation may be reused.</li></ul>
+<figure class="cn-figure"><svg aria-label="Cache miss followed by a hit" role="img" viewbox="0 0 760 429"><defs><marker id="ar-S7" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Browser</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="414"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Cache</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="414"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">GET /logo.png (miss)</text><line marker-end="url(#ar-S7)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">Cache fetches object from origin and stores permitted copy</text><line marker-end="url(#ar-S7)" marker-start="url(#ar-S7)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">200 OK + object bytes</text><line marker-end="url(#ar-S7)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">GET /logo.png (fresh hit)</text><line marker-end="url(#ar-S7)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">200 OK + cached object bytes</text><line marker-end="url(#ar-S7)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="350" y2="350"></line></svg><figcaption>Cache miss followed by a hit · time flows down</figcaption></figure>
+<ul class="study-points"><li><strong class="term-highlight">Freshness</strong> controls when a cache may reuse a stored response without contacting the origin. <strong class="term-highlight">Cache-Control</strong>: max-age specifies a freshness lifetime. Cache-Control: no-store instructs caches not to store the response. Cache-Control: no-cache generally requires validation before reuse; it does not mean never store. </li><li>Cache-Control: private prevents reuse by shared caches, while a private browser cache can store it subject to other directives. A shared cache must not expose personalized responses to other users. Ordinary <strong class="term-highlight">HTTPS</strong> traffic is encrypted, so a generic <strong class="term-highlight">forward proxy</strong> cannot inspect and cache encrypted origin responses without terminating TLS in an authorized architecture. Browser caches and HTTPS reverse proxies/CDNs can cache according to their roles.</li></ul>
+<h3>Benefits and costs</h3>
+<ul class="study-points"><li>Caching reduces repeated traffic over expensive or congested links. It reduces client response time when a local hit replaces a remote retrieval. It reduces load on origin servers and can improve availability for cached content subject to policy. </li><li>Caches consume storage, must manage <strong class="term-highlight">freshness</strong> and eviction, and may serve stale content if configured incorrectly. A low <strong class="term-highlight">hit rate</strong> provides little bandwidth saving. A high hit rate by number of requests may not give the same savings by number of bytes if large objects miss more often than small ones.</li></ul>
+<h3>Conditional GET: checking whether a copy is still valid</h3>
+<ul class="study-points"><li>A cache can have a stored representation that is no longer fresh. Fetching a new copy immediately might waste <strong class="term-highlight">bandwidth</strong> if the origin has not changed it. <strong class="term-highlight">HTTP</strong> provides conditional requests. A cache sends a validator that describes the stored copy. </li><li>The origin compares that validator with the current representation. If the stored representation is still valid for the <strong class="term-highlight">conditional GET</strong>, the origin returns <strong class="term-highlight">304 Not Modified</strong>, normally with relevant metadata but no representation body. The cache updates its metadata as appropriate and uses the existing body. If it has changed, the server normally returns 200 OK with the new representation and updated validators. The cache replaces the stored version if policy permits.</li></ul>
+<pre><code class="language-http">GET /notes.html HTTP/1.1
+Host: www.example.com
+If-Modified-Since: Sun, 06 Dec 2026 12:00:00 GMT
+
+</code></pre>
+<pre><code class="language-http">HTTP/1.1 304 Not Modified
+Date: Mon, 07 Dec 2026 12:00:00 GMT
+
+</code></pre>
+<p>The cache can also use an <strong class="term-highlight">ETag</strong> from a previous response in <code>If-None-Match: "v17"</code>. An ETag identifies a selected representation version according to server semantics. It can be more reliable than timestamps when modification times are coarse. For a <strong class="term-highlight">GET</strong> or HEAD, a matching If-None-Match condition commonly results in 304. If both If-None-Match and If-Modified-Since are present, If-None-Match has precedence under the applicable HTTP rules. A conditional hit still incurs a request-response round trip to the origin; it avoids retransmitting the full representation, not all network delay.</p>
+<figure class="cn-figure"><svg aria-label="Conditional GET, unchanged object" role="img" viewbox="0 0 760 299"><defs><marker id="ar-S8" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Cache</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="284"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Origin server</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="284"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">GET + If-Modified-Since / If-None-Match</text><line marker-end="url(#ar-S8)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">304 Not Modified (no object body)</text><line marker-end="url(#ar-S8)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Cache reuses stored body for client</text><line marker-end="url(#ar-S8)" marker-start="url(#ar-S8)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line></svg><figcaption>Conditional GET, unchanged object · time flows down</figcaption></figure>
+<h3>Quantitative caching model</h3>
+<ul class="study-points"><li>Let a be average requests per second. Let L be mean response object size in bits. The offered object data rate is aL. Let R_a be access-link capacity and R_lan be local network capacity. Ignore request bytes, <strong class="term-highlight">protocol</strong> overhead, revalidation and differences in size distribution unless specified. </li><li>Without cache, all object data traverses the <strong class="term-highlight">access link</strong>. The access-link <strong class="term-highlight">traffic intensity</strong> is aL/R_a. With hit fraction h and equal object sizes (or equal mean sizes for hits and misses), only fraction 1−h uses the access link. The local LAN still delivers all requested objects to clients.</li></ul>
+<div id="CNF37-theory"><div class="cn-math" role="math">D<sub>offered</sub> = aL</div></div>
+<div id="CNF38-theory"><div class="cn-math" role="math">D<sub>access</sub> = (1−h)aL</div></div>
+<div id="CNF39-theory"><div class="cn-math" role="math">ρ<sub>access</sub> = <span class="frac"><span>(1−h)aL</span><span>R<sub>a</sub></span></span>,     ρ<sub>LAN</sub> = <span class="frac"><span>aL</span><span>R<sub>LAN</sub></span></span></div></div>
+<p>If T_hit is average local hit response time and T_miss is average full miss response time with the cache in place, average response time is a weighted mean. T_miss includes relevant Internet and access-link delay, and can change when <strong class="term-highlight">hit rate</strong> changes because access-link <strong class="term-highlight">utilization</strong> changes. Do not reuse the no-cache miss delay if the question provides a reduced miss delay after caching.</p>
+<div id="CNF40-theory"><div class="cn-math" role="math">T<sub>avg</sub> = hT<sub>hit</sub> + (1−h)T<sub>miss</sub></div></div>
+<div class="box eg" id="CNEX20-theory"><p class="bt">Worked illustration · Course caching scenario: all stages</p><p>The LAN has 1 Gbps capacity. The access link has 1.54 Mbps capacity. Clients request 15 objects per second; each object is 100 kbit. Remote Internet delay is 2 s. Without cache, offered data rate=15×100,000=1,500,000 bits/s=1.5 Mbps. Access utilization=1.5/1.54=0.9740 (97.4%). LAN utilization=1.5/1000=0.0015 (0.15%). This access link operates very near saturation. Install a cache with hit rate 40%. Miss rate=60%; 9 requests/s go to the origin. Access data rate=0.6×1.5=0.9 Mbps. Access utilization=0.9/1.54=0.5844 (58.44%). LAN utilization remains 0.15% in this simplified model. Given a miss response time of 2.01 s and a local hit response time of 0.005 s, mean response time=0.6×2.01+0.4×0.005=1.206+0.002=<strong>1.208 s</strong>. Do not infer the exact queue delay from utilization alone without a queueing model. If the exam explicitly uses M/M/1, substitute the changed intensity into that model instead.</p>
+</div>
+<h3>Required hit rate and saved bandwidth</h3>
+<p>Suppose the designer wants the access-link <strong class="term-highlight">utilization</strong> not to exceed ρ_target. From (1−h)aL/R_a ≤ ρ_target, solve for h. A negative required <strong class="term-highlight">hit rate</strong> means zero is sufficient. A value above one means the target cannot be met within the model. For strictly stable stochastic traffic, use a strict inequality with ρ_target=1 and an appropriate margin.</p>
+<div id="CNF41-theory"><div class="cn-math" role="math">h<sub>min</sub> = max(0, 1 − <span class="frac"><span>ρ<sub>target&lt;</sub></span><span>sub&gt; R<sub>a</sub>/(aL)</span></span>)</div></div>
+<div class="box eg" id="CNEX21-theory"><p class="bt">Worked illustration · Design a cache to meet a utilization target</p><p>An institution receives 50 requests/s for 200 kbit objects. Its access link is 8 Mbps. Offered rate=50×200,000=10 Mbps. Without cache, intensity=10/8=1.25. Desired utilization≤0.75. Allowed access traffic=0.75×8=6 Mbps. At least 4 Mbps must be served locally. Minimum hit rate=1−6/10=0.4=<strong>40%</strong>. Check: (1−0.4)×10/8=0.75. For unequal hit/miss object sizes, use the fraction of bytes served locally, rather than blindly multiplying by request hit rate.</p>
+</div>
+<div class="box key"><p class="bt">Final revision anchors</p><p>A cache hit can avoid the origin completely; revalidation contacts the origin but may avoid a response body. 304 means reuse the stored representation. Caching reduces access-link load, not necessarily total object data delivered over the LAN. Average latency is a weighted mean. Cache-Control and validators serve different purposes. HTTPS does not prohibit caching, but the cache must be in a position to access the HTTP representation legitimately.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV15" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC15" href="#formulas">Formula sheet →</a></p></section><div class="unit-banner" data-label="Unit 2 · Application &amp; transport" data-toc="u" id="CN2"><div class="side">Unit 2 · 18 lessons</div><h2>Application Layer and Transport Layer</h2><p>DNS, P2P, application protocols, sockets, UDP, reliable data transfer, GBN, SR and TCP.</p></div><div class="box idea"><p class="bt">Sources and coverage · Unit 2</p><p>Based on the supplied syllabus, <b>UE25CS243A Merged Notes</b> Unit 2 Parts 1 and 2, the matching merged lecture slides, and Kurose &amp; Ross, <i>Computer Networking: A Top-Down Approach</i>, 8th edition, sections on DNS, sockets and transport-layer services through TCP (Chapters 2–3). Textbook P2P distribution bounds and supporting protocol details are marked in the lessons. Congestion control is deferred to Unit 3. All examples are teaching illustrations, not official PYQs. The notes’ underspecified GBN transmission count is discussed with explicit assumptions instead of treated as a universal result.</p></div><section class="lesson" data-label="U2.1 · DNS: purpose, services and hierarchy" data-toc="s" id="CN2L01"><div class="track">Unit 2 · Lesson 01</div><h2>DNS: purpose, services and hierarchy</h2><p>An Internet application needs a destination address before it can send packets to a remote host. People remember names more easily than numbers. A server can also change its IP address without changing the name that users know. The <strong class="term-highlight">Domain Name System (DNS)</strong> separates these two identifiers.</p>
+<h3>What DNS does</h3>
+<ul class="study-points">
+<li>A <strong class="term-highlight">hostname</strong> identifies a named host or service. For example, <code>www.example.com</code> is a name. An IPv4 address contains 32 bits; an IPv6 address contains 128 bits. IP addresses help the network deliver datagrams. A name does not replace an IP address in ordinary IP forwarding.</li>
+<li>DNS is a <strong class="term-highlight">distributed database</strong> implemented by many name servers. It is also an <strong class="term-highlight">application-layer protocol</strong> that lets hosts and name servers query that database. The network core does not have to resolve names before forwarding each packet. The application or operating system resolves a name at the edge.</li>
+<li>A domain name consists of labels separated by dots. Read the hierarchy from right to left. In <code>www.cs.example.com.</code>, the final dot denotes the root, <code>com</code> is the top-level domain, <code>example</code> is a label below it, and <code>cs</code> and <code>www</code> are further labels.</li>
+</ul>
+<figure class="cn-figure"><svg aria-label="From human-readable name to network delivery" role="img" viewbox="0 0 760 138"><defs><marker id="arrow-F1000" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F1000)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F1000)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F1000)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="42"><tspan dy="0" x="104.0">Application supplies</tspan><tspan dy="19" x="104.0">name</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="42"><tspan dy="0" x="288.0">DNS resolver obtains</tspan><tspan dy="19" x="288.0">IP address</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="42"><tspan dy="0" x="472.0">Transport uses</tspan><tspan dy="19" x="472.0">destination port</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="42"><tspan dy="0" x="656.0">IP sends datagram to</tspan><tspan dy="19" x="656.0">address</tspan></text></svg><figcaption>From human-readable name to network delivery</figcaption></figure>
+<h3>Services provided by DNS</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Service</th>
+<th>What it solves</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hostname-to-address translation</td>
+<td>Applications need IP addresses</td>
+<td>A record for web.example.com</td>
+</tr>
+<tr>
+<td>Host aliasing</td>
+<td>A service needs a memorable name independent of the machine name</td>
+<td>www.example.com points to server7.example.com</td>
+</tr>
+<tr>
+<td>Mail server aliasing</td>
+<td>Mail for a domain must reach its responsible mail server</td>
+<td>MX for example.com points to mx.example.com</td>
+</tr>
+<tr>
+<td>Load distribution</td>
+<td>Multiple servers provide the same service</td>
+<td>One name has multiple address records</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong class="term-highlight">canonical name</strong> is the target name of an alias. An alias lets an organization move a service to another named host without changing its public name. Mail aliasing is different: an MX record selects a server that accepts mail for a domain. DNS load distribution can rotate or select among several IP addresses. It is not a guarantee that all clients distribute their requests equally. Resolver caching, client selection and server load can affect the distribution.</p>
+<h3>Why not one central DNS server?</h3>
+<p>Imagine that every device sends every name lookup to one machine. Four problems arise.</p>
+<ul class="study-points">
+<li><strong class="term-highlight">Single point of failure:</strong> If the machine becomes unavailable, all uncached name resolution fails.</li>
+<li><strong class="term-highlight">Traffic volume:</strong> The machine must process queries from across the world. One location cannot efficiently serve this workload.</li>
+<li><strong class="term-highlight">Distance:</strong> A distant server adds unnecessary round-trip delay even for local services.</li>
+<li><strong class="term-highlight">Maintenance:</strong> Every organization must ask the same authority to change records. The database and the update process become difficult to scale.</li>
+</ul>
+<p>DNS solves these problems by distributing authority and caching results. Each organization can manage its own part of the naming tree. Replication makes the infrastructure more available. No single DNS server stores every record on the Internet.</p>
+<h3>The hierarchy</h3>
+<figure class="cn-figure ascii"><pre>                         ROOT (.)
+                      /     |      \
+                   .com    .org    .edu        TLD servers
+                   /   \
+            example.com   other.com            delegated domains
+             /       \
+        www.example   mail.example             host records</pre><figcaption>Concept diagram</figcaption></figure>
+<ul class="study-points">
+<li><strong class="term-highlight">Root name servers</strong> know how to direct resolvers toward the top-level domains. They normally return referrals, not the final address of an arbitrary host. The course describes 13 logical root server identifiers. Each identifier can have many replicated instances. This does not mean that only 13 physical root machines exist.</li>
+<li><strong class="term-highlight">Top-level domain (TLD) name servers</strong> maintain delegations for domains below the TLD. A <code>.com</code> server can identify authoritative servers for <code>example.com</code>. It normally does not contain the final address of <code>www.example.com</code>.</li>
+<li><strong class="term-highlight">Authoritative name servers</strong> publish the records for the zones they manage. They can return authoritative answers for names in those zones. An organization can operate its own authoritative servers or use a DNS hosting provider.</li>
+<li><strong class="term-highlight">Local DNS resolver</strong> accepts queries from hosts. It can answer from its cache or follow referrals to obtain an answer. It is not a mandatory fourth level of the authoritative DNS hierarchy. A university, ISP, public DNS service or local network can provide this resolver.</li>
+</ul>
+<p>ICANN coordinates the DNS root and Internet naming system with the relevant operators. A domain registrar accepts registrations and arranges delegation through the registry. A registrar is not necessarily the organization that hosts a domain's authoritative DNS records.</p>
+<h3>Domain versus zone</h3>
+<p>A <strong class="term-highlight">domain</strong> is a subtree of the naming hierarchy. A <strong class="term-highlight">zone</strong> is the part of that tree that one administrative authority manages. An organization can delegate a subdomain to a different authority. The delegated subdomain remains inside the parent domain but is no longer part of the parent's authoritative zone, except for delegation information.</p>
+<figure class="cn-figure ascii"><pre>Domain: example.com (entire subtree)
+┌───────────────────────────────────────────────┐
+│ Zone: example.com                            │
+│ www.example.com       mail.example.com       │
+│ delegation: NS for cs.example.com ──────────┼──┐
+│                                               │  │
+│  ┌────────────────────────────────────────┐   │  │
+│  │ Separate zone: cs.example.com          │◄──┼──┘
+│  │ lab.cs.example.com   dns.cs.example.com│   │
+│  └────────────────────────────────────────┘   │
+└───────────────────────────────────────────────┘</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The university can let its computer science department manage <code>cs.example.com</code>. The central DNS administrator retains the parent zone. The department changes lab records independently. The parent maintains the NS delegation and necessary address information (glue when required). A name below the delegated zone must be resolved through the appropriate authority.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>DNS is a distributed database and an application-layer protocol.</li>
+<li>Learn four DNS services: translation, host aliasing, mail aliasing and load distribution.</li>
+<li>Root → TLD → authoritative is the referral hierarchy; the local resolver is not another authoritative level.</li>
+<li>A domain is a naming subtree. A zone is an administrative portion of that subtree.</li>
+<li>Replication, delegation and caching address different scalability problems.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV01" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC01" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.2 · DNS name resolution, caching and security" data-toc="s" id="CN2L02"><div class="track">Unit 2 · Lesson 02</div><h2>DNS name resolution, caching and security</h2><p>An application does not usually know which authoritative server holds a record. The resolver discovers this information by following referrals. The process can use recursive and iterative queries.</p>
+<h3>Iterative resolution</h3>
+<p>In an <strong class="term-highlight">iterative query</strong>, a name server returns the best information it has. If it does not know the final answer but knows a closer authority, it returns a referral. The querying resolver contacts the referred server itself.</p>
+<figure class="cn-figure ascii"><pre>Host           Local resolver       Root       .com TLD     example.com auth.
+ │ query A             │              │             │               │
+ ├────────────────────►│              │             │               │
+ │                     ├─────────────►│             │               │
+ │                     │◄─ .com NS ───┤             │               │
+ │                     ├───────────────────────────►│               │
+ │                     │◄─ example.com NS ──────────┤               │
+ │                     ├───────────────────────────────────────────►│
+ │                     │◄──────────────────── A = 192.0.2.10 ──────┤
+ │◄─ A = 192.0.2.10 ────┤              │             │               │</pre><figcaption>Concept diagram</figcaption></figure>
+<ul class="study-points">
+<li>The host sends the question <code>www.example.com, type A</code> to its local resolver.</li>
+<li>The resolver first checks its cache. Assume that the cache is empty. It queries a root server. The root returns a referral to <code>.com</code> name servers.</li>
+<li>The resolver contacts a <code>.com</code> server. That server returns the delegation for <code>example.com</code>.</li>
+<li>The resolver contacts an authoritative server for <code>example.com</code>. It receives the address record, or an alias that requires another lookup.</li>
+<li>The resolver caches appropriate records and returns the answer to the host. The host can now connect to the selected IP address.</li>
+</ul>
+<p>A referral contains NS records and may include useful address records for the referred servers. These additional records can avoid a separate lookup for the name server's own address. They are particularly important when the referred name server's hostname is inside the delegated domain.</p>
+<h3>Recursive resolution</h3>
+<p>In a <strong class="term-highlight">recursive query</strong>, the requesting client asks the contacted resolver for the final answer or an error. The contacted resolver must perform the necessary work if it accepts recursion. It can use its cache or issue further queries.</p>
+<figure class="cn-figure ascii"><pre>Conceptual full-recursion example
+Host → Local DNS → Root → TLD → Authoritative
+Host ← Local DNS ← Root ← TLD ← Authoritative
+
+<p>Common Internet practice
+Host ── recursive request ──► Local resolver
+├── iterative query ──► Root
+├── iterative query ──► TLD
+└── iterative query ──► Authority
+Host ◄─ final answer ─────────┘</p></pre><figcaption>Concept diagram</figcaption></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Iterative</th>
+<th>Recursive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Querying resolver follows referrals</td>
+<td>Contacted server resolves on behalf of client</td>
+</tr>
+<tr>
+<td>Reply</td>
+<td>Answer, error, or referral</td>
+<td>Final result or error when recursion is provided</td>
+</tr>
+<tr>
+<td>Typical usage</td>
+<td>Resolver to authoritative hierarchy</td>
+<td>Host to recursive resolver</td>
+</tr>
+<tr>
+<td>Load</td>
+<td>Authority answers only its part</td>
+<td>Recursive resolver performs extra work</td>
+</tr>
+</tbody>
+</table></div>
+<p>The course diagrams can illustrate recursion at every level. In normal public DNS operation, root and TLD servers do not offer recursive service to general clients. Distinguish a recursive <em>request</em> from the internal method the resolver uses.</p>
+<h3>Cache and time to live</h3>
+<p>A <strong class="term-highlight">cache</strong> stores previously learned DNS resource records. A resolver can answer a repeated question without contacting the entire hierarchy. Each cached record has a <strong class="term-highlight">time to live (TTL)</strong>, measured in seconds. TTL limits how long a cached record may be reused under the ordinary caching model.</p>
+<ul class="study-points">
+<li>When a resolver obtains an RR with TTL 3600 s, it may cache it for up to one hour.</li>
+<li>After 900 s, the remaining TTL is 2700 s. Returning the cached record does not reset its original expiry time.</li>
+<li>After expiry, the resolver normally obtains fresh data before reusing the mapping. A cached TLD or NS delegation can still be valid even when the final address has expired.</li>
+<li>A cached NXDOMAIN response can also reduce repeated queries for nonexistent names. Negative caching follows its own TTL rules.</li>
+</ul>
+<div id="CN2F01-theory"><div class="cn-math" role="math">TTL<sub>remaining</sub> = max(0, TTL<sub>original</sub> − elapsed time)</div></div>
+<div class="box eg" id="CN2EX01-theory"><p class="bt">Worked illustration · TTL and address migration</p><p>A resolver learns <code>www.example.com → 192.0.2.10</code> at 10:00 with TTL 3600 s. The authoritative server changes the address at 10:20. A client queries the same resolver at 10:45. What answer can it receive, and for how much longer?</p>
+<ol>
+<li>The resolver's original expiry is 10:00 + 3600 s = 11:00.</li>
+<li>The query arrives 45 minutes after caching. Elapsed time = 45 × 60 = 2700 s.</li>
+<li>Remaining TTL = 3600 − 2700 = 900 s.</li>
+<li>The resolver may still return 192.0.2.10. It has no automatic knowledge of the change.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> The old address can be served for another 900 s (15 minutes). After the cached record expires, a new lookup can obtain the new address.</p>
+</div>
+<p>To minimize disruption during a planned migration, reduce the TTL in advance. Wait for records cached with the previous long TTL to expire. Change the address. Restore the normal TTL after the migration. A TTL does not keep an existing TCP connection alive or force clients to close it. It controls DNS caching, not transport state.</p>
+<h3>DNS delay calculations</h3>
+<p>When the problem gives the round-trip times of serial DNS exchanges, add only the exchanges that actually occur. If a local cache supplies the answer, do not add root, TLD and authoritative exchanges. If the resolver has cached the delegation but not the address, start at the remaining authority. Ignore transmission and processing only when the question says they are negligible.</p>
+<div id="CN2F02-theory"><div class="cn-math" role="math">T<sub>DNS</sub> = RTT<sub>local</sub> + Σ RTT<sub>uncached</sub></div></div>
+<div class="box eg" id="CN2EX02-theory"><p class="bt">Worked illustration · Cold cache versus warm cache</p><p>The host-to-local-resolver RTT is 4 ms. The local resolver needs serial exchanges with root, TLD and authoritative servers with RTTs of 18 ms, 26 ms and 42 ms. Assume negligible processing and message transmission. Calculate cold-cache time, warm-cache time, and average time if 80% of queries are answered by the local cache.</p>
+<ol>
+<li>Cold cache: the host's local round trip contributes 4 ms. The resolver spends 18 + 26 + 42 = 86 ms on the three remote exchanges.</li>
+<li>Total cold-cache time = 4 + 86 = 90 ms.</li>
+<li>Warm cache: the local resolver answers immediately, so time = 4 ms.</li>
+<li>Expected time = 0.8 × 4 + 0.2 × 90 = 3.2 + 18 = 21.2 ms.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> Cold 90 ms; warm 4 ms; average 21.2 ms under the given hit-rate model.</p>
+</div>
+<div id="CN2F03-theory"><div class="cn-math" role="math">E[T] = hT<sub>hit</sub> + (1−h)T<sub>miss</sub></div></div>
+<h3>DNSSEC: authenticity, not privacy</h3>
+<p>Plain DNS does not cryptographically prove that a record came from the legitimate zone authority. An attacker who supplies forged data that a resolver accepts can poison its cache. <strong class="term-highlight">DNS Security Extensions (DNSSEC)</strong> add digital signatures to DNS data so a validating resolver can check the authenticity and integrity of signed records.</p>
+<figure class="cn-figure"><svg aria-label="Chain of trust (simplified)" role="img" viewbox="0 0 760 138"><defs><marker id="arrow-F1001" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F1001)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F1001)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F1001)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="42"><tspan dy="0" x="104.0">Configured root trust</tspan><tspan dy="19" x="104.0">anchor</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="42"><tspan dy="0" x="288.0">Validate signed</tspan><tspan dy="19" x="288.0">delegation DS</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="52"><tspan dy="0" x="472.0">Validate child DNSKEY</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="42"><tspan dy="0" x="656.0">Verify RRSIG over</tspan><tspan dy="19" x="656.0">record set</tspan></text></svg><figcaption>Chain of trust (simplified)</figcaption></figure>
+<p>The parent publishes a DS record that identifies a child's key. The child publishes DNSKEY records and signatures (RRSIG) for signed record sets. A validator follows the chain from its trust anchor and checks the relevant signatures. DNSSEC does not encrypt DNS queries or responses. DNS over TLS and DNS over HTTPS provide different protections for the transport of queries. DNSSEC also does not make a cached legitimate record instantly fresh after an IP change. The TTL and signature validity still matter.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Iterative queries return referrals; recursive queries request resolution on behalf of the client.</li>
+<li>A resolver can answer from cache or follow referrals. Root/TLD servers normally do not recurse for public clients.</li>
+<li>TTL is in seconds. Cache hits do not restart the original TTL.</li>
+<li>DNS time is the sum of necessary serial exchanges under the simplified RTT model.</li>
+<li>DNSSEC authenticates signed data and protects integrity. It does not provide confidentiality.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV02" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC02" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.3 · DNS resource records and message format" data-toc="s" id="CN2L03"><div class="track">Unit 2 · Lesson 03</div><h2>DNS resource records and message format</h2><p>The DNS hierarchy tells a resolver where to ask. <strong class="term-highlight">Resource records (RRs)</strong> tell the resolver what information is available. A DNS message transports the question and the resulting records.</p>
+<h3>Record types</h3>
+<p>The course uses the simplified tuple <code>(name, value, type, TTL)</code>. In the actual wire format, each RR also has a class, RDATA length and type-specific RDATA. The usual class is IN (Internet).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Name (owner)</th>
+<th>Value or RDATA</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Hostname</td>
+<td>32-bit IPv4 address</td>
+<td>IPv4 mapping</td>
+</tr>
+<tr>
+<td>AAAA</td>
+<td>Hostname</td>
+<td>128-bit IPv6 address</td>
+<td>IPv6 mapping</td>
+</tr>
+<tr>
+<td>NS</td>
+<td>Domain/zone</td>
+<td>Name of a name server</td>
+<td>Delegation and authority</td>
+</tr>
+<tr>
+<td>CNAME</td>
+<td>Alias hostname</td>
+<td>Canonical target name</td>
+<td>Host aliasing</td>
+</tr>
+<tr>
+<td>MX</td>
+<td>Mail domain</td>
+<td>Preference number and mail server name</td>
+<td>Mail delivery</td>
+</tr>
+<tr>
+<td>TXT</td>
+<td>Name</td>
+<td>Text strings</td>
+<td>Verification, SPF policies and other text data</td>
+</tr>
+<tr>
+<td>SOA</td>
+<td>Zone apex</td>
+<td>Primary name server, contact, serial, timers</td>
+<td>Zone administration</td>
+</tr>
+<tr>
+<td>PTR</td>
+<td>Reverse lookup name</td>
+<td>Hostname</td>
+<td>Reverse address mapping (supporting detail)</td>
+</tr>
+</tbody>
+</table></div>
+<p>MX preference uses smaller numbers first, when available. A CNAME maps to another name, not to an IP address. An NS target is a name, not an address. Resolve that name if needed. TXT records can publish SPF policies or DKIM public key data; they are not automatically proof of identity. A CNAME owner normally cannot have other ordinary data at the same name; DNSSEC-related records are exceptions.</p>
+<div class="box eg" id="CN2EX03-theory"><p class="bt">Worked illustration · Read a zone record set</p><p>Assume a zone publishes these illustrative records. Which IP will a browser use for <code>www.example.com</code>? Which mail server should an SMTP sender try first?</p>
+<pre><code class="language-text">www.example.com.    300 IN CNAME web1.example.com.
+web1.example.com.   600 IN A     192.0.2.20
+example.com.       1800 IN MX    10 mx1.example.com.
+example.com.       1800 IN MX    20 mx2.example.com.
+mx1.example.com.    600 IN A     192.0.2.30
+mx2.example.com.    600 IN A     192.0.2.31
+</code></pre>
+<ol>
+<li>Query the A record for <code>www.example.com</code>. The answer identifies a CNAME.</li>
+<li>Follow the CNAME to <code>web1.example.com</code>. Its A record supplies 192.0.2.20.</li>
+<li>For mail to <code>user@example.com</code>, query MX for <code>example.com</code>. Preference 10 is lower than 20.</li>
+<li>Resolve <code>mx1.example.com</code> to 192.0.2.30. Try the secondary mail server if appropriate when the primary is unavailable.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> Web address 192.0.2.20; preferred mail destination mx1.example.com (192.0.2.30).</p>
+</div>
+<h3>DNS message structure</h3>
+<p>A DNS query and reply use the same basic message format. A fixed 12-byte header comes before four variable-length sections. Each count is a count of entries, not the number of bytes in its section.</p>
+<figure class="cn-figure ascii"><pre>               16 bits                     16 bits
+       ┌──────────────────────┬──────────────────────┐
+       │ Identification       │ Flags                │
+       ├──────────────────────┼──────────────────────┤
+       │ QDCOUNT (questions)  │ ANCOUNT (answers)    │
+       ├──────────────────────┼──────────────────────┤
+       │ NSCOUNT (authority)  │ ARCOUNT (additional) │
+       ├──────────────────────┴──────────────────────┤
+       │ Questions (variable)                        │
+       ├─────────────────────────────────────────────┤
+       │ Answers (variable RRs)                      │
+       ├─────────────────────────────────────────────┤
+       │ Authority (variable RRs)                    │
+       ├─────────────────────────────────────────────┤
+       │ Additional (variable RRs)                   │
+       └─────────────────────────────────────────────┘
+       Fixed header = 6 × 16 bits = 96 bits = 12 bytes</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Header field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID (16 bits)</td>
+<td>Transaction identifier copied into the response so the requester can match it</td>
+</tr>
+<tr>
+<td>QR</td>
+<td>0 query, 1 response</td>
+</tr>
+<tr>
+<td>OPCODE</td>
+<td>Operation type, ordinary query is 0</td>
+</tr>
+<tr>
+<td>AA</td>
+<td>Authoritative answer flag</td>
+</tr>
+<tr>
+<td>TC</td>
+<td>Truncated message flag</td>
+</tr>
+<tr>
+<td>RD</td>
+<td>Recursion desired</td>
+</tr>
+<tr>
+<td>RA</td>
+<td>Recursion available</td>
+</tr>
+<tr>
+<td>RCODE</td>
+<td>Result code (e.g. 0 no error, 3 NXDOMAIN)</td>
+</tr>
+<tr>
+<td>QD/AN/NS/AR counts</td>
+<td>Number of entries in the four sections</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 16-bit flags field also includes reserved or extension-defined bits (such as AD and CD for DNSSEC). A question contains the queried name, type and class. An answer contains records that answer the question. Authority records can identify relevant authoritative servers or supply negative-answer information. Additional records can carry addresses or protocol extension data. A recursive cache answer is not automatically authoritative; AA identifies authority for that answer.</p>
+<p>DNS generally uses UDP port 53 for ordinary queries. It also supports TCP port 53. When a UDP reply is truncated, the client can retry over TCP. Zone transfers use TCP. Modern extensions allow larger UDP messages, but they do not remove the need to support TCP. Encrypted DNS transports have their own connection models.</p>
+<div id="CN2F04-theory"><div class="cn-math" role="math">Header size = 6 × 16 bits = 96 bits = 12 bytes</div></div>
+<div class="box eg" id="CN2EX04-theory"><p class="bt">Worked illustration · DNS packet length</p><p>A DNS message consists of a 12-byte header, a 21-byte question and two answer records of 16 bytes each. Assume no authority or additional records. It is sent as UDP over IPv4 with a 20-byte IPv4 header. Find the DNS size, UDP length and IP total length.</p>
+<ol>
+<li>DNS size = 12 + 21 + 2 × 16 = 65 bytes.</li>
+<li>UDP adds an 8-byte header. UDP length = 65 + 8 = 73 bytes.</li>
+<li>IPv4 adds 20 bytes. IP total length = 73 + 20 = 93 bytes.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> DNS 65 B; UDP 73 B; IPv4 datagram 93 B. Ethernet headers are not included. Actual RR length depends on the name encoding, compression and RDATA, so never assume a fixed RR size unless given.</p>
+</div>
+<h3>Registering and publishing a domain</h3>
+<p>Suppose a new company registers <code>networkutopia.example</code>. The parent zone needs delegation information before resolvers can find the company's authoritative servers. The company chooses authoritative server names and supplies the information required by the registry. The parent publishes NS records. If a server's name lies inside the child domain, the parent may also need glue address records to break a circular dependency. The child zone publishes its own SOA, NS, address and mail records. Registration is not the same as publishing an A record for every host.</p>
+<h3>Commands in the course</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dig www.example.com A</code></td>
+<td>Normal address lookup using the configured resolver</td>
+</tr>
+<tr>
+<td><code>dig @server www.example.com A</code></td>
+<td>Sends a query directly to a specified server</td>
+</tr>
+<tr>
+<td><code>dig +trace www.example.com</code></td>
+<td>Follows delegations from root toward authority</td>
+</tr>
+<tr>
+<td><code>dig example.com MX</code></td>
+<td>Queries mail exchange records</td>
+</tr>
+<tr>
+<td><code>nslookup www.example.com</code></td>
+<td>Basic lookup utility</td>
+</tr>
+<tr>
+<td><code>host www.example.com</code></td>
+<td>Compact name loo

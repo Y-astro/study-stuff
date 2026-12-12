@@ -1,0 +1,1608 @@
+ailability and implementation policy. A connection can send more than one segment even if the application called <code>sendall()</code> only once.</p>
+<h3>MSS versus MTU</h3>
+<p>The <strong class="term-highlight">maximum segment size (MSS)</strong> is a bound on TCP data bytes in a segment, not a bound on the complete TCP header plus payload. The <strong class="term-highlight">maximum transmission unit (MTU)</strong> in the relevant link model limits the complete IP datagram that can fit without fragmentation. To estimate the largest TCP payload fitting in one IP datagram, subtract both IP and TCP header sizes from the MTU.</p>
+<div id="CN2F34-theory"><div class="cn-math" role="math">MSS<sub>ideal</sub> = MTU − H<sub>IP</sub> − H<sub>TCP</sub></div></div>
+<p>For a 1500-byte MTU, a 20-byte IPv4 header and a 20-byte TCP header, the ideal payload is 1460 bytes. For a 40-byte IPv6 base header and a 20-byte TCP header, the corresponding payload is 1440 bytes. Additional options or IPv6 extension headers reduce the payload that fits in an individual datagram. The MSS option advertised in a SYN is a peer limit; the sender must also obey path MTU and actual header overhead.</p>
+<div class="box eg" id="CN2EX21-theory"><p class="bt">Worked illustration · Segment a file using MSS</p><p>An application writes 5000 bytes into a TCP connection. Assume the sender uses segments of MSS 1460 bytes except the final one. IPv4 and TCP headers are each 20 bytes for every data segment. Find the segment count, final payload and total transmitted IP bytes, ignoring ACKs and retransmissions.</p>
+<ol>
+<li>5000/1460=3.4247. Round up: four segments.</li>
+<li>First three carry 3×1460=4380 bytes. Final payload=5000−4380=620 bytes.</li>
+<li>Each data segment adds 40 bytes of IP+TCP headers. Four segments add 160 bytes.</li>
+<li>Total IP bytes=5000+160=5160 B. Efficiency=5000/5160×100%=96.90%.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> 4 segments; last payload 620 B; total IP bytes 5160 B; payload efficiency 96.90%. These segment sizes assume the stated segmentation policy, not a guarantee about every TCP implementation.</p>
+</div>
+<div id="CN2F35-theory"><div class="cn-math" role="math">n<sub>segments</sub> = ⌈<span class="frac"><span>F</span><span>MSS</span></span>⌉</div></div>
+<div id="CN2F36-theory"><div class="cn-math" role="math">L<sub>last</sub> = F − (n<sub>segments</sub> − 1)MSS</div></div>
+<h3>TCP header structure</h3>
+<figure class="cn-figure ascii"><pre>                           32 bits per row
+   ┌───────────────────────┬───────────────────────┐
+   │ Source port (16)      │ Destination port (16) │
+   ├───────────────────────┴───────────────────────┤
+   │ Sequence number (32)                          │
+   ├───────────────────────────────────────────────┤
+   │ Acknowledgment number (32)                    │
+   ├──────┬──────┬─────────┬───────────────────────┤
+   │DO 4  │Res 4 │Flags 8  │ Receive window (16)   │
+   ├──────┴──────┴─────────┼───────────────────────┤
+   │ Checksum (16)         │ Urgent pointer (16)   │
+   ├───────────────────────┴───────────────────────┤
+   │ Options + padding (if present)                │
+   ├───────────────────────────────────────────────┤
+   │ Application data (variable)                   │
+   └───────────────────────────────────────────────┘</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The course shows a 4-bit reserved area and eight named flags. Some extended TCP specifications define additional uses of reserved bits. For the standard course diagram, use the layout above. The minimum TCP header has five 32-bit words = 20 bytes. The maximum value of the four-bit data offset is 15, giving 60 bytes of header. Options and padding occupy up to 40 additional bytes in this basic format.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source/destination port</td>
+<td>Identify communicating transport endpoints</td>
+</tr>
+<tr>
+<td>Sequence number</td>
+<td>Number of the first data byte carried (or control sequence position)</td>
+</tr>
+<tr>
+<td>ACK number</td>
+<td>Next sequence number expected from the peer when ACK flag is set</td>
+</tr>
+<tr>
+<td>Data offset</td>
+<td>TCP header length in units of 32-bit words</td>
+</tr>
+<tr>
+<td>Reserved</td>
+<td>Reserved bits; normally set according to applicable protocol rules</td>
+</tr>
+<tr>
+<td>Flags</td>
+<td>Control functions including ACK, connection setup and termination</td>
+</tr>
+<tr>
+<td>Window</td>
+<td>Advertised receive window, 16-bit field before scaling</td>
+</tr>
+<tr>
+<td>Checksum</td>
+<td>One's-complement checksum over pseudo-header, header and data</td>
+</tr>
+<tr>
+<td>Urgent pointer</td>
+<td>Urgent data indication when URG is set</td>
+</tr>
+<tr>
+<td>Options</td>
+<td>Negotiated capabilities such as MSS, window scale, SACK and timestamps</td>
+</tr>
+</tbody>
+</table></div>
+<div id="CN2F37-theory"><div class="cn-math" role="math">H<sub>TCP</sub> = 4 × DataOffset bytes</div></div>
+<div id="CN2F38-theory"><div class="cn-math" role="math">H<sub>options</sub>+padding = H<sub>TCP</sub> − 20 bytes</div></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SYN</td>
+<td>Synchronize sequence numbers at connection establishment</td>
+</tr>
+<tr>
+<td>ACK</td>
+<td>Acknowledgment number is valid</td>
+</tr>
+<tr>
+<td>FIN</td>
+<td>Sender has no more stream data to send</td>
+</tr>
+<tr>
+<td>RST</td>
+<td>Reset/abort a connection or reject an invalid connection</td>
+</tr>
+<tr>
+<td>PSH</td>
+<td>Push indication, requesting prompt delivery behavior</td>
+</tr>
+<tr>
+<td>URG</td>
+<td>Urgent pointer is meaningful</td>
+</tr>
+<tr>
+<td>ECE</td>
+<td>ECN echo in conventional ECN signaling</td>
+</tr>
+<tr>
+<td>CWR</td>
+<td>Congestion window reduced indication in conventional ECN signaling</td>
+</tr>
+</tbody>
+</table></div>
+<p>Do not confuse ACK flag with the ACK number. The flag indicates whether the field is meaningful. An ACK may accompany application data. TCP headers normally carry ACK after connection establishment. SYN and FIN each consume one sequence position even if they carry no data; an ordinary pure ACK does not consume sequence space.</p>
+<div class="box eg" id="CN2EX22-theory"><p class="bt">Worked illustration · Decode TCP data offset and payload</p><p>An IPv4 datagram has total length 1000 B. IPv4 IHL is 6 and TCP data offset is 8. Find the IP header size, TCP header size, TCP options+padding bytes and TCP application payload.</p>
+<ol>
+<li>IPv4 IHL uses 32-bit words: H_IP=6×4=24 B.</li>
+<li>TCP data offset also uses 32-bit words: H_TCP=8×4=32 B.</li>
+<li>TCP options+padding=32−20=12 B.</li>
+<li>Payload=1000−24−32=944 B.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> IP header 24 B; TCP header 32 B; TCP options/padding 12 B; application data 944 B. Never subtract the raw field values 6 and 8 as if they were byte counts.</p>
+</div>
+<h3>TCP sequence numbers count bytes</h3>
+<p>Each direction of a TCP connection has a 32-bit sequence space. The sequence number of a normal data segment is the sequence number of its first byte. If the segment starts at sequence number s and contains L data bytes, it occupies sequence numbers s through s+L−1. The next contiguous byte has sequence number s+L. Values wrap modulo 2³². For ordinary small exam traces, use increasing integers unless wrap is explicitly involved.</p>
+<div id="CN2F39-theory"><div class="cn-math" role="math">Seq<sub>next</sub> = (Seq<sub>current</sub> + L<sub>data</sub> + I<sub>SYN</sub> + I<sub>FIN</sub>) mod 2<sup>32</sup></div></div>
+<p>Here I_SYN and I_FIN equal 1 when the respective flag consumes a sequence position, otherwise 0. For a normal data segment without SYN or FIN, the expression reduces to adding the number of data bytes.</p>
+<figure class="cn-figure ascii"><pre>Byte stream in one direction
+Seq=1000                     Seq=1500         Seq=1800
+[ 500 bytes: 1000...1499 ]   [ 300 bytes ]    [ next data ... ]
+Receiver ACK after first = 1500
+Receiver ACK after both  = 1800</pre><figcaption>Concept diagram</figcaption></figure>
+<p>TCP uses <strong class="term-highlight">cumulative acknowledgments</strong>. ACK=1800 means that all contiguous stream bytes up to 1799 have been received and the receiver expects 1800 next. It does not mean packet number 1800 arrived. TCP acknowledgment numbers refer to the other direction of the full-duplex stream. The sequence number and ACK number in one segment can therefore have completely different values.</p>
+<div class="box eg" id="CN2EX23-theory"><p class="bt">Worked illustration · Track a multi-segment byte stream</p><p>Host A sends three segments to B. First sequence number 1000; payloads 500, 700 and 300 bytes. All arrive in order. Find each segment's sequence number and B's cumulative ACK after each.</p>
+<ol>
+<li>Segment 1 starts at 1000, occupies 1000–1499. Next expected=1500, so ACK1500.</li>
+<li>Segment 2 starts at 1500, occupies 1500–2199. Next expected=2200, so ACK2200.</li>
+<li>Segment 3 starts at 2200, occupies 2200–2499. Next expected=2500, so ACK2500.</li>
+<li>Total useful data=500+700+300=1500 bytes. Final ACK−initial Seq=2500−1000=1500.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> Sequences 1000,1500,2200; ACKs 1500,2200,2500 if B acknowledges after every segment. Delayed ACK can combine these responses without changing the cumulative meaning.</p>
+</div>
+<div class="box eg" id="CN2EX24-theory"><p class="bt">Worked illustration · Full-duplex Telnet echo from the course</p><p>A expects the next byte from B at 79. B expects the next byte from A at 42. A sends the single character C. B echoes it. Find the sequence and acknowledgment values for all three messages, assuming no unrelated data.</p>
+<ol>
+<li>A→B: Seq=42, ACK=79, payload='C' (1 byte). B now expects byte 43 from A.</li>
+<li>B→A: Seq=79, ACK=43, payload='C' (1 byte). A now expects byte 80 from B.</li>
+<li>A→B: pure ACK, Seq=43, ACK=80, payload length zero. A's sequence position stays 43.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> (42,79), (79,43), (43,80). The ACK and sequence fields describe opposite directions. A pure ACK does not advance the sequence number.</p>
+</div>
+<figure class="cn-figure"><svg aria-label="Full-duplex echo (independent byte streams)" role="img" viewbox="0 0 760 299"><defs><marker id="ar-S1012" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Host A</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="284"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Host B</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="284"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">Seq 42, ACK 79, data C</text><line marker-end="url(#ar-S1012)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">Seq 79, ACK 43, data C</text><line marker-end="url(#ar-S1012)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Seq 43, ACK 80, no data</text><line marker-end="url(#ar-S1012)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line></svg><figcaption>Full-duplex echo (independent byte streams) · time flows down</figcaption></figure>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>TCP is point-to-point, full duplex, connection-oriented and provides an ordered byte stream.</li>
+<li>MSS counts payload bytes; MTU limits IP packet size in the usual link model.</li>
+<li>TCP header is 20–60 bytes in the standard format; data offset is measured in 32-bit words.</li>
+<li>Sequence numbers count bytes, not segments. ACK is the next expected byte.</li>
+<li>SYN and FIN consume one sequence position; a pure ACK consumes none.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV15" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC15" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.16 · TCP reliability, ACK generation, RTT estimation and retransmission" data-toc="s" id="CN2L16"><div class="track">Unit 2 · Lesson 16</div><h2>TCP reliability, ACK generation, RTT estimation and retransmission</h2><p>TCP must recover data lost by IP. It must also avoid retransmitting too aggressively, because a delayed packet is not necessarily lost. TCP combines cumulative byte ACKs, checksums, timers and retransmission. The standard textbook sender tracks the earliest unacknowledged data. Modern implementations include additional recovery algorithms; the following explains the course's model.</p>
+<h3>Sender and receiver actions</h3>
+<p>The sender receives data from the application, creates a segment with a sequence number, and passes it to IP when sending is permitted. It keeps unacknowledged data in its send buffer. It starts a retransmission timer when needed. When a cumulative ACK acknowledges new bytes, it frees acknowledged data and updates the oldest outstanding position. If outstanding data remains, it manages the timer for the earliest unacknowledged data. When the timer expires, it retransmits the earliest unacknowledged segment (in the simplified course model) and restarts the timer.</p>
+<p>The receiver checks the TCP checksum and sequence information. It delivers contiguous data to the application, buffers valid out-of-order data if the implementation supports it, and sends acknowledgments. An ACK does not mean the receiving application has read the data. It means TCP has accepted the contiguous bytes into its receive state.</p>
+<h3>ACK generation rules in the course</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arrival event</th>
+<th>Typical textbook receiver action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In-order segment, previous data already ACKed</td>
+<td>May delay ACK briefly (up to 500 ms in course model); send if no next segment arrives</td>
+</tr>
+<tr>
+<td>In-order segment while delayed ACK is pending</td>
+<td>Immediately send cumulative ACK covering both segments</td>
+</tr>
+<tr>
+<td>Out-of-order segment with a gap</td>
+<td>Immediately send duplicate ACK indicating next expected byte</td>
+</tr>
+<tr>
+<td>Segment fills all or part of a gap</td>
+<td>Prompt ACK, especially if it starts at lower edge of gap</td>
+</tr>
+</tbody>
+</table></div>
+<p>The course uses the standard delayed-ACK teaching rule. Actual ACK timing can differ by implementation. Delayed ACK reduces ACK traffic, but must not delay progress excessively. A <strong class="term-highlight">duplicate ACK</strong> repeats the same cumulative acknowledgment number when no new contiguous data can be acknowledged. The receiver may have accepted new out-of-order data even though its cumulative ACK does not advance.</p>
+<h3>Fast retransmit</h3>
+<p>If the sender receives three duplicate ACKs for the same cumulative acknowledgment, it infers that a segment is likely missing. Later segments have reached the receiver, but the missing earlier segment prevents the receiver from advancing its cumulative ACK. The sender can retransmit the missing segment without waiting for the timeout. This is called <strong class="term-highlight">fast retransmit</strong>. Reordering can also cause duplicate ACKs, so the inference is not absolute proof of loss.</p>
+<figure class="cn-figure ascii"><pre>Sender A                                  Receiver B
+ Seq=1000, Len=500 ────────────────────► accept; ACK1500
+ Seq=1500, Len=500 ───── X                 missing bytes 1500..1999
+ Seq=2000, Len=500 ────────────────────► buffer; dup ACK1500 #1
+ Seq=2500, Len=500 ────────────────────► buffer; dup ACK1500 #2
+ Seq=3000, Len=500 ────────────────────► buffer; dup ACK1500 #3
+        ◄────────────────────────────── repeated ACK1500
+ retransmit Seq=1500, Len=500 ─────────► gap filled; ACK3500</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Assume the receiver buffers the three out-of-order segments. Once bytes 1500–1999 arrive, the contiguous received stream extends through byte 3499. ACK3500 acknowledges the complete range. If the receiver discarded the out-of-order segments instead, ACK would advance only over what it retained. The course leaves out-of-order buffering to implementation choice; numerical questions should state the assumption.</p>
+<p>Three duplicate ACKs means three additional repetitions after the original ACK. Do not count three total occurrences as three duplicates. In the diagram there are four ACK1500 messages in total: one original and three duplicates. Optional TCP SACK information can report blocks of received out-of-order data, helping the sender choose retransmissions. Cumulative ACK numbering still remains the main ACK field.</p>
+<div class="box eg" id="CN2EX25-theory"><p class="bt">Worked illustration · Recover a missing TCP segment</p><p>A sends five 200-byte segments starting at sequence 5000. Segment 2 is lost on the first attempt. All later segments reach B, which buffers out-of-order bytes. Assume B sends an immediate ACK for each arrival and no ACK loss. Find the ACK trace, fast retransmit point and ACK after recovery.</p>
+<ol>
+<li>Segment starts: 5000,5200,5400,5600,5800. First segment contains 5000–5199; B sends ACK5200.</li>
+<li>Segment starting 5200 is lost. B still expects 5200.</li>
+<li>Arrivals 5400,5600,5800 each produce duplicate ACK5200, numbered #1,#2,#3.</li>
+<li>A receives duplicate #3 and fast retransmits Seq5200, length 200.</li>
+<li>B can now deliver bytes through 5999 because it buffered the later data. It sends cumulative ACK6000.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> ACK trace 5200,5200,5200,5200,6000; fast retransmit after the third duplicate ACK, before timeout if these ACKs arrive in time. Total data transmissions=6 for five original segments and one retransmission.</p>
+</div>
+<h3>RTT measurement: why averaging is needed</h3>
+<p>A packet's round trip includes propagation, serialization, processing and queueing. Queueing changes with network load. A single sample may be unusually small or large. If the sender sets its timeout equal to the last sample, normal variation can trigger unnecessary retransmissions. If the timeout is too large, the sender waits a long time to repair actual loss.</p>
+<p><strong class="term-highlight">SampleRTT</strong> is a measured interval from transmitting a segment until receiving an acknowledgment for it. TCP avoids using ambiguous samples from retransmitted segments in the basic algorithm. An ACK after retransmission could correspond to either the original segment or the retransmitted copy. This is the principle behind Karn's algorithm, with timestamp-based mechanisms providing additional possibilities.</p>
+<p><strong class="term-highlight">EstimatedRTT</strong> smooths measurements with an exponentially weighted moving average (EWMA). The new sample gets weight α; the previous estimate gets weight 1−α. The textbook value α=0.125 emphasizes the history more strongly than a single new sample. Older samples contribute progressively less through repeated multiplication by 1−α.</p>
+<div id="CN2F40-theory"><div class="cn-math" role="math">E<sub>new</sub> = (1−α)E<sub>old</sub> + αS</div></div>
+<p>The course defines <strong class="term-highlight">DevRTT</strong> as a smoothed absolute deviation between a new sample and the updated estimate. It estimates variability, not the mathematical variance or standard deviation. The usual textbook value β=0.25. The timeout equals the estimated RTT plus a safety margin of four deviations.</p>
+<div id="CN2F41-theory"><div class="cn-math" role="math">D<sub>new</sub> = (1−β)D<sub>old</sub> + β|S − E<sub>new</sub>|</div></div>
+<div id="CN2F42-theory"><div class="cn-math" role="math">TimeoutInterval = E<sub>new</sub> + 4D_new</div></div>
+<p>Variables: S=SampleRTT, E=EstimatedRTT, D=DevRTT. All must use the same time unit. α and β are dimensionless. Use the <strong class="term-highlight">updated</strong> EstimatedRTT in the deviation step for the course's displayed equations. An important protocol specification distinction: the RFC 6298 update order calculates RTTVAR using the previous SRTT, before updating SRTT, and includes clock granularity, initialization, bounds and backoff. Use the equation and update order stated by the question; do not silently mix them.</p>
+<div class="box eg" id="CN2EX26-theory"><p class="bt">Worked illustration · One RTT update using course convention</p><p>Old EstimatedRTT=100 ms, old DevRTT=20 ms, new SampleRTT=140 ms, α=0.125, β=0.25. Calculate the new estimate, deviation and timeout.</p>
+<ol>
+<li>New estimate=(0.875×100)+(0.125×140)=87.5+17.5=105 ms.</li>
+<li>Absolute deviation=|140−105|=35 ms.</li>
+<li>New DevRTT=(0.75×20)+(0.25×35)=15+8.75=23.75 ms.</li>
+<li>Timeout=105+4×23.75=105+95=200 ms.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> EstimatedRTT=105 ms; DevRTT=23.75 ms; timeout=200 ms. With the RFC-style previous-estimate deviation instead, D=25 ms and the unbounded raw RTO would be 205 ms (before applying other RFC rules).</p>
+</div>
+<div class="box eg" id="CN2EX27-theory"><p class="bt">Worked illustration · Consecutive RTT samples</p><p>Initial EstimatedRTT=100 ms, DevRTT=10 ms. Samples arrive in order: 120 ms, 80 ms, 160 ms. Use α=0.125 and β=0.25 with the course's updated-estimate deviation rule. Compute all three timeout intervals without rounding intermediate values.</p>
+<ol>
+<li>Sample 120: E₁=0.875×100+0.125×120=102.5 ms. D₁=0.75×10+0.25×|120−102.5|=7.5+4.375=11.875 ms. Timeout₁=102.5+47.5=150 ms.</li>
+<li>Sample 80: E₂=0.875×102.5+0.125×80=99.6875 ms. D₂=0.75×11.875+0.25×|80−99.6875|=8.90625+4.921875=13.828125 ms. Timeout₂=99.6875+55.3125=155 ms.</li>
+<li>Sample 160: E₃=0.875×99.6875+0.125×160=107.2265625 ms. D₃=0.75×13.828125+0.25×|160−107.2265625|=23.564453125 ms. Timeout₃=107.2265625+94.2578125=201.484375 ms.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> Timeouts 150 ms, 155 ms and 201.484375 ms. Even though the second sample is smaller, the timeout increases because variation increases. Reuse the newly calculated E and D as the old values at the next iteration.</p>
+</div>
+<h3>Timeout initialization, backoff and ambiguity</h3>
+<p>For a problem that explicitly uses the standard RFC-style calculation, the first measured RTT R initializes SRTT=R and RTTVAR=R/2. The raw RTO is SRTT+max(G,4RTTVAR), where G denotes clock granularity. Subsequent updates use the previous SRTT in the absolute deviation calculation. The RFC recommends rounding RTO up to at least one second when the calculated value is lower; real implementations can have different timer policies. The course's raw numerical formula generally omits these bounds. State which model is being used.</p>
+<div id="CN2F43-theory"><div class="cn-math" role="math">RTO<sub>raw</sub> = SRTT + max(G, 4RTTVAR)</div></div>
+<p>On retransmission timeout, TCP can exponentially back off its retransmission timeout (typically doubling it within configured limits). This avoids repeated rapid transmissions into a path that may be experiencing severe delay or failure. Congestion-window reduction after loss is a separate mechanism and belongs to Unit 3. Do not confuse timeout backoff with exponential slow start.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>TCP acknowledges contiguous bytes. Out-of-order arrivals can generate duplicate ACKs without advancing the ACK number.</li>
+<li>Three duplicate ACKs can trigger fast retransmit; count three repeats in addition to the original.</li>
+<li>Receiver buffering determines how far the cumulative ACK advances after filling a gap.</li>
+<li>SampleRTT is a measured interval; EstimatedRTT and DevRTT are EWMAs; timeout adds a variability margin.</li>
+<li>Use the course's update order unless the problem explicitly requests RFC-style calculations. Avoid ambiguous retransmission samples.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV16" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC16" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.17 · TCP flow control and receive window" data-toc="s" id="CN2L17"><div class="track">Unit 2 · Lesson 17</div><h2>TCP flow control and receive window</h2><p>A fast sender can produce data more quickly than a slow receiving application can consume it. Even when the network is uncongested, the receiver has finite memory. If the sender continues sending without considering receiver capacity, the receiver can run out of buffer space. <strong class="term-highlight">Flow control</strong> prevents a sender from overwhelming the receiving transport endpoint.</p>
+<h3>Receive buffer and advertised window</h3>
+<p>TCP allocates a receive buffer for each connection. Network arrivals place data in that buffer. The receiving application removes data by reading from the socket. A TCP ACK can be sent before the application reads the acknowledged bytes. Thus two quantities differ: bytes accepted by TCP and bytes consumed by the application.</p>
+<figure class="cn-figure ascii"><pre>Incoming segments ──► [ TCP receive buffer ] ──► application read()
+                       | occupied |  free  |
+                       &lt;---- RcvBuffer ----&gt;
+                                     &lt;rwnd&gt;
+ Receiver advertises free space in TCP window field</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Define RcvBuffer as the receive buffer capacity in bytes. LastByteRcvd is the last received byte index in the simplified contiguous model. LastByteRead is the last byte index consumed by the receiving application. Their difference gives the amount of received but unread data. The free buffer space is the <strong class="term-highlight">receive window (rwnd)</strong>.</p>
+<div id="CN2F44-theory"><div class="cn-math" role="math">B<sub>occupied</sub> = LastByteRcvd − LastByteRead</div></div>
+<div id="CN2F45-theory"><div class="cn-math" role="math">rwnd = RcvBuffer − (LastByteRcvd − LastByteRead)</div></div>
+<p>The receiver must not accept more buffered data than it can store. The simplified formula assumes contiguous received bytes and uses the course's inclusive last-byte variables. Real TCP also accounts for out-of-order buffering, the advertised right window edge, window updates and implementation details. Do not infer actual free memory merely from the largest sequence number seen when there are holes.</p>
+<h3>Sender-side restriction</h3>
+<p>The sender keeps track of LastByteSent and LastByteAcked in the same logical sequence space. Their difference is the number of outstanding bytes in the simple contiguous model. The sender limits that amount to the receiver's advertised window. If part of the window is already occupied by in-flight bytes, only the remaining credit is available for new data.</p>
+<div id="CN2F46-theory"><div class="cn-math" role="math">B<sub>inflight</sub> = LastByteSent − LastByteAcked</div></div>
+<div id="CN2F47-theory"><div class="cn-math" role="math">B<sub>inflight</sub> ≤ rwnd</div></div>
+<div id="CN2F48-theory"><div class="cn-math" role="math">B<sub>new,max</sub> = max(0, rwnd − B<sub>inflight</sub>)</div></div>
+<p>In TCP, congestion control can also restrict the allowed amount of outstanding data. The usual introductory combined rule is flight size bounded by min(rwnd,cwnd), where cwnd is the congestion window. Congestion control protects the network; flow control protects the receiver. A sender can have plenty of receiver buffer space but a small congestion window, or a large congestion window but no receive space.</p>
+<div id="CN2F49-theory"><div class="cn-math" role="math">W<sub>effective</sub> = min(rwnd, cwnd)</div></div>
+<div id="CN2F50-theory"><div class="cn-math" role="math">B<sub>new,max</sub> = max(0, W<sub>effective</sub> − B<sub>inflight</sub>)</div></div>
+<div class="box eg" id="CN2EX28-theory"><p class="bt">Worked illustration · Calculate rwnd and new send credit</p><p>Receiver buffer capacity=8000 bytes. LastByteRcvd=12500 and LastByteRead=8500. At the sender, LastByteSent=13000 and LastByteAcked=12500. Assume a consistent view of the advertised window, no out-of-order gaps, and no congestion limit. Calculate occupied receiver bytes, advertised rwnd, in-flight bytes and additional bytes that can be sent.</p>
+<ol>
+<li>Occupancy=12500−8500=4000 B.</li>
+<li>rwnd=8000−4000=4000 B.</li>
+<li>Outstanding bytes=13000−12500=500 B.</li>
+<li>New credit=4000−500=3500 B.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> Occupancy 4000 B, rwnd 4000 B, in flight 500 B, additional send credit 3500 B. If cwnd were only 2000 B, effective window=min(4000,2000)=2000 B and credit would instead be 1500 B.</p>
+</div>
+<h3>Window edges in terms of ACK numbers</h3>
+<p>The cumulative ACK number is the next expected byte. If ACK=A and advertised window W is measured in bytes, the advertised range extends from A up to A+W−1 (when W&gt;0, ignoring wrapping and implementation edge rules). The exclusive right edge is A+W. A new segment starting at sequence s and carrying L bytes must fit within the permitted range under the simplified model.</p>
+<div id="CN2F51-theory"><div class="cn-math" role="math">RightEdge<sub>exclusive</sub> = ACK + rwnd</div></div>
+<div class="box eg" id="CN2EX29-theory"><p class="bt">Worked illustration · Determine the permissible sequence range</p><p>A receiver sends ACK=5000 with rwnd=3000 bytes. The sender's next new data begins at sequence 6200. The congestion window does not constrain sending. What is the maximum amount of new data the sender can transmit without advancing the advertised window?</p>
+<ol>
+<li>Advertised range is 5000 through 7999. Exclusive right edge=5000+3000=8000.</li>
+<li>Bytes 5000 through 6199 are already outstanding in this simplified trace, totaling 1200 B.</li>
+<li>Remaining allowed bytes=8000−6200=1800 B.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> 1800 B, starting at 6200 and ending at 7999. The next new byte would be 8000, outside the advertised window until it changes.</p>
+</div>
+<h3>Zero window and persistence</h3>
+<p>The receiver can advertise rwnd=0 when its receive buffer is full. The sender stops transmitting ordinary new data beyond the advertised window. Later, the receiving application reads data. TCP can advertise a nonzero window to resume sending. But a pure window-update message can be lost. If the sender waits forever for that update and the receiver waits for new data, the connection can stall.</p>
+<p>TCP uses a persist mechanism and zero-window probes to obtain updated window information. A probe causes the receiver to respond with its current acknowledgment and receive window. The probe does not mean the sender may ignore the advertised window and continue normal data transfer. When space becomes available and the sender learns the updated window, normal sending can resume.</p>
+<figure class="cn-figure"><svg aria-label="Zero-window scenario" role="img" viewbox="0 0 760 559"><defs><marker id="ar-S1013" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">TCP sender</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="544"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">TCP receiver</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="544"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">Data fills receive buffer</text><line marker-end="url(#ar-S1013)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">ACK, advertised window 0</text><line marker-end="url(#ar-S1013)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Sender pauses ordinary new data</text><line marker-end="url(#ar-S1013)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">Application reads data; window update lost</text><line marker-end="url(#ar-S1013)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="342">Persist probe</text><line marker-end="url(#ar-S1013)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="350" y2="350"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="407">ACK with nonzero receive window</text><line marker-end="url(#ar-S1013)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="415" y2="415"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="472">Resume permitted new data</text><line marker-end="url(#ar-S1013)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="480" y2="480"></line></svg><figcaption>Zero-window scenario · time flows down</figcaption></figure>
+<h3>Window field size and scaling</h3>
+<p>The unscaled TCP receive-window field has 16 bits. Its largest field value is 65535. A high-bandwidth, high-RTT path may need much more data in flight to use its capacity. TCP window scaling can be negotiated during the handshake. A scale shift s means the advertised field is multiplied by 2ˢ for applicable non-SYN segments. Each direction negotiates its own factor; the unscaled window values in SYN segments are not interpreted using scaling.</p>
+<div id="CN2F52-theory"><div class="cn-math" role="math">rwnd<sub>scaled</sub> = WindowField × 2<sup>s</sup></div></div>
+<p>The standard window scale option permits a maximum shift of 14. A large scaled window does not guarantee that the sender has enough congestion-window capacity, buffer memory or application data to use it.</p>
+<h3>Window-limited throughput</h3>
+<p>If a flow can have at most W bytes outstanding and each byte takes approximately one RTT to be acknowledged, a simple large-transfer bound on useful throughput is W/RTT bytes/s. Convert to bits/s if comparing with a link rate R. The physical path capacity and other bottlenecks can impose a smaller rate. This is a window model, not an exact prediction of TCP throughput under loss, startup, delayed ACKs or changing RTT.</p>
+<div id="CN2F53-theory"><div class="cn-math" role="math">T<sub>bits</sub> ≲ min(R, <span class="frac"><span>8W</span><span>RTT</span></span>)</div></div>
+<div id="CN2F54-theory"><div class="cn-math" role="math">W<sub>required</sub> ≈ ⌈<span class="frac"><span>R × RTT</span><span>8</span></span>⌉ bytes</div></div>
+<div class="box eg" id="CN2EX30-theory"><p class="bt">Worked illustration · Bandwidth-delay product and scaling</p><p>A path has capacity 100 Mbps and RTT=80 ms. Assume the sender is always backlogged, congestion is absent, and window size is the only transport limit. Find the required outstanding bytes for full utilization and the throughput bound with an unscaled 65535-byte window. What is the minimum scale shift that can represent the required window?</p>
+<ol>
+<li>R×RTT=100×10⁶×0.08=8,000,000 bits. Required window=8,000,000/8=1,000,000 B.</li>
+<li>Unscaled throughput bound=8×65535/0.08=6,553,500 bit/s≈6.55 Mbps.</li>
+<li>Need 65535×2ˢ≥1,000,000. s=3 gives 524,280 B, too small. s=4 gives 1,048,560 B, enough.</li>
+<li>With shift 4, a raw field of 62,500 represents 62,500×16=1,000,000 B.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> Required window 1,000,000 B; unscaled bound 6.55 Mbps; minimum shift 4. This is an ideal capacity calculation, not a promise of measured throughput.</p>
+</div>
+<h3>Flow control versus congestion control</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Flow control</th>
+<th>Congestion control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Protected resource</td>
+<td>Receiver buffer</td>
+<td>Shared network links and queues</td>
+</tr>
+<tr>
+<td>Main TCP variable</td>
+<td>rwnd</td>
+<td>cwnd</td>
+</tr>
+<tr>
+<td>Primary signal</td>
+<td>Receiver-advertised window</td>
+<td>Network loss, ECN or delay depending on algorithm</td>
+</tr>
+<tr>
+<td>Reason to reduce sending</td>
+<td>Receiver cannot accept more</td>
+<td>Network may be overloaded</td>
+</tr>
+<tr>
+<td>Syllabus location</td>
+<td>Unit 2</td>
+<td>Unit 3</td>
+</tr>
+</tbody>
+</table></div>
+<p>The sender must satisfy both limitations at the same time. A zero receive window can halt normal sending even on an empty network. A small congestion window can restrict sending even if the receiver advertises a huge window.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Flow control prevents receiver-buffer overflow, not router congestion.</li>
+<li>rwnd equals free capacity in the simplified contiguous-buffer model. ACKed does not mean application-read.</li>
+<li>In-flight bytes use LastByteSent−LastByteAcked. Subtract outstanding bytes from the effective window to find new credit.</li>
+<li>Zero-window persistence prevents indefinite waiting for a lost window update.</li>
+<li>Window scaling expands the representable receive window. Ideal window-limited throughput is approximately 8W/RTT bit/s.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV17" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC17" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U2.18 · TCP connection management: establishment and termination" data-toc="s" id="CN2L18"><div class="track">Unit 2 · Lesson 18</div><h2>TCP connection management: establishment and termination</h2><p>TCP requires shared connection state before the ordinary byte stream begins. Each endpoint must know that the other endpoint is prepared to communicate and must learn the other endpoint's initial sequence number. A <strong class="term-highlight">three-way handshake</strong> establishes this state. A graceful termination later closes both directions of the stream.</p>
+<h3>Why three messages are needed</h3>
+<p>Suppose A wants to open a TCP connection to B. A selects an initial sequence number x. B selects its own initial sequence number y. A must learn y, and B must learn x. Both endpoints must also confirm that the other endpoint received the corresponding sequence information. A two-message exchange cannot give B final confirmation that A received B's initial sequence number.</p>
+<figure class="cn-figure ascii"><pre>Client A (active open)                  Server B (passive open)
+CLOSED                                  LISTEN
+    │ SYN=1, Seq=x ──────────────────► │ SYN_RECEIVED
+SYN_SENT                                │
+    │ ◄──────── SYN=1, ACK=1, Seq=y, ACK=x+1
+    │ ACK=1, Seq=x+1, ACK=y+1 ───────► │ ESTABLISHED
+ESTABLISHED                             ESTABLISHED</pre><figcaption>Concept diagram</figcaption></figure>
+<h4>Step 1: SYN</h4>
+<p>The client sends a segment with SYN=1 and sequence number x. In the ordinary active-open example, ACK is not set. The segment can advertise options such as MSS, window scale and SACK permission. The client enters SYN_SENT and waits for a suitable response.</p>
+<h4>Step 2: SYN-ACK</h4>
+<p>The listening server receives the SYN. It creates state for the connection (or uses another mechanism to defer allocation), chooses its initial sequence number y, and sends a segment with SYN=1 and ACK=1. The ACK value is x+1 because the client's SYN consumes one sequence position. The server enters SYN_RECEIVED in the ordinary state model.</p>
+<h4>Step 3: ACK</h4>
+<p>The client receives the SYN-ACK, validates its acknowledgment, and sends ACK=y+1. The client's sequence number is x+1 for an ordinary no-data handshake. The final ACK does not itself consume sequence space. The client is established and the server enters ESTABLISHED when it receives the valid final ACK. The third segment can carry client data under the ordinary TCP model; the first two segments usually do not in introductory problems. Extensions such as TCP Fast Open can change this simplified picture.</p>
+<div class="box eg" id="CN2EX31-theory"><p class="bt">Worked illustration · Handshake sequence calculation</p><p>Client initial sequence x=7000, server initial sequence y=9000. No data in the handshake. Then the client sends 600 bytes and the server replies with 100 bytes while acknowledging the client. Determine all sequence and ACK numbers.</p>
+<ol>
+<li>Client SYN: Seq=7000, SYN=1, ACK flag clear. Client next Seq=7001.</li>
+<li>Server SYN-ACK: Seq=9000, ACK=7001, SYN and ACK set. Server next Seq=9001.</li>
+<li>Client final ACK: Seq=7001, ACK=9001, zero data. Client next Seq remains 7001.</li>
+<li>Client data: Seq=7001, ACK=9001, length=600. Last data byte=7600. Server expects 7601.</li>
+<li>Server reply: Seq=9001, ACK=7601, length=100. Last server byte=9100. Client expects 9101.</li>
+<li>Client acknowledges reply: Seq=7601, ACK=9101, length=0.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> Handshake pairs (7000, not valid), (9000,7001), (7001,9001); data/reply pairs (7001,9001), (9001,7601); final ACK pair (7601,9101).</p>
+</div>
+<h3>Timing of connection setup</h3>
+<p>In the basic textbook timing model, the client sends a SYN at time zero and receives SYN-ACK after one RTT. It can then transmit the final ACK and ordinary request data. The server receives the final ACK after an additional one-way propagation interval. For a simple request-response model, the client receives the first response after roughly two RTTs from the initial SYN, ignoring serialization, processing and TLS. Do not interpret one RTT as the time until both ends have seen the final ACK. It is the approximate delay until the client can proceed after receiving SYN-ACK.</p>
+<div id="CN2F55-theory"><div class="cn-math" role="math">T<sub>setup,client</sub> ≈ RTT</div></div>
+<div id="CN2F56-theory"><div class="cn-math" role="math">T<sub>first</sub>_response ≈ 2RTT + d<sub>response,trans</sub></div></div>
+<p>The second expression assumes a fresh connection, request sent with or immediately after final ACK, negligible request serialization, and a response sent promptly. DNS lookup and TLS, if required, contribute additional time according to their models from Unit 1. Closing delay is not part of object arrival time unless the question asks for complete connection lifetime.</p>
+<h3>What if a handshake message is lost?</h3>
+<p>A lost SYN causes the client to wait and retransmit according to its setup timer. A lost SYN-ACK can cause the server to retransmit it, and the client may retransmit its SYN. A lost third ACK leaves the server waiting for confirmation; a retransmitted SYN-ACK can prompt another ACK. Subsequent valid client data can also carry the necessary ACK. The two endpoints do not enter all states at exactly the same instant. Timeouts and retransmission handle uncertainty.</p>
+<p>If no process listens on the destination port, the destination TCP stack can respond with RST. A firewall might instead drop packets, resulting in a timeout. Connection refusal and silent loss are different observations. A connection handshake provides synchronization; it does not authenticate the identity of a human user or encrypt the stream. TLS or SSH can provide security above TCP.</p>
+<h3>Graceful close: two independent directions</h3>
+<p>TCP is full duplex. Closing the sending direction on A does not immediately close the sending direction on B. Each endpoint sends a <strong class="term-highlight">FIN</strong> to announce it has no more data to transmit in that direction. The peer acknowledges the FIN, and can continue sending its own remaining data before sending its own FIN. A common orderly close uses four segments, although ACK and FIN can be combined or both endpoints can close simultaneously.</p>
+<figure class="cn-figure ascii"><pre>Active closer A                             Passive closer B
+ESTABLISHED                                 ESTABLISHED
+    │ FIN, Seq=u ─────────────────────────► │ CLOSE_WAIT
+FIN_WAIT_1                                   │ may still send data
+    │ ◄────────────────────── ACK=u+1 ───── │
+FIN_WAIT_2                                   │
+    │ ◄──────────────────── FIN, Seq=v ───── │ LAST_ACK
+    │ ACK=v+1 ────────────────────────────► │ CLOSED
+TIME_WAIT                                    │
+    │ wait for 2 × MSL (conceptual model)    │
+CLOSED                                       │</pre><figcaption>Concept diagram</figcaption></figure>
+<p>FIN consumes one sequence position. If a segment contains both data and FIN, the FIN follows the final data byte in sequence space. An ACK of FIN therefore advances past the data and one additional position. A pure ACK still consumes no new sequence position.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLOSED</td>
+<td>No active connection state in the model</td>
+</tr>
+<tr>
+<td>LISTEN</td>
+<td>Passive endpoint awaits connections</td>
+</tr>
+<tr>
+<td>SYN_SENT</td>
+<td>Active opener sent SYN</td>
+</tr>
+<tr>
+<td>SYN_RECEIVED</td>
+<td>SYN received; handshake completion pending</td>
+</tr>
+<tr>
+<td>ESTABLISHED</td>
+<td>Ordinary bidirectional data transfer</td>
+</tr>
+<tr>
+<td>FIN_WAIT_1</td>
+<td>Active closer sent FIN, waiting for acknowledgment and/or peer FIN</td>
+</tr>
+<tr>
+<td>FIN_WAIT_2</td>
+<td>Own FIN acknowledged, waiting for peer FIN</td>
+</tr>
+<tr>
+<td>CLOSE_WAIT</td>
+<td>Peer FIN received and ACKed; local application has not yet finished sending</td>
+</tr>
+<tr>
+<td>LAST_ACK</td>
+<td>Passive closer sent its FIN, waiting for its ACK</td>
+</tr>
+<tr>
+<td>CLOSING</td>
+<td>Both sides have sent FIN before own FIN acknowledgment in simultaneous-close path</td>
+</tr>
+<tr>
+<td>TIME_WAIT</td>
+<td>Endpoint retains state after sending final ACK</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Why TIME_WAIT exists</h3>
+<p>The final ACK can be lost. If the active closer removed its connection state immediately, it might not respond correctly to a retransmitted FIN. TIME_WAIT allows the endpoint to acknowledge that FIN again. It also helps prevent stale segments from an earlier connection being mistaken for data in a later connection that reuses the same tuple. The textbook duration is 2×MSL (maximum segment lifetime). Actual timeout policies vary. MSL is not the same thing as RTT or retransmission timeout.</p>
+<div id="CN2F57-theory"><div class="cn-math" role="math">T<sub>TIMEWAIT</sub> = 2 × MSL</div></div>
+<div class="box eg" id="CN2EX32-theory"><p class="bt">Worked illustration · Close a connection with data and FIN</p><p>A's next sequence number is 2501; B's is 9001. A sends its final 400 data bytes with FIN=1. B has no further data, acknowledges A and later sends FIN. Find acknowledgment values and next sequence numbers.</p>
+<ol>
+<li>A's data occupies 2501 through 2900 (400 bytes). FIN occupies 2901.</li>
+<li>B acknowledges next expected=2902. A's next sequence number is 2902. A's sending direction has ended.</li>
+<li>B's FIN uses Seq=9001 and ACK=2902 if it also carries the acknowledgment field. It consumes sequence position 9001.</li>
+<li>A sends the final pure ACK with Seq=2902 and ACK=9002. B's sending direction has ended.</li>
+<li>If the given MSL is 30 seconds, textbook TIME_WAIT=2×30=60 seconds for the active closer in this scenario.</li>
+</ol>
+<p><strong class="term-highlight">Answer:</strong> B ACK2902; B FIN Seq9001; final A ACK9002; A Seq2902. TIME_WAIT=60 s if MSL=30 s. Adding only the data length would give ACK2901, which would fail to acknowledge FIN.</p>
+</div>
+<h3>RST versus FIN</h3>
+<p>A FIN performs an orderly half-close. TCP can deliver data that was already queued before the FIN and acknowledges it in sequence. A <strong class="term-highlight">RST</strong> aborts or rejects a connection and can cause an application error. It does not perform the normal graceful exchange. Do not assume that data sent shortly before a reset reached the peer application. An application-level acknowledgment may be necessary to confirm that a remote operation completed.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Three-way handshake: SYN(x), SYN-ACK(y,x+1), ACK(y+1). Each SYN consumes one sequence number.</li>
+<li>The client's ordinary setup wait is approximately one RTT; final ACK reaches server later.</li>
+<li>FIN closes one sending direction and consumes one sequence position. Pure ACK consumes none.</li>
+<li>Typical close is FIN, ACK, FIN, ACK; combinations and simultaneous close are possible.</li>
+<li>TIME_WAIT supports final-ACK recovery and reduces stale-segment ambiguity. RST is not a graceful close.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN2REV18" href="#sure">Revision points →</a> <a data-jump="formulas:CN2FSEC18" href="#formulas">Formula sheet →</a></p></section><div class="unit-banner" data-label="Unit 3 · TCP &amp; network layer" data-toc="u" id="CN3"><div class="side">Unit 3 · 19 lessons</div><h2>TCP Congestion Control and the Network Layer</h2><p>Congestion control, QUIC, forwarding, router internals, IPv4, NAT, SDN, programmable data planes, Clos/fat-tree and multicast.</p></div><div class="box idea"><p class="bt">Sources and coverage · Unit 3</p><p>Based on the supplied Unit 3 syllabus, <b>UE25CS243A Merged Notes</b>, Unit 3 Part 1 (PDF pages 79–113) and Part 2 (starting PDF page 114), corresponding lecture slides, and Kurose &amp; Ross, <i>Computer Networking: A Top-Down Approach</i>, 8th edition, congestion control, QUIC, network-layer architecture, IPv4 and generalized forwarding sections. The course notes control the scope. The canonical fat-tree counts, general Clos circuit-switching notation, protocol edge cases and the detailed multicast case study are labeled supporting material. No standalone multicast-routing case study was located in the supplied notes/slides, so its case study is original. Round-based TCP traces identify the threshold-crossing and fast-recovery conventions. All new questions are teaching illustrations, not official PYQs.</p></div><section class="lesson" data-label="U3.1 · Principles of congestion control" data-toc="s" id="CN3L01"><div class="track">Unit 3 · Lesson 01</div><h2>Principles of congestion control</h2><p>A network must carry traffic from many independent senders. Each sender wants to transmit quickly. But links and routers have limited capacity. <strong class="term-highlight">Congestion</strong> occurs when the offered traffic exceeds the resources that the network can provide. This lesson explains why congestion develops before we study how TCP controls it.</p>
+<h3>Start with a single bottleneck</h3>
+<p>Imagine two computers that send data through the same router. The router has one outgoing link of rate R. Both computers can send at R, but the outgoing link can transmit only R in total. The router cannot send both incoming packets at the same time. It temporarily stores packets in an output buffer.</p>
+<figure class="cn-figure ascii"><pre>Host A ─── λ₁ ──┐
+                 ▼
+              [ Router ] ──[ output buffer ]──── R ───► Destination
+                 ▲                 ▣ ▣ ▣ ▣
+Host B ─── λ₂ ──┘             packets waiting</pre><figcaption>Concept diagram</figcaption></figure>
+<ul class="study-points">
+<li><strong class="term-highlight">Offered load</strong> is the rate at which traffic arrives at a resource. It includes retransmissions when they exist.</li>
+<li><strong class="term-highlight">Capacity</strong> is the maximum rate at which the resource can serve traffic. A link of rate R bit/s needs L/R seconds to serialize an L-bit packet.</li>
+<li><strong class="term-highlight">Queueing delay</strong> is the time that a packet spends waiting before its turn to transmit.</li>
+<li><strong class="term-highlight">Packet loss</strong> occurs when the router drops a packet. A common cause is a full buffer. Loss also has other causes, such as corruption or a link failure.</li>
+<li><strong class="term-highlight">Throughput</strong> measures successfully delivered traffic per unit time. <strong class="term-highlight">Goodput</strong> measures useful original application data, excluding headers and duplicate deliveries.</li>
+</ul>
+<p>If the aggregate input rate is smaller than the output rate over a long interval, the router can usually drain the queue. Short bursts can still cause queues. If input continuously exceeds output, the queue grows until the buffer becomes full. The router must then drop traffic. An infinite buffer avoids overflow in a mathematical model, but it does not solve unbounded waiting.</p>
+<div id="CN3F01-theory"><div class="cn-math" role="math">ρ = <span class="frac"><span>Σλ<sub>i</sub></span><span>R</span></span></div></div>
+<p>Here λᵢ is the offered rate of flow i in bit/s. ρ is the ratio of offered load to link capacity. If arrivals are measured in packets/s, multiply each rate by its packet size in bits first. This is a load ratio, not a packet loss probability.</p>
+<h3>Congestion control versus flow control</h3>
+<p>Both mechanisms reduce a sender's rate, but they protect different resources. Flow control prevents the sender from overflowing the destination's receive buffer. Congestion control prevents excessive traffic from building up in the network. TCP must satisfy both limits simultaneously.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Flow control</th>
+<th>Congestion control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resource protected</td>
+<td>Receiver buffer</td>
+<td>Routers, queues and bottleneck links</td>
+</tr>
+<tr>
+<td>Feedback</td>
+<td>Receiver advertises free space</td>
+<td>Loss, ACK timing, ECN or other congestion signals</td>
+</tr>
+<tr>
+<td>TCP variable</td>
+<td>rwnd</td>
+<td>cwnd</td>
+</tr>
+<tr>
+<td>Typical failure</td>
+<td>Receiver application reads slowly</td>
+<td>Many senders overload shared link</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>One connection's receiver</td>
+<td>Network path shared by multiple connections</td>
+</tr>
+</tbody>
+</table></div>
+<p>A fast receiver does not guarantee a fast path. A sender with a very large advertised receive window can still congest a link. Conversely, a path can be idle while a receiver advertises a zero window. Do not confuse these two cases.</p>
+<h3>Scenario 1 — Two senders, infinite buffer, no retransmissions</h3>
+<p>The course notes use a sequence of three scenarios to isolate the costs of congestion. In the first scenario, two flows share one bottleneck of capacity R. Each flow supplies original data at rate λ. Assume equal shares and no losses. The output cannot exceed R in total. Thus each flow cannot obtain more than R/2.</p>
+<div id="CN3F02-theory"><div class="cn-math" role="math">λ<sub>out</sub> ≤ min(λ<sub>in</sub>, <span class="frac"><span>R</span><span>2</span></span>)</div></div>
+<figure class="cn-figure ascii"><pre>Per-flow throughput                    Queueing delay
+   R/2 ──────────────                   │                 ╱
+       │       ╱                        │              ╱
+       │     ╱                          │           ╱
+       │   ╱                            │      ____╱
+       └───────┬────── offered load     └──────────┬── offered load
+              R/2                                 R/2</pre><figcaption>Concept diagram</figcaption></figure>
+<p>As the input rate approaches R/2 per sender, the bottleneck spends almost all its time busy. Small bursts have fewer opportunities to drain. Average delay increases sharply in the usual stochastic queue model. At or above capacity, an infinite-buffer queue with persistent overload has no finite stable average delay. Do not assume that the plotted shape is a universal exact equation; it depends on the arrival and service processes.</p>
+<h3>Scenario 2 — Finite buffer and retransmissions</h3>
+<p>Now replace the infinite buffer with a finite buffer. Assume the transport protocol retransmits lost data. Define λᵢₙ as the original-data rate and λ′ᵢₙ as the offered rate including retransmissions. The second quantity is at least the first. The network spends capacity on retransmissions instead of new data.</p>
+<figure class="cn-figure ascii"><pre>Original data λin ─► Sender ── original + retransmitted ─► Router
+                       ▲                  λ'in              │
+                       └──────── timeout / loss ────────────┘
+                                                    delivered data λout</pre><figcaption>Concept diagram</figcaption></figure>
+<p>There are three useful subcases.</p>
+<ul class="study-points">
+<li><strong class="term-highlight">Ideal knowledge of buffer availability:</strong> A sender transmits only when the router has space. No loss or unnecessary retransmissions occur. This is an ideal comparison, not what ordinary TCP can know.</li>
+<li><strong class="term-highlight">Perfect loss recovery:</strong> The sender retransmits only data that was actually lost. Each dropped transmission consumes some network capacity and work. A replacement must use the network again.</li>
+<li><strong class="term-highlight">Premature timeout:</strong> A packet is delayed rather than lost. The sender retransmits before the original ACK arrives. The receiver can receive both copies. It delivers the original data only once, but the network carried two copies.</li>
+</ul>
+<p>A queue increases RTT. An excessively short retransmission timer can make the offered load grow even when the original packet would have arrived. TCP's RTT estimator and exponential RTO backoff from Unit 2 reduce this problem.</p>
+<div id="CN3F03-theory"><div class="cn-math" role="math">λ'<sub>in</sub> = λ<sub>in</sub> + λ<sub>retransmitted</sub></div></div>
+<div id="CN3F04-theory"><div class="cn-math" role="math">η<sub>goodput</sub> = <span class="frac"><span>useful delivered bits</span><span>total transmitted bits</span></span> × 100%</div></div>
+<p>The denominator must refer to a defined measurement point. If we count traffic on one link, include all copies that traverse that link. If we count end-to-end network work, each hop contributes separately.</p>
+<div class="box eg" id="CN3EX01-theory"><p class="bt">Worked illustration · Retransmissions and useful throughput</p><p>A sender offers 100 packets/s of new data. Every packet contains 1,000 bytes of application data. It also sends 25 retransmissions/s. Assume all original application data eventually arrives once, all attempts use the measured link, and ignore headers. Find offered rate, useful goodput and efficiency.</p>
+<ol>
+<li>Convert a packet to bits: 1,000 × 8 = 8,000 bits.</li>
+<li>Original traffic = 100 × 8,000 = 800,000 bit/s = 0.8 Mbit/s.</li>
+<li>Retransmission traffic = 25 × 8,000 = 200,000 bit/s.</li>
+<li>Offered rate = 0.8 + 0.2 = 1.0 Mbit/s.</li>
+<li>Goodput = 0.8 Mbit/s. Efficiency = (0.8/1.0) × 100 = <strong class="term-highlight">80%</strong>. The remaining 20% of transmitted bits are retransmission work.</li>
+</ol>
+</div>
+<h3>Scenario 3 — Multiple hops and congestion collapse</h3>
+<p>A packet can consume resources at several routers before it is dropped. This is more costly than a drop at the first router. The upstream links have already carried the packet. If a downstream router discards it, that earlier work provides no successful delivery. Retransmission repeats some or all of that work.</p>
+<figure class="cn-figure ascii"><pre>A ──► R1 ──► R2 ──► R3 ──► D
+        ✓      ✓       ✗ dropped because queue full
+        └──── upstream bandwidth already consumed ────┘
+
+<p>B ─────────────────► R3 also receives competing traffic</p></pre><figcaption>Concept diagram</figcaption></figure>
+<p>Under heavy overload, traffic that has already crossed a link can be discarded at a later bottleneck. Some flows may deliver very little useful data even while the network is busy. <strong class="term-highlight">Congestion collapse</strong> describes the extreme case: increasing offered traffic reduces useful throughput drastically. The notes motivate this with the historical Internet congestion collapse and the introduction of TCP congestion-control mechanisms. High utilization alone does not mean the network is working efficiently.</p>
+<div class="box eg" id="CN3EX02-theory"><p class="bt">Worked illustration · Cost of a downstream drop</p><p>A 1,500-byte datagram crosses links 1 and 2. Router 2 drops it before link 3. The sender retransmits, and the second attempt crosses all three links successfully. Ignore all headers beyond the given length. Find total link work and useful efficiency measured in bit-hops.</p>
+<ol>
+<li>Each traversal consumes 1,500 × 8 = 12,000 bit-hops (bits carried over one link).</li>
+<li>The failed attempt consumes 2 × 12,000 = 24,000 bit-hops.</li>
+<li>The successful attempt consumes 3 × 12,000 = 36,000 bit-hops.</li>
+<li>Total work = 60,000 bit-hops. Ideal work without the drop is 36,000 bit-hops.</li>
+<li>Efficiency relative to the ideal work = 36,000/60,000 = <strong class="term-highlight">60%</strong>. The application receives 12,000 bits once. Do not divide that by bit-hops and call it a bit/s throughput.</li>
+</ol>
+</div>
+<h3>Two approaches to congestion feedback</h3>
+<p>In <strong class="term-highlight">end-to-end congestion control</strong>, the transport endpoints infer the network's condition. Routers do not need to explicitly announce congestion. Classic TCP interprets loss and successful ACK arrivals as signals. The endpoints cannot see all queues directly. A loss caused by wireless corruption can therefore be mistaken for congestion.</p>
+<p>In <strong class="term-highlight">network-assisted congestion control</strong>, routers provide information about congestion. They can send explicit feedback or mark packets that pass through them. The receiver can report this indication to the sender. Some architectures can provide a rate recommendation instead of a binary indication.</p>
+<figure class="cn-figure ascii"><pre>End-to-end:        Sender ─────── Router ─────── Receiver
+                     ▲                               │
+                     └────── ACK / inferred loss ─────┘
+
+<p>Network-assisted:  Sender ─────── Router ── CE ── Receiver
+▲                               │
+└──── explicit feedback ─────────┘</p></pre><figcaption>Concept diagram</figcaption></figure>
+<p><strong class="term-highlight">Explicit Congestion Notification (ECN)</strong> is a network-assisted mechanism used by IP and transport protocols. An ECN-capable packet can be marked Congestion Experienced (CE) instead of being dropped when a router detects congestion. Classic TCP reports the mark and reduces its congestion window. ECN requires endpoint support and appropriate queue management. It does not guarantee that no packets will be dropped.</p>
+<h3>What a useful congestion controller must achieve</h3>
+<p>The sender must find a rate that uses available capacity but does not continually create an overflowing queue. It must react when the available capacity changes. It should share a bottleneck reasonably with other responsive flows. The problem is distributed: a sender does not usually know how many other flows exist or their exact rates. TCP uses feedback to probe the network. The next lesson explains the variables that make this possible.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Congestion means aggregate offered load exceeds available network resources, or creates queues under bursts.</li>
+<li>Flow control protects the receiver. Congestion control protects the network path.</li>
+<li>Scenario 1: delay grows near capacity even with infinite buffers. Scenario 2: retransmissions waste capacity. Scenario 3: downstream drops waste upstream link work.</li>
+<li>Offered load includes retransmissions; original-data rate does not. Goodput excludes duplicates and protocol overhead.</li>
+<li>End-to-end control infers congestion from feedback; network-assisted control supplies explicit information such as ECN.</li>
+<li>High link utilization is not proof of high goodput. Congestion collapse can make useful delivery fall as offered load rises.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV01" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC01" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.2 · TCP congestion window, slow start and congestion avoidance" data-toc="s" id="CN3L02"><div class="track">Unit 3 · Lesson 02</div><h2>TCP congestion window, slow start and congestion avoidance</h2><p>TCP needs to control how much data it injects into a path. It cannot ask every router for a reliable available-rate value. Instead it maintains a <strong class="term-highlight">congestion window</strong> (cwnd) at the sender. This variable limits the amount of outstanding data. As ACKs arrive, TCP can release more data. As congestion appears, TCP reduces this limit.</p>
+<h3>The three windows and flight size</h3>
+<p>The receiver advertises <strong class="term-highlight">rwnd</strong>, the flow-control limit. The sender maintains <strong class="term-highlight">cwnd</strong>, the congestion-control limit. The amount of data already sent but not cumulatively acknowledged is the <strong class="term-highlight">flight size</strong> in the simplified byte-accounting model. A retransmission repeats existing sequence numbers and does not introduce new outstanding byte positions.</p>
+<div id="CN3F05-theory"><div class="cn-math" role="math">FlightSize = LastByteSent − LastByteAcked</div></div>
+<div id="CN3F06-theory"><div class="cn-math" role="math">W<sub>effective</sub> = min(cwnd, rwnd)</div></div>
+<div id="CN3F07-theory"><div class="cn-math" role="math">W<sub>new</sub> = max(0, W<sub>effective</sub> − FlightSize)</div></div>
+<figure class="cn-figure ascii"><pre>Sequence space at sender (bytes)
+│ ACKed data │ sent, not ACKed  │ allowed new data │ not allowed │
+             ▲                  ▲                  ▲
+      LastByteAcked       LastByteSent       right window edge
+             └──── flight ──────┘
+             └──────── effective window ───────────┘</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The exact TCP implementation maintains more detailed recovery state. During loss recovery, it may use a pipe estimate rather than this simple difference. In ordinary exam questions, use the difference unless another definition is provided. A congestion-window reduction can make the outstanding flight temporarily larger than the new window. This does not undo transmissions already sent; the sender waits for acknowledgements before releasing more new data.</p>
+<div class="box eg" id="CN3EX03-theory"><p class="bt">Worked illustration · The smaller window controls transmission</p><p>A TCP connection has cwnd = 24,000 bytes, rwnd = 16,000 bytes and 10,000 bytes outstanding. RTT is 40 ms. Ignore losses and other limits. Find how many new bytes can be sent and the approximate window-limited rate.</p>
+<ol>
+<li>Effective window = min(24,000, 16,000) = 16,000 bytes. The receiver is the smaller limit.</li>
+<li>New data permitted = 16,000 − 10,000 = <strong class="term-highlight">6,000 bytes</strong>.</li>
+<li>RTT = 40/1,000 = 0.04 s. The window-limited steady rate is 16,000/0.04 = 400,000 byte/s.</li>
+<li>Convert to bit/s: 400,000 × 8 = <strong class="term-highlight">3.2 Mbit/s</strong>. This is an ideal bound; link capacity or losses may reduce it.</li>
+</ol>
+</div>
+<h3>Why cwnd divided by RTT is a rate</h3>
+<p>Imagine that the sender transmits a full window of W bytes during each round and receives ACKs one RTT later. Each round makes W more byte positions available. Over one second, approximately 1/RTT rounds can complete.</p>
+<div id="CN3F08-theory"><div class="cn-math" role="math">Rate<sub>bytes</sub> ≈ <span class="frac"><span>W<sub>effective</sub></span><span>RTT</span></span></div></div>
+<div id="CN3F09-theory"><div class="cn-math" role="math">Rate<sub>bits</sub> ≈ <span class="frac"><span>8W<sub>effective</sub></span><span>RTT</span></span></div></div>
+<p>If rwnd is large, replace W by cwnd. A window of 10 MSS means ten maximum-sized TCP payloads. If MSS is 1,460 bytes, it corresponds to 14,600 bytes, not 10 bytes and not ten complete IP packets including headers. RTT is the time for feedback to return. The formula assumes a full continuously backlogged window and a sufficiently steady RTT; it is not a guarantee of achieved goodput.</p>
+<h3>ACK clock and bandwidth probing</h3>
+<p>Each new ACK indicates that some data has arrived at the receiver. This is evidence that the path delivered it. TCP uses those acknowledgements to release new data and to adjust cwnd. This is called <strong class="term-highlight">self-clocking</strong>. With a slow path or high RTT, ACK feedback often arrives more slowly. With a fast path, it can arrive faster. Delayed ACKs, ACK compression and pacing can change the exact timing.</p>
+<p>The course describes three principles: an ACK of new data suggests successful delivery; loss suggests congestion; increase the window until congestion feedback indicates the need to back off. TCP is probing available capacity, not reserving a circuit. Its current cwnd is a limit estimated from feedback.</p>
+<h3>Slow start — discover available capacity quickly</h3>
+<p>If a new sender increased its window by one segment per RTT from the beginning, it could take hundreds of RTTs to fill a high-bandwidth path. Slow start solves this by starting with a small window and increasing it quickly as ACKs prove successful delivery. The classic course model uses an initial cwnd of 1 MSS. Modern initial windows can be larger; use the initial value in the problem.</p>
+<p>For each ACK of a new full-sized segment, the classic algorithm increases cwnd by 1 MSS. With one ACK for each segment, a round containing W segments produces W such increases. Thus the next round can contain about 2W segments.</p>
+<div id="CN3F10-theory"><div class="cn-math" role="math">cwnd<sub>new</sub> = cwnd<sub>old</sub> + MSS</div></div>
+<div id="CN3F11-theory"><div class="cn-math" role="math">W<sub>n</sub> = W<sub>0</sub> × 2<sup>n</sup></div></div>
+<p>Here n counts completed ideal no-loss rounds during slow start, and W₀ is the starting window measured in the same units as Wₙ. The second equation assumes one ACK per segment, no receiver limit and no threshold reached. If ACKs acknowledge multiple segments, the precise growth depends on implementation and byte counting.</p>
+<figure class="cn-figure ascii"><pre>Start of RTT:        1        2          3            4
+cwnd (MSS):          1        2          4            8
+segments sent:       ▣        ▣▣         ▣▣▣▣         ▣▣▣▣▣▣▣▣
+new ACKs:            1        2          4            8
+window next:         2        4          8            16 (if no threshold)</pre><figcaption>Concept diagram</figcaption></figure>
+<p><strong class="term-highlight">ssthresh</strong> is the slow-start threshold. It tells TCP when it should stop exponential growth and use slower probing. The threshold is initially configured and later updated after congestion. The notes' simplified traces switch at the threshold. A real sender updates cwnd on ACKs, so a transition can occur partway through a round. For RTT tables, use the specified convention. In this guide, grow up to the threshold and then add one per RTT unless the question states otherwise.</p>
+<h3>Congestion avoidance — approach the limit carefully</h3>
+<p>Once the window is large, exponential growth would overshoot capacity quickly. Congestion avoidance uses <strong class="term-highlight">additive increase</strong> in classic TCP. It grows cwnd by about one MSS per RTT. Since TCP sees individual ACKs rather than a clock tick at the exact RTT boundary, it can distribute this increase over the ACKs.</p>
+<div id="CN3F12-theory"><div class="cn-math" role="math">Δcwnd<sub>perACK</sub> ≈ <span class="frac"><span>MSS<sup>2</sup></span><span>cwnd</span></span></div></div>
+<p>If cwnd is W MSS, a full round produces about W ACKs. Each increases the window by roughly MSS/W. The total is about W × MSS/W = MSS. The increment is in bytes when cwnd and MSS are in bytes. Do not add MSS²/cwnd once per RTT; this is the approximate per-ACK rule.</p>
+<div id="CN3F13-theory"><div class="cn-math" role="math">W<sub>n</sub> ≈ W<sub>0</sub> + n × MSS</div></div>
+<figure class="cn-figure ascii"><pre>cwnd (MSS)
+ 12 │                            ●
+ 11 │                        ●
+ 10 │                    ●
+  9 │                ●
+  8 │            ●  ← ssthresh reached
+  4 │        ●
+  2 │    ●
+  1 │●
+    └──────────────────────────────────► RTT round
+       slow start      congestion avoidance</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The curve is called slow start because the connection starts with a conservative small amount of data, not because the growth is slow. Congestion avoidance is actually the slower growth phase.</p>
+<div class="box eg" id="CN3EX04-theory"><p class="bt">Worked illustration · Threshold transition and round counting</p><p>Start with cwnd = 1 MSS and ssthresh = 16 MSS. Assume no loss, a fully backlogged sender, one ACK per segment and RTT = 50 ms. List the first eight round-start windows and calculate total payload sent if MSS = 1,000 bytes.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Round</th>
+<th style="text-align:right">Start cwnd (MSS)</th>
+<th>Phase</th>
+<th style="text-align:right">Next window</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align:right">1</td>
+<td>Slow start</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align:right">2</td>
+<td>Slow start</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align:right">4</td>
+<td>Slow start</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align:right">8</td>
+<td>Slow start</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align:right">16</td>
+<td>Congestion avoidance</td>
+<td style="text-align:right">17</td>
+</tr>
+<tr>
+<td>6</td>
+<td style="text-align:right">17</td>
+<td>Congestion avoidance</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td>7</td>
+<td style="text-align:right">18</td>
+<td>Congestion avoidance</td>
+<td style="text-align:right">19</td>
+</tr>
+<tr>
+<td>8</td>
+<td style="text-align:right">19</td>
+<td>Congestion avoidance</td>
+<td style="text-align:right">20</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Add the actual round-start values: 1 + 2 + 4 + 8 + 16 + 17 + 18 + 19 = 85 MSS. Payload sent = 85 × 1,000 = <strong class="term-highlight">85,000 bytes</strong>. Eight RTTs = 0.4 s. Ideal mean rate = 85,000 × 8/0.4 = <strong class="term-highlight">1.7 Mbit/s</strong>. Round 9 would start at 20 MSS, but it is not part of the sum.</p>
+</div>
+<h3>Sum of a no-loss phase</h3>
+<p>For n slow-start rounds starting at W₀, the sequence is W₀, 2W₀, ..., W₀2ⁿ⁻¹. Their sum is geometric. For n congestion-avoidance rounds starting at W₀ and adding one MSS per RTT, the sequence is arithmetic. Use the same units for W₀ and MSS.</p>
+<div id="CN3F14-theory"><div class="cn-math" role="math">S<sub>SS</sub> = W<sub>0</sub>(2<sup>n</sup> − 1)</div></div>
+<div id="CN3F15-theory"><div class="cn-math" role="math">S<sub>CA</sub> = nW<sub>0</sub> + <span class="frac"><span>n(n−1)</span><span>2</span></span> × MSS</div></div>
+<p>If window values are in MSS units, use a step of 1 in the second expression. These count nominal payload sent by a full window each round, not necessarily uniquely delivered data if loss or retransmission occurs.</p>
+<div class="box eg" id="CN3EX05-theory"><p class="bt">Worked illustration · Reverse calculation — time to fill a path</p><p>The link rate is 80 Mbit/s, RTT = 20 ms and MSS = 1,000 bytes. Assume a large receive window. Find the ideal congestion window required to fill the path and the number of doublings from 1 MSS before the window is at least that large, if the threshold never interrupts slow start.</p>
+<ol>
+<li>A full path needs roughly the bandwidth-delay product: 80 × 10⁶ × 0.02 = 1,600,000 bits.</li>
+<li>Divide by 8 to get 200,000 bytes = 200 MSS.</li>
+<li>Powers of two: 2⁷ = 128, 2⁸ = 256. Seven doublings are insufficient. Eight reach or exceed 200 MSS.</li>
+<li>Eight completed RTTs take 8 × 20 = <strong class="term-highlight">160 ms</strong>; the ninth round starts with 256 MSS in the unconstrained ideal model. A threshold, receiver limit or congestion event can stop this growth earlier.</li>
+</ol>
+</div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>cwnd is a sender variable; rwnd is receiver-advertised; flight size is outstanding data.</li>
+<li>Effective send window is min(cwnd, rwnd). A shrinking limit does not retract in-flight packets.</li>
+<li>Approximate rate in bytes/s is window/RTT; multiply by 8 for bit/s.</li>
+<li>Classic slow start increases by one MSS per new ACK and approximately doubles per RTT until ssthresh.</li>
+<li>Classic congestion avoidance increases by roughly MSS²/cwnd per ACK, or one MSS per RTT.</li>
+<li>Use the given initial cwnd, threshold and round convention. Modern TCP need not start with 1 MSS.</li>
+<li>Sum round-start windows, not the final next-round value, for total nominal data sent.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV02" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC02" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.3 · TCP Tahoe, Reno, fast recovery and congestion numericals" data-toc="s" id="CN3L03"><div class="track">Unit 3 · Lesson 03</div><h2>TCP Tahoe, Reno, fast recovery and congestion numericals</h2><p>Increasing cwnd alone cannot control congestion. The sender must reduce the load when the path shows signs of overload. Classic TCP detects loss in two main ways: a retransmission timeout or three duplicate ACKs. Tahoe and Reno both support fast retransmit, but their recovery behavior differs. This lesson uses the course's classic algorithms, not the exact behavior of every modern TCP stack.</p>
+<h3>Two loss signals</h3>
+<p>A <strong class="term-highlight">retransmission timeout</strong> occurs when the retransmission timer expires before the sender receives the required ACK. It may indicate severe congestion, a lost ACK or a delayed path. A timeout provides little evidence that later segments are reaching the receiver.</p>
+<p>Three duplicate ACKs indicate that later data probably reached the receiver while a gap remains. For example, the receiver expects byte 1001. It receives later segments and keeps acknowledging 1001. The sender can infer that the segment starting at 1001 is missing without waiting for its timer. It retransmits that segment immediately. This is <strong class="term-highlight">fast retransmit</strong>. Duplicate ACKs can also be caused by reordering, so the indication is not absolute proof of loss.</p>
+<figure class="cn-figure ascii"><pre>Sender                                       Receiver
+  │ ── Seq 1, len 1000 ─────────────────────► │
+  │ ◄──────────────────────────── ACK 1001 ── │ original ACK
+  │ ── Seq 1001, len 1000 ── X                │ missing segment
+  │ ── Seq 2001, len 1000 ──────────────────► │
+  │ ◄──────────────────────────── ACK 1001 ── │ dup #1
+  │ ── Seq 3001, len 1000 ──────────────────► │
+  │ ◄──────────────────────────── ACK 1001 ── │ dup #2
+  │ ── Seq 4001, len 1000 ──────────────────► │
+  │ ◄──────────────────────────── ACK 1001 ── │ dup #3
+  │ ── retransmit Seq 1001 ─────────────────► │
+  │ ◄──────────────────────────── ACK 5001 ── │ if later bytes buffered</pre><figcaption>Concept diagram</figcaption></figure>
+<p>There are four ACKs carrying 1001 in this example. The first advances the cumulative ACK; the next three are duplicates. Do not count the first ACK as a duplicate. If there are not enough subsequent packets to generate three duplicate ACKs, the sender may need to wait for a timeout.</p>
+<h3>The course's window reduction rule</h3>
+<p>Let W be the congestion window immediately before the loss. In idealized traces, the threshold becomes half of W. Actual standards use flight size and a lower bound of two MSS for the threshold. The question may specify rounding for odd windows; do not arbitrarily round without saying so.</p>
+<div id="CN3F16-theory"><div class="cn-math" role="math">ssthresh<sub>course</sub> = <span class="frac"><span>cwnd<sub>before</sub></span><span>2</span></span></div></div>
+<div id="CN3F17-theory"><div class="cn-math" role="math">ssthresh<sub>standard</sub> = max(<span class="frac"><span>FlightSize</span><span>2</span></span>, 2 × MSS)</div></div>
+<ul class="study-points">
+<li><strong class="term-highlight">Tahoe:</strong> after a timeout or three duplicate ACKs, set cwnd to 1 MSS and enter slow start. On three duplicate ACKs, retransmit immediately rather than waiting for a timer.</li>
+<li><strong class="term-highlight">Reno after timeout:</strong> set cwnd to 1 MSS and enter slow start, just like Tahoe in the course model.</li>
+<li><strong class="term-highlight">Reno after three duplicate ACKs:</strong> set ssthresh to half the previous window (course model). Retransmit the missing segment. Enter fast recovery instead of restarting at 1 MSS.</li>
+</ul>
+<h3>Why fast recovery temporarily adds three MSS</h3>
+<p>Three duplicate ACKs suggest that three segments have left the network and arrived beyond the gap. Reno temporarily inflates cwnd to account for them. This keeps the pipe from going unnecessarily empty. It does not mean Reno has discovered three MSS of new sustainable capacity.</p>
+<div id="CN3F18-theory"><div class="cn-math" role="math">cwnd<sub>FR</sub> = ssthresh + 3 × MSS</div></div>
+<p>For each additional duplicate ACK during fast recovery, increase cwnd by one MSS and transmit new data if the window permits. When a new ACK acknowledges the retransmitted data in the classic Reno single-loss model, deflate the window to ssthresh and enter congestion avoidance. A timeout in fast recovery resets the window to one MSS and returns to slow start. Multiple losses in one window are difficult for classic Reno; NewReno and SACK-based recovery improve this situation (supporting clarification).</p>
+<figure class="cn-figure ascii"><pre>                        new ACKs: +MSS per ACK
+                       ┌──────────────────────┐
+                       ▼                      │
+                 [ SLOW START ] ─────────────┘
+                   │ reaches ssthresh
+                   ▼
+           [ CONGESTION AVOIDANCE ] ◄──────────┐
+              │ 3 duplicate ACKs               │ new ACK of recovery data
+              │ threshold = W/2                │ deflate to threshold
+              ▼                                │
+           [ FAST RECOVERY ] ──────────────────┘
+              │ more dup ACKs: inflate +MSS
+              └── timeout ──────► SLOW START (cwnd = 1 MSS)
+
+<p>Timeout in SS or CA also returns to SS. Three dup ACKs in SS can enter FR.
+Tahoe replaces the FR path with fast retransmit → SS.</p></pre><figcaption>Concept diagram</figcaption></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Tahoe cwnd after event</th>
+<th>Reno cwnd after event</th>
+<th>Threshold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New ACK in SS</td>
+<td>+1 MSS</td>
+<td>+1 MSS</td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>New ACK in CA</td>
+<td>+MSS²/cwnd approximately</td>
+<td>Same</td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>Third duplicate ACK</td>
+<td>1 MSS</td>
+<td>ssthresh + 3 MSS temporarily</td>
+<td>Half before-loss cwnd in model</td>
+</tr>
+<tr>
+<td>Recovery ACK</td>
+<td>Normal SS/CA rules</td>
+<td>ssthresh</td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>Timeout</td>
+<td>1 MSS</td>
+<td>1 MSS</td>
+<td>Half before-loss cwnd in model</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Round-level traces versus ACK-level traces</h3>
+<p>An RTT graph usually does not plot the temporary inflation in fast recovery. It shows the sustainable window after recovery. If a question asks for Reno cwnd <em>immediately</em> after the third duplicate ACK, include +3 MSS. If it asks for the next ordinary round after the recovery ACK, use the threshold. State which event boundary you use.</p>
+<div class="box eg" id="CN3EX06-theory"><p class="bt">Worked illustration · Compare Tahoe and Reno across 16 rounds</p><p>Start both algorithms at cwnd = 1 MSS and ssthresh = 8 MSS. Three duplicate ACKs arrive at the end of round 8. There are no later losses. Use round-start windows; assume recovery completes before the next ordinary round. Use threshold-capped slow start. Find all windows and the threshold after loss. This is adapted from the course notes' 16-round trace (the later threshold-crossing convention is made explicit).</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Round</th>
+<th style="text-align:right">Tahoe</th>
+<th style="text-align:right">Reno</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>Initial slow start</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>Double</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>Double</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td>Reach threshold</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td>Add one</td>
+</tr>
+<tr>
+<td>6</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">10</td>
+<td>Add one</td>
+</tr>
+<tr>
+<td>7</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">11</td>
+<td>Add one</td>
+</tr>
+<tr>
+<td>8</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+<td>Loss detected at end</td>
+</tr>
+<tr>
+<td>9</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+<td>Tahoe restarts; Reno recovery completed</td>
+</tr>
+<tr>
+<td>10</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">7</td>
+<td>SS / CA</td>
+</tr>
+<tr>
+<td>11</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">8</td>
+<td>SS / CA</td>
+</tr>
+<tr>
+<td>12</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">9</td>
+<td>Tahoe reaches new threshold</td>
+</tr>
+<tr>
+<td>13</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">10</td>
+<td>Both CA</td>
+</tr>
+<tr>
+<td>14</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">11</td>
+<td>CA</td>
+</tr>
+<tr>
+<td>15</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">12</td>
+<td>CA</td>
+</tr>
+<tr>
+<td>16</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">13</td>
+<td>CA</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The threshold for both becomes 12/2 = <strong class="term-highlight">6 MSS</strong>. Tahoe immediately sets cwnd to 1. Reno temporarily sets it to 6 + 3 = 9 MSS, retransmits, then deflates to 6 MSS on the recovery ACK. This explains why the round-9 Reno value is 6, not 9. The first eight windows sum to 57 MSS (1+2+4+8+9+10+11+12). Later Tahoe windows sum to 47 MSS; Reno's sum to 76 MSS. Nominal full-window round totals are <strong class="term-highlight">104 and 133 MSS</strong>, respectively. These are not exact goodput measurements because the loss/recovery round may contain repeated bytes. If a problem allows full doubling past ssthresh at a round boundary, Tahoe's round-12 value may instead be 8; follow that convention consistently.</p>
+</div>
+<div class="box eg" id="CN3EX07-theory"><p class="bt">Worked illustration · Two losses, different signals</p><p>A Reno connection starts with cwnd = 2 MSS and ssthresh = 8 MSS. At the end of round 5 a triple duplicate ACK occurs. At the end of round 9 a timeout occurs. Use integer windows and keep exact halves when they are integral; otherwise retain fractional MSS. Assume recovery completes before next round.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Round</th>
+<th style="text-align:right">cwnd at start</th>
+<th style="text-align:right">Threshold</th>
+<th>Event / next action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">8</td>
+<td>SS → 4</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">8</td>
+<td>SS → 8</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td>CA → 9</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">8</td>
+<td>CA → 10</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">8</td>
+<td>Triple duplicate ACK → threshold 5, FR 8, then 5</td>
+</tr>
+<tr>
+<td>6</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td>CA → 6</td>
+</tr>
+<tr>
+<td>7</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">5</td>
+<td>CA → 7</td>
+</tr>
+<tr>
+<td>8</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">5</td>
+<td>CA → 8</td>
+</tr>
+<tr>
+<td>9</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">5</td>
+<td>Timeout → threshold 4, cwnd 1</td>
+</tr>
+<tr>
+<td>10</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4</td>
+<td>SS → 2</td>
+</tr>
+<tr>
+<td>11</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+<td>SS → 4</td>
+</tr>
+<tr>
+<td>12</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>CA → 5</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>At the first event, halving 10 gives <strong class="term-highlight">5 MSS</strong>. At the second event, halve the actual current 8, not the previous threshold of 5. The second threshold is <strong class="term-highlight">4 MSS</strong>. A timeout never continues directly with the halved window in the classic model.</p>
+</div>
+<h3>Read a congestion-window graph</h3>
+<p>A graph gives clues about the state and loss events. Exponential growth identifies slow start; linear growth identifies congestion avoidance. A steep fall to 1 MSS suggests a timeout, or a Tahoe fast retransmit. A fall to roughly half followed by linear growth suggests Reno fast recovery. A graph that only shows round-start windows cannot always distinguish every event. If the variant is unspecified, a reset to 1 does not prove a timeout.</p>
+<figure class="cn-figure ascii"><pre>cwnd
+ 24 │                  ● X
+ 20 │                ╱   │
+ 16 │           ●──╱     │         ● X timeout
+ 12 │                    ●───────╱  │
+  8 │       ●                        │       ●───
+  4 │    ●                           │    ●╱
+  1 │●─●                             ●──●
+    └──────────────────────────────────────────► rounds
+         SS      CA     half: Reno       SS after timeout</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>AIMD sawtooth and average throughput</h3>
+<p>After the initial slow-start phase, a single Reno flow in the classic idealized model grows from W/2 to W MSS and loses one packet at the peak W. It then halves the window and repeats. This creates a sawtooth. The mean of the two endpoints of a linear ramp is 3W/4. It is a continuous approximation to the discrete round average. Assume a steady RTT, full segments, no timeouts and a large receive window.</p>
+<div id="CN3F19-theory"><div class="cn-math" role="math">W<sub>avg</sub> ≈ <span class="frac"><span>3W</span><span>4</span></span></div></div>
+<div id="CN3F20-theory"><div class="cn-math" role="math">T<sub>avg,bytes</sub> ≈ <span class="frac"><span>3W × MSS</span><span>4 × RTT</span></span></div></div>
+<p>If W is already in bytes, do not multiply by MSS again. The number of transmitted segments in a cycle is approximately (W/2 rounds) × (3W/4 segments/round) = 3W²/8. If one of these is lost, the packet loss fraction p is approximately the reciprocal. Substitute W ≈ √(8/3p) into the mean-rate formula.</p>
+<div id="CN3F21-theory"><div class="cn-math" role="math">p ≈ <span class="frac"><span>8</span><span>3W<sup>2</sup></span></span></div></div>
+<div id="CN3F22-theory"><div class="cn-math" role="math">T<sub>avg,bytes</sub> ≈ <span class="frac"><span>1.225 × MSS</span><span>RTT × √p</span></span></div></div>
+<p>These are textbook steady-state Reno approximations. They are not universal TCP laws. Correlated losses, timeouts, ACK policy, receiver-window limits, CUBIC, BBR and non-steady-state behavior change the relationship. Use p as a fraction, not a percentage number.</p>
+<div class="box eg" id="CN3EX08-theory"><p class="bt">Worked illustration · Average Reno throughput and loss rate</p><p>The window oscillates between 20 MSS and 40 MSS. MSS = 1,500 bytes and RTT = 100 ms. Assume the simple periodic sawtooth with one lost segment per cycle. Find the mean window, rate and approximate packet loss probability.</p>
+<ol>
+<li>Mean = (20 + 40)/2 = 30 MSS = 45,000 bytes.</li>
+<li>RTT = 0.1 s. Rate ≈ 45,000/0.1 = 450,000 byte/s = <strong class="term-highlight">3.6 Mbit/s</strong>.</li>
+<li>A cycle contains roughly 20 RTTs × 30 segments/RTT = 600 segments.</li>
+<li>p ≈ 1/600 = 0.001667 = <strong class="term-highlight">0.167%</strong>. A discrete sum that includes both endpoint rounds differs slightly; use the model in the question.</li>
+</ol>
+</div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Tahoe and Reno both reset cwnd to one MSS after a timeout in the classic model.</li>
+<li>Tahoe also restarts slow start after three duplicate ACKs. Reno enters fast recovery.</li>
+<li>Reno cwnd immediately after third duplicate ACK is ssthresh + 3 MSS, then falls to ssthresh on recovery ACK.</li>
+<li>Calculate the new threshold using the window immediately before the event (or flight size if the question uses the standard rule).</li>
+<li>The original ACK is not a duplicate. Three later duplicates normally trigger fast retransmit.</li>
+<li>A sawtooth from W/2 to W has approximate mean 3W/4. Rate = mean bytes/RTT.</li>
+<li>Separate the moment of loss, immediate event response and next ordinary RTT. State any rounding or threshold-crossing convention.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV03" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC03" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.4 · Modern congestion control, ECN, CUBIC and fairness" data-toc="s" id="CN3L04"><div class="track">Unit 3 · Lesson 04</div><h2>Modern congestion control, ECN, CUBIC and fairness</h2><p>The classic Tahoe/Reno model is essential for exams. But the course notes also explain why newer congestion-control algorithms exist. A path with high bandwidth and long RTT can require a very large window. Reno increases by only one MSS per RTT. A single reduction can then take a long time to recover. This lesson explains the main alternatives and their assumptions.</p>
+<h3>High bandwidth-delay product and recovery time</h3>
+<p>Suppose the old window is W MSS and Reno halves it to W/2. In congestion avoidance, it needs roughly W/2 RTTs to reach W again. The elapsed time grows with both window size and RTT. This means Reno probes a fast long-distance link very slowly after a loss. CUBIC changes the growth curve rather than replacing the basic idea of feedback control.</p>
+<div id="CN3F23-theory"><div class="cn-math" role="math">N<sub>recover,Reno</sub> ≈ <span class="frac"><span>W</span><span>2</span></span></div></div>
+<div id="CN3F24-theory"><div class="cn-math" role="math">t<sub>recover,Reno</sub> ≈ <span class="frac"><span>W × RTT</span><span>2</span></span></div></div>
+<div class="box eg" id="CN3EX09-theory"><p class="bt">Worked illustration · Reno recovery on a fast long-distance path</p><p>The peak cwnd is 10,000 MSS, RTT is 80 ms, and a congestion event halves the window. No more losses occur. How long does ideal Reno congestion avoidance need to recover the old window?</p>
+<p>The reduction leaves 5,000 MSS. The missing increase is 5,000 MSS. Reno adds approximately 1 MSS per RTT, so it needs 5,000 rounds. RTT = 0.08 s. Time = 5,000 × 0.08 = <strong class="term-highlight">400 seconds</strong>, or 6 minutes 40 seconds. This explains why a time-based growth law can be useful for high-bandwidth paths.</p>
+</div>
+<h3>TCP CUBIC</h3>
+<p>CUBIC uses a cubic function of elapsed time after the last congestion event. It remembers the previous maximum window Wₘₐₓ. At a loss it reduces cwnd by a multiplicative factor β (often around 0.7 in the course illustration). It then uses the cubic curve to return toward the old maximum and probe beyond it. This is a mathematical target for the window; ACK processing, friendliness rules and implementation limits can affect actual cwnd.</p>
+<div id="CN3F25-theory"><div class="cn-math" role="math">W(t) = C(t − K)<sup>3</sup> + W<sub>max</sub></div></div>
+<div id="CN3F26-theory"><div class="cn-math" role="math">K = ∛(<span class="frac"><span>(1 − β)W<sub>max</sub></span><span>C</span></span>)</div></div>
+<p>C is the cubic scaling constant, W is in MSS units, t and K are in seconds, β is the retained fraction after reduction. With the stated model W(0) = βWₘₐₓ and W(K) = Wₘₐₓ. Some descriptions use a decrease fraction instead of a retained fraction; read the definition of β carefully.</p>
+<figure class="cn-figure ascii"><pre>cwnd
+             │                         ╱ new capacity probe
+        Wmax │──────────────●────────╱
+             │        _____╱ K (flat near old limit)
+      β Wmax │●──────╱
+             └────────────────────────► seconds after loss
+                rapid return   cautious   faster probe</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Far below the old maximum, the increase is relatively quick. Near Wₘₐₓ, the slope becomes small. This reduces repeated overshooting near the previous congestion point. Beyond Wₘₐₓ, the curve becomes steeper again. CUBIC is driven by elapsed time rather than simply counting RTTs, although ACK arrivals and TCP's other rules still matter. Do not claim it completely eliminates RTT effects.</p>
+<div class="box eg" id="CN3EX10-theory"><p class="bt">Worked illustration · Cubic target window</p><p>Use Wₘₐₓ = 100 MSS, β = 0.7 and C = 0.4 MSS/s³. Find the initial post-loss window, K, and the target at t = K + 2 s.</p>
+<ol>
+<li>W(0) = βWₘₐₓ = 0.7 × 100 = 70 MSS.</li>
+<li>K = cube root of ((1−0.7) × 100/0.4) = cube root of 75 ≈ <strong class="term-highlight">4.217 s</strong>.</li>
+<li>At t = K + 2, the difference t−K is exactly 2 s. W(t) = 0.4 × 2³ + 100 = <strong class="term-highlight">103.2 MSS</strong>. Use rounding only if the problem requests an integer segment count.</li>
+</ol>
+</div>
+<h3>ECN operation in IP and TCP</h3>
+<p>Waiting until a queue overflows is expensive. Explicit marking lets a router signal that a queue is becoming congested. The IP header has a two-bit ECN field, separate from the six-bit differentiated services code point (DSCP). A router can mark an ECN-capable packet CE. A receiving classic TCP endpoint echoes the mark using ECE. The sender reduces its rate and signals CWR when appropriate. Connection setup negotiates ECN support; this description is the classic TCP ECN mechanism taught in the course, not every newer ECN variant.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ECN bits</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00</td>
+<td>Not ECN-capable (Not-ECT)</td>
+</tr>
+<tr>
+<td>01</td>
+<td>ECT(1)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>ECT(0)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Congestion Experienced (CE)</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="cn-figure ascii"><pre>TCP sender             router queue             TCP receiver
+ ECT packet ──────────► mark CE ──────────────► data received
+             ◄──────────── ACK with ECE ─────────────┘
+ decrease cwnd, indicate CWR on appropriate packet ───────►</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Marking lets a correctly functioning receiver obtain the data even though the sender receives a congestion signal. If the buffer is already full, a router can still drop packets. A non-ECN-capable packet cannot receive ordinary CE marking instead of a loss as if it were ECT.</p>
+<h3>Delay-based congestion control (supporting course/textbook context)</h3>
+<p>A loss-based controller tends to grow queues until the network reports congestion. A delay-based controller uses increased RTT as an early warning. If the minimum observed RTT is approximately the propagation and other non-queueing delay, the difference between current RTT and minimum RTT estimates queueing. TCP Vegas compares expected and actual rates. A model-based algorithm such as BBR estimates bottleneck bandwidth and minimum RTT; it tries to keep enough data in flight to fill the pipe without creating a large persistent queue. These algorithms differ; do not treat Vegas and BBR as the same algorithm.</p>
+<div id="CN3F27-theory"><div class="cn-math" role="math">RTT<sub>queue</sub> ≈ RTT<sub>current</sub> − RTT<sub>min</sub></div></div>
+<div id="CN3F28-theory"><div class="cn-math" role="math">BDP<sub>bits</sub> = R<sub>bottleneck</sub> × RTT<sub>min</sub></div></div>
+<div id="CN3F29-theory"><div class="cn-math" role="math">Rate<sub>expected</sub> = <span class="frac"><span>W</span><span>RTT<sub>min</sub></span></span></div></div>
+<div id="CN3F30-theory"><div class="cn-math" role="math">Rate<sub>actual</sub> = <span class="frac"><span>W</span><span>RTT<sub>current</sub></span></span></div></div>
+<p>For the rate comparison W is in bytes or segments, consistently. The difference estimates a rate shortfall. Multiplying it by the base RTT gives a queue estimate in the corresponding window units in the Vegas model. These estimates assume the minimum RTT is representative and the sender is window-limited. Path changes can invalidate that assumption.</p>
+<div class="box eg" id="CN3EX11-theory"><p class="bt">Worked illustration · Estimate queued data from RTT</p><p>A bottleneck carries 100 Mbit/s. Minimum RTT is 20 ms, and current RTT is 35 ms. Assume the additional delay is entirely a queue at this bottleneck. Find the estimated queue occupancy and ideal base BDP.</p>
+<ol>
+<li>Extra delay = 35−20 = 15 ms = 0.015 s.</li>
+<li>Queue occupancy ≈ 100 × 10⁶ × 0.015 = 1.5 × 10⁶ bits = <strong class="term-highlight">187,500 bytes</strong>.</li>
+<li>Base BDP = 100 × 10⁶ × 0.020 = 2 × 10⁶ bits = <strong class="term-highlight">250,000 bytes</strong>. Current RTT includes queueing; do not use it as the base propagation estimate.</li>
+</ol>
+</div>
+<h3>TCP fairness and AIMD convergence</h3>
+<p>If K long-lived TCP flows have similar RTTs, MSS, congestion algorithms and loss conditions, a shared bottleneck of rate R may be divided approximately equally. This is an ideal model, not a protocol guarantee. Different RTTs or aggressiveness can yield unequal rates. AIMD tends toward both utilization and fairness in a simple synchronized two-flow model. Additive increases push both rates upward by the same absolute amount. Multiplicative decreases scale both rates downward by the same fraction, reducing the absolute difference.</p>
+<div id="CN3F31-theory"><div class="cn-math" role="math">R<sub>perflow</sub> ≈ <span class="frac"><span>R</span><span>K</span></span></div></div>
+<figure class="cn-figure ascii"><pre>Flow 2 rate
+ R │╲   efficiency boundary: x + y = R
+   │ ╲          fair point
+   │  ╲        ● (R/2,R/2)
+   │   ╲      ╱ fairness line: x = y
+   │  ● ╲    ╱
+   │   ↘● ↗ ●  additive increase: slope +1
+   │    ╱      multiplicative decrease: toward origin
+   └─────────────────► Flow 1 rate
+                    R</pre><figcaption>Concept diagram</figcaption></figure>
+<p>If two flows have rates x and y, after an additive increase a both become x+a and y+a. Their difference stays x−y. After multiplication by β, the difference becomes β(x−y), which is smaller for 0 &lt; β &lt; 1. Repeated synchronized cycles shrink inequality. Real Internet flows are asynchronous and may see different losses.</p>
+<p>Applications that open several parallel TCP connections may receive a larger aggregate share than an application using one connection. UDP itself has no automatic TCP congestion window; a UDP application must supply responsible congestion control where needed. An unresponsive flow can take bandwidth away from responsive flows.</p>
+<div class="box eg" id="CN3EX12-theory"><p class="bt">Worked illustration · Fair share and parallel connections</p><p>A 120 Mbit/s bottleneck serves three applications. Application A uses one TCP connection. B uses two connections. C uses three connections. Assume all six have identical long-lived behavior and equal per-connection share.</p>
+<p>The rate per connection is 120/6 = 20 Mbit/s. A gets <strong class="term-highlight">20 Mbit/s</strong>, B gets <strong class="term-highlight">40 Mbit/s</strong>, and C gets <strong class="term-highlight">60 Mbit/s</strong>. Total = 120 Mbit/s. Equal sharing among connections is not the same as equal sharing among applications.</p>
+</div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Reno's recovery time from W/2 to W is approximately W/2 RTTs when W is measured in MSS.</li>
+<li>CUBIC targets a time-based cubic window: W(t) = C(t−K)³ + Wmax. It slows near the old maximum and probes beyond it.</li>
+<li>ECN explicitly marks congestion in the IP header; classic TCP uses ECE/CWR feedback and reduces its load.</li>
+<li>Minimum RTT estimates the no-queue delay; extra RTT can estimate queueing under stated assumptions.</li>
+<li>BDP is the amount of in-flight data required to fill a path at a given rate and RTT.</li>
+<li>Ideal AIMD can approach equal connection shares, but RTT, algorithm, parallel connections and unresponsive traffic affect fairness.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV04" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC04" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.5 · QUIC and HTTP/3" data-toc="s" id="CN3L05"><div class="track">Unit 3 · Lesson 05</div><h2>QUIC and HTTP/3</h2><p>The course introduces QUIC as an evolution of transport-layer functionality. The reason for QUIC is not that TCP is unreliable. TCP is reliable and widely implemented. The difficulty is that modern Web applications often carry many independent requests over one connection. A transport protocol with a single ordered byte stream can delay unrelated application messages when one packet is lost. QUIC changes the transport abstraction while retaining reliability and congestion control.</p>
+<h3>Where QUIC sits in the protocol stack</h3>
+<p>HTTP/1.1 and HTTP/2 usually run over TCP, with TLS providing security for HTTPS. HTTP/3 runs over QUIC. QUIC packets are carried inside UDP datagrams. QUIC includes its own transport functions and uses TLS 1.3 for authenticated key establishment. It is not simply HTTP running directly over unreliable UDP.</p>
+<figure class="cn-figure ascii"><pre>     HTTPS over TCP                     HTTP/3
+ ┌───────────────────────┐        ┌───────────────────────┐
+ │ HTTP/1.1 or HTTP/2     │        │ HTTP/3                │
+ ├───────────────────────┤        ├───────────────────────┤
+ │ TLS records           │        │ QUIC streams          │
+ ├───────────────────────┤        │ reliability + TLS 1.3 │
+ │ TCP byte stream       │        │ security + congestion │
+ ├───────────────────────┤        ├───────────────────────┤
+ │ IP                    │        │ UDP                   │
+ └───────────────────────┘        ├───────────────────────┤
+                                  │ IP                    │
+                                  └───────────────────────┘</pre><figcaption>Concept diagram</figcaption></figure>
+<p>UDP provides datagram delivery and port-based demultiplexing. QUIC implements loss detection, retransmission of reliable information, congestion control, flow control, stream management and connection establishment above UDP. Running this logic in user space can make deployment easier than changing the TCP implementation inside every operating system kernel. Existing network devices already know how to forward UDP datagrams. Some networks can still block or throttle UDP, so deployment is not guaranteed everywhere.</p>
+<h3>Head-of-line blocking</h3>
+<p>HTTP/2 multiplexes many logical HTTP streams over one TCP connection. This removes the need to wait for one complete HTTP response before sending the next. However, the underlying TCP byte stream must still deliver bytes in order. Suppose TCP receives byte ranges 1–1000 and 2001–3000, but bytes 1001–2000 are missing. The receiving TCP cannot deliver the later bytes to the application in the ordinary ordered-stream interface until the gap is repaired. Those bytes may belong to a completely unrelated HTTP stream.</p>
+<figure class="cn-figure ascii"><pre>HTTP/2 on a single TCP connection
+TCP byte range       1–1000       1001–2000       2001–3000
+HTTP stream             A              A                B
+Arrival                 ✓              X                ✓
+Application          deliver A     wait for A      B blocked by TCP gap
+
+<p>QUIC with independent streams
+Packet                 P1             P2               P3
+Stream frames           A              A                B
+Arrival                 ✓              X                ✓
+Application          deliver A    A has a gap      deliver B if complete</p></pre><figcaption>Concept diagram</figcaption></figure>
+<p>QUIC has <strong class="term-highlight">independent streams</strong>. Each reliable stream maintains its own byte offsets and delivery order. A lost piece of stream A blocks the later bytes of stream A until repaired. It need not block stream B, provided B's data has arrived and no application-level dependency prevents delivery. A single lost QUIC packet can contain data from multiple streams, so several streams can be affected by that packet. All streams still share the connection's congestion control and path capacity. QUIC reduces transport-level cross-stream head-of-line blocking; it does not remove all possible blocking.</p>
+<h3>QUIC streams and identifiers</h3>
+<p>A QUIC connection can contain many streams. A stream may be bidirectional (both endpoints send data) or unidirectional. Its ID identifies it within the connection. Stream offsets identify byte positions within that stream. An HTTP/3 request-response normally uses a bidirectional stream. HTTP/3 also uses dedicated unidirectional control and QPACK streams. Details of QPACK are supplementary; it compresses HTTP field sections with mechanisms designed for independent QUIC streams. Dynamic compression dependencies can still block an HTTP field section until required instructions arrive.</p>
+<figure class="cn-figure ascii"><pre>One QUIC connection
+ ├── Stream A: offsets 0 ... 999 ... 1999    GET /index.html
+ ├── Stream B: offsets 0 ... 499            GET /image.png
+ ├── Stream C: offsets 0 ...                GET /style.css
+ ├── Control stream
+ └── QPACK-related streams
+
+<p>All streams share connection-level security and congestion control.</p></pre><figcaption>Concept diagram</figcaption></figure>
+<p>QUIC flow control operates at two levels: a per-stream data limit and a connection-wide data limit. The first prevents an individual stream from using too much receiver memory. The second limits the aggregate data received across streams. Increasing a stream's credit does not automatically increase connection credit. A sender also remains limited by cwnd and pacing.</p>
+<h3>Packets, ACK ranges and retransmission</h3>
+<p>QUIC packets have packet numbers in defined packet-number spaces (Initial, Handshake, Application Data). An ACK frame can acknowledge ranges of received packet numbers. Packet numbers are not stream byte offsets. A lost packet number is not reused. The sender can place lost reliable stream information into new packets with new packet numbers. This lets QUIC distinguish a delayed original packet from a later transmission of the same information more clearly than a byte-number-only view of TCP.</p>
+<figure class="cn-figure ascii"><pre>Send packet #10: STREAM A offset 0, length 1000       arrives
+Send packet #11: STREAM A offset 1000, length 1000    lost
+Send packet #12: STREAM B offset 0, length 500        arrives
+ACK ranges report #10 and #12.
+Send packet #13: STREAM A offset 1000, length 1000    retransmitted data
+ACK #13; stream A's gap is repaired.</pre><figcaption>Concept diagram</figcaption></figure>
+<p>QUIC does not retransmit a packet byte-for-byte just because its packet number was declared lost. It decides which information still needs delivery. Some frames may no longer be needed. It sends relevant reliable information in new packets. Packet numbers remain distinct. QUIC performs loss detection and congestion control, so running on UDP does not mean it ignores network overload.</p>
+<h3>Connection setup and TLS 1.3</h3>
+<p>With a conventional new TCP connection and TLS 1.3 handshake, the TCP handshake must establish transport state before the ordinary TLS handshake proceeds. QUIC combines transport establishment with the TLS 1.3 handshake. QUIC carries TLS handshake messages in CRYPTO frames rather than TLS records. QUIC then uses the derived keys to protect packets.</p>
+<figure class="cn-figure ascii"><pre>Simplified no-loss setup (RTT counted from first client packet)
+TCP + TLS 1.3                   QUIC + TLS 1.3
+Client           Server         Client             Server
+  ├── SYN ────────►│              ├── Initial + CH ─►│
+  │◄── SYN-ACK ────┤              │◄── SH + handshake┤
+  ├── ACK + CH ───►│ RTT 1        ├── Finished/data ►│ RTT 1
+  │◄── TLS reply ──┤              │                  │
+  ├── Finished/data► RTT 2        │                  │</pre><figcaption>Concept diagram</figcaption></figure>
+<p>CH = ClientHello; SH = ServerHello. This is a simplified successful handshake with negligible serialization and processing. A QUIC Retry, address validation, packet loss or TLS HelloRetryRequest can add delay. QUIC can also send early application data during a resumed connection when the server previously provided suitable state and permits it. This is <strong class="term-highlight">0-RTT</strong> early data, not zero network propagation time. It can be rejected and replayed by an attacker, so application operations must be chosen with replay safety in mind. It does not provide the same fresh-key guarantees as ordinary 1-RTT data.</p>
+<div id="CN3F32-theory"><div class="cn-math" role="math">T<sub>TCP+TLS,setup</sub> ≈ 2 × RTT</div></div>
+<div id="CN3F33-theory"><div class="cn-math" role="math">T<sub>QUIC,setup</sub> ≈ RTT</div></div>
+<div id="CN3F34-theory"><div class="cn-math" role="math">T<sub>saved</sub> ≈ RTT</div></div>
+<p>These refer to the ideal time until the client can send ordinary application data; they exclude DNS, server processing, request-response travel and response transmission. If the question asks for arrival of the first response byte, include an additional request-response RTT under the stated model.</p>
+<div class="box eg" id="CN3EX13-theory"><p class="bt">Worked illustration · Compare cold HTTP setup time</p><p>A client already knows the server IP address. RTT is 60 ms. There is no loss, no Retry and no TLS resumption. Assume negligible processing and serialization. Compare the time from the first connection packet until the first byte of a small HTTP response arrives, using conventional TCP + TLS 1.3 and QUIC.</p>
+<p>TCP needs about 1 RTT for transport setup and 1 RTT for TLS 1.3, then 1 RTT for the request and first response byte. Total = 3 × 60 = <strong class="term-highlight">180 ms</strong>. QUIC combines the transport and cryptographic setup into about 1 RTT. Add the request-response RTT: 2 × 60 = <strong class="term-highlight">120 ms</strong>. Ideal saving = <strong class="term-highlight">60 ms</strong>. If a problem instead asks only for setup completion, answer 120 ms and 60 ms. Real handshakes may differ.</p>
+</div>
+<h3>Connection IDs and migration</h3>
+<p>TCP connections are normally identified by endpoint address and port tuples. A mobile host can change its IP address when it switches from Wi-Fi to a cellular network. That can break an ordinary TCP connection. QUIC supports connection IDs that let endpoints associate packets with existing connection state even if the network address changes. The endpoint validates the new path, for example using PATH_CHALLENGE and PATH_RESPONSE. Migration does not guarantee that the new path has the old bandwidth or RTT; congestion state and path validation matter. Not all QUIC connections allow active migration.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>HTTP/2 over TCP + TLS</th>
+<th>HTTP/3 over QUIC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transport</td>
+<td>TCP</td>
+<td>QUIC over UDP</td>
+</tr>
+<tr>
+<td>Transport ordering</td>
+<td>One ordered TCP byte stream</td>
+<td>Independent reliable streams</td>
+</tr>
+<tr>
+<td>Loss across streams</td>
+<td>TCP gap can block all HTTP streams</td>
+<td>Usually blocks affected stream data only</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>TLS on top of TCP</td>
+<td>TLS 1.3 integrated with QUIC</td>
+</tr>
+<tr>
+<td>Setup</td>
+<td>Separate transport and TLS handshakes in conventional model</td>
+<td>Combined establishment</td>
+</tr>
+<tr>
+<td>Connection migration</td>
+<td>Ordinary TCP tuple change disrupts connection</td>
+<td>Connection IDs can support validated migration</td>
+</tr>
+<tr>
+<td>Congestion control</td>
+<td>TCP</td>
+<td>QUIC, shared across streams</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>HTTP/3 uses QUIC over UDP; QUIC provides reliable stream transport, security, flow control and congestion control.</li>
+<li>HTTP/2 multiplexes HTTP streams but TCP still has one ordered byte stream. QUIC separates stream delivery order.</li>
+<li>Packet numbers identify transmissions; stream offsets identify bytes in a stream. Retransmitted data uses new packet numbers.</li>
+<li>A new QUIC connection commonly permits 1-RTT application data; 0-RTT is conditional resumed early data with replay concerns.</li>
+<li>Stream-level and connection-level flow limits both apply; congestion control is shared.</li>
+<li>Connection IDs help support migration after validation of the new path.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV05" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC05" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.6 · Network-layer services, forwarding and routing" data-toc="s" id="CN3L06"><div class="track">Unit 3 · Lesson 06</div><h2>Network-layer services, forwarding and routing</h2><p>A transport protocol communicates between processes. But it cannot directly move data across a series of physical networks. It needs a lower-layer service that can carry data from the sending host to the destination host. The <strong class="term-highlight">network layer</strong> supplies this host-to-host delivery function. IP is the central network-layer protocol of the Internet.</p>
+<h3>The network layer in an end-to-end transfer</h3>
+<p>The sending transport layer creates a TCP segment or UDP datagram. The network layer encapsulates it in an IP datagram. The link layer encapsulates that datagram in a frame suitable for the outgoing link. A router receives the frame, removes its link-layer encapsulation, examines the IP header, selects an outgoing interface and creates an appropriate new link-layer frame. At the destination host, IP delivers the payload to the correct higher-layer protocol.</p>
+<figure class="cn-figure ascii"><pre>Host A                   Router 1              Router 2                  Host B
+Application                                                              Application
+Transport ─ segment ──┐                                              ┌─► Transport
+Network ─ [IP|segment]─┼─► IP forwarding ──────► IP forwarding ──────┼─► Network
+Link ─────[frame IP ]──┼─► remove old frame    remove old frame      ┼─► Link
+Physical ══════════════╪══ new frame ══════════ new frame ═══════════╪══ Physical</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A router normally operates up through the network layer for forwarding. It does not run the destination's application on each packet. Ordinary forwarding does not change the end-to-end IP source and destination, although TTL and IPv4 header checksum change. NAT, tunnels and other middleboxes are exceptions discussed separately. The link-layer addresses usually change from one link to the next.</p>
+<h3>Forwarding versus routing</h3>
+<p>These terms describe different problems. <strong class="term-highlight">Forwarding</strong> is the local action that takes a packet arriving on an input interface and sends it to the correct output interface. It occurs for each packet. <strong class="term-highlight">Routing</strong> determines the paths that packets should follow through the network. Routing algorithms and policies produce information used to install forwarding entries.</p>
+<figure class="cn-figure ascii"><pre>Topology and routes (routing / control plane)
+ A ── R1 ── R2 ── D
+       ╲    ╱
+        R3 ── R4
+      compute / select a route to D
+                    │ install entries
+                    ▼
+At R1 (forwarding / data plane)
+ incoming packet: destination D
+ forwarding table: D-prefix → interface toward R2
+ action: send on that interface</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Consider a journey through several road junctions. The route describes the full sequence of roads to the destination. Forwarding is the choice made at one junction. A router need not store the entire path in every ordinary forwarding entry. It can store the next hop and outgoing interface. The next router makes its own decision.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Forwarding</th>
+<th>Routing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scope</td>
+<td>One device, one packet</td>
+<td>Network-wide path determination</td>
+</tr>
+<tr>
+<td>Plane</td>
+<td>Data plane</td>
+<td>Control plane</td>
+</tr>
+<tr>
+<td>Operation</td>
+<td>Header lookup, action, output</td>
+<td>Exchange topology/reachability, compute/select routes</td>
+</tr>
+<tr>
+<td>Typical time scale</td>
+<td>Per packet, often hardware-speed</td>
+<td>On topology/policy changes, slower than packet forwarding</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>Packet moved or dropped</td>
+<td>Forwarding information installed/updated</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Control plane and data plane architectures</h3>
+<p>In a traditional per-router control plane, each router runs its own routing process. Routers exchange information and compute routes. Their local control processes install forwarding entries. In an SDN architecture, a logically centralized controller can collect network-wide information and compute the forwarding behavior. It installs rules in switches. The controller may be physically distributed across servers. Logically centralized does not mean that every packet travels through a single controller.</p>
+<figure class="cn-figure ascii"><pre>Traditional                       SDN
+[R1 control] ↔ [R2 control]        [ control applications ]
+     ↓              ↓                         ↓
+[R1 forward]   [R2 forward]        [ logical SDN controller ]
+     ║ packets      ║                  ↓ rules       ↓ rules
+                                     [S1] ═════════ [S2]</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Unit 4 covers routing algorithms such as Dijkstra and Bellman–Ford. Here we concentrate on the meaning of routing, the forwarding mechanism and IP addressing that make those algorithms useful.</p>
+<h3>Service models</h3>
+<p>A network could offer strong delivery guarantees. It could guarantee that every datagram arrives, limit delay, preserve packet ordering or reserve a minimum rate. A service might also bound variation in packet spacing (jitter). These are possible service models, not properties that ordinary IP automatically provides.</p>
+<p>The Internet's ordinary IP service is <strong class="term-highlight">best effort</strong>. It attempts to deliver each datagram but does not promise delivery, order, a fixed latency, bandwidth or jitter bounds. Packets can be dropped, duplicated or reordered. TCP adds end-to-end reliability and ordering for applications that use it. UDP does not add those guarantees by itself. Special networks and traffic-engineering mechanisms can provide stronger service under defined conditions.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Possible network service</th>
+<th>Meaning</th>
+<th>Ordinary best-effort IP guarantee?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reliable delivery</td>
+<td>All datagrams reach destination</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Bounded delay</td>
+<td>Delivery within maximum time</td>
+<td>No</td>
+</tr>
+<tr>
+<td>In-order delivery</td>
+<td>Arrival follows send order</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Guaranteed bandwidth</td>
+<td>Minimum reserved rate</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Jitter bound</td>
+<td>Limits variation in packet delay</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Confidentiality</td>
+<td>Prevents unauthorized reading</td>
+<td>No by IP alone</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Why best effort works well enough</h3>
+<p>The simplicity of IP makes it possible to interconnect networks with different link technologies. Capacity can be increased where needed. Applications can use adaptation, buffering and congestion control. Content distribution can place data nearer the users. These techniques improve observed service but do not create a universal formal guarantee. The network can remain simple while endpoints implement application-specific reliability and security.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Network layer provides host-to-host delivery. Transport layer provides process-to-process communication.</li>
+<li>IP encapsulates a transport segment in a datagram. Each hop uses its own link-layer frame.</li>
+<li>Forwarding is local, per-packet data-plane action. Routing is control-plane path selection.</li>
+<li>A forwarding entry often specifies next hop and output interface, not the entire route.</li>
+<li>Traditional routing computes routes in routers. SDN can use a logically centralized controller.</li>
+<li>Best-effort IP guarantees neither delivery, ordering, delay, bandwidth nor jitter. TCP reliability does not change IP's service model.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV06" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC06" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.7 · Inside a router, forwarding tables and longest prefix match" data-toc="s" id="CN3L07"><div class="track">Unit 3 · Lesson 07</div><h2>Inside a router, forwarding tables and longest prefix match</h2><p>The router must make a forwarding decision for every incoming datagram. A single software process inspecting all packets would often be too slow for a high-speed router. Modern router architectures divide the work among input ports, output ports, a switching fabric and a routing processor.</p>
+<h3>Router architecture</h3>
+<figure class="cn-figure ascii"><pre>                          Routing processor
+                       control plane / routing
+                           │ install table
+               ┌───────────┼───────────┐
+               ▼           ▼           ▼
+ Link 1 ──► [Input 1] ─┐            ┌─► [Output 1] ──► Link A
+ Link 2 ──► [Input 2] ─┼─ [ Fabric ] ┼─► [Output 2] ──► Link B
+ Link 3 ──► [Input 3] ─┘            └─► [Output 3] ──► Link C
+             lookup / queue             queue / schedule / send</pre><figcaption>Concept diagram</figcaption></figure>
+<ul class="study-points">
+<li><strong class="term-highlight">Input port:</strong> terminates the incoming physical link, performs link-layer processing and looks up the packet's forwarding entry. It can buffer packets waiting to cross the fabric.</li>
+<li><strong class="term-highlight">Switching fabric:</strong> transfers packets between input ports and output ports. The fabric may be based on memory, a shared bus or an interconnection network.</li>
+<li><strong class="term-highlight">Output port:</strong> buffers packets that arrive from the fabric, chooses which packet to send next and performs outgoing link/physical-layer functions.</li>
+<li><strong class="term-highlight">Routing processor:</strong> executes control-plane functions, maintains routing information and distributes forwarding entries. In SDN, some control-plane functions run outside the device.</li>
+</ul>
+<h3>Input processing and decentralized forwarding</h3>
+<figure class="cn-figure ascii"><pre>Incoming signal → line termination → link frame processing
+                                           │
+                                           ▼
+                         IP destination / other header fields
+                                           │
+                             forwarding table lookup
+                                           │
+                                     input queue
+                                           │
+                                    switching fabric</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Line termination recovers the bits from the physical signal. Link processing checks the frame and obtains its payload. The input port examines relevant packet fields. For destination-based IP forwarding, it matches the destination address against prefix entries. A copy of the forwarding table can reside at the input port. The port can decide without sending every packet to the routing processor. The device must also handle exceptional packets and errors; some packets may be passed to a slower processing path.</p>
+<h3>Why prefixes represent many destinations</h3>
+<p>IPv4 has 32-bit addresses. Storing a separate forwarding entry for each of the 2³² possible addresses is inefficient. Many destination addresses belong to the same network and use the same next hop. A prefix describes a block of addresses with common leading bits. A /p prefix matches the first p bits. The remaining 32−p bits may vary. One entry can therefore represent a large set of destinations.</p>
+<p>Consider 192.168.0.0/16. All addresses whose first 16 bits are 192.168 match it. A more specific route 192.168.10.0/24 matches only addresses whose first 24 bits include the third octet 10. The more specific route can coexist with the aggregate route.</p>
+<h3>Longest prefix match (LPM)</h3>
+<p>For a destination address, identify all matching prefixes. Choose the prefix with the greatest prefix length. This is the <strong class="term-highlight">longest prefix match</strong>. It makes exceptions to aggregate routes possible. It is not first match in arbitrary table order. It is not the smallest numerical network address. A route metric may be used to select among routes to the same prefix before installing forwarding entries, but it does not replace LPM among different prefix lengths.</p>
+<figure class="cn-figure ascii"><pre>Destination: 192.168.10.77
+Prefix /0 :    *                               match (default)
+Prefix /16:    192.168.*.*                     match
+Prefix /24:    192.168.10.*                    match
+Prefix /26:    192.168.10.64–127                match ← longest
+Prefix /26:    192.168.10.128–191               no match</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="box eg" id="CN3EX14-theory"><p class="bt">Worked illustration · Destination-based forwarding</p><p>A router has this forwarding table: 10.0.0.0/8 → port 1; 10.20.0.0/16 → port 2; 10.20.30.0/24 → port 3; 10.20.30.128/25 → port 4; 0.0.0.0/0 → port 5. Determine the output for 10.20.30.140, 10.20.30.40, 10.20.90.1, 10.99.2.3 and 8.8.8.8.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Destination</th>
+<th>Matching prefixes</th>
+<th>Longest</th>
+<th style="text-align:right">Port</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10.20.30.140</td>
+<td>/0, /8, /16, /24, /25</td>
+<td>/25 (128–255)</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>10.20.30.40</td>
+<td>/0, /8, /16, /24</td>
+<td>/24</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>10.20.90.1</td>
+<td>/0, /8, /16</td>
+<td>/16</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>10.99.2.3</td>
+<td>/0, /8</td>
+<td>/8</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>8.8.8.8</td>
+<td>/0</td>
+<td>default</td>
+<td style="text-align:right">5</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The /25 covers final-octet values 128 through 255. Only 140 falls in that range among the first two addresses. The default prefix has zero fixed bits, so it matches every address but loses to any more-specific match. If no matching entry and no default exist, the router cannot forward the packet normally and drops it (an ICMP error may be generated).</p>
+</div>
+<h3>Binary matching and ternary memory</h3>
+<p>A binary prefix can be written using 0, 1 and wildcard bits. For example, the last octet of 10.20.30.128/25 is 1xxxxxxx. Here x means any bit, not the hexadecimal digit x. A forwarding table can use a trie that traverses destination bits, or hardware such as <strong class="term-highlight">TCAM</strong> (ternary content-addressable memory) that compares masked patterns in parallel. TCAM cells support 0, 1 and don't-care. A priority mechanism can choose the longest match among matches. TCAM is fast but costs power and hardware area. An ordinary RAM lookup usually uses an address to retrieve data; content-addressable memory compares the supplied content against stored patterns.</p>
+<div id="CN3F35-theory"><div class="cn-math" role="math">N<sub>addresses</sub> = 2<sup>32−p</sup></div></div>
+<p>The prefix length p is between 0 and 32 inclusive. /0 covers every IPv4 address; /32 selects one exact address. The address count is not the same as the count of usable conventional host addresses (see addressing lessons).</p>
+<h3>Rate and per-packet lookup time</h3>
+<p>A port of rate R bit/s receiving fixed L-bit packets at line rate can receive R/L packets per second. The forwarding path must sustain the offered packet rate. Small packets require more lookups per second for the same bit rate.</p>
+<div id="CN3F36-theory"><div class="cn-math" role="math">λ<sub>packets</sub> = <span class="frac"><span>R</span><span>L</span></span></div></div>
+<div id="CN3F37-theory"><div class="cn-math" role="math">t<sub>packet</sub> = <span class="frac"><span>L</span><span>R</span></span></div></div>
+<div class="box eg" id="CN3EX15-theory"><p class="bt">Worked illustration · Required forwarding speed</p><p>A router has four 10 Gbit/s inputs. For a simplified calculation, each input receives continuous 1,000-byte packets and ignore frame overhead and gaps. Find each input's packet arrival rate and the aggregate rate.</p>
+<p>L = 1,000 × 8 = 8,000 bits. Per input: 10 × 10⁹/8,000 = <strong class="term-highlight">1.25 million packets/s</strong>. Time per packet = 0.8 microseconds. Four inputs together can offer <strong class="term-highlight">5 million packets/s</strong> or 40 Gbit/s. If packet sizes decrease, the packet-rate requirement increases even when total bit rate stays constant.</p>
+</div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>A router has input ports, switching fabric, output ports and a routing processor.</li>
+<li>Input ports often perform forwarding lookups using a local copy of the table.</li>
+<li>Prefix matching compares leading address bits. Longest matching prefix wins.</li>
+<li>/0 is a default; /32 matches one exact IPv4 address. An aggregate prefix may coexist with more-specific exceptions.</li>
+<li>TCAM supports wildcard matching and priority-based selection; it has hardware cost.</li>
+<li>Packet processing rate depends on packet size: R/L packets per second.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV07" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC07" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.8 · Switching fabrics, router queues and scheduling" data-toc="s" id="CN3L08"><div class="track">Unit 3 · Lesson 08</div><h2>Switching fabrics, router queues and scheduling</h2><p>After an input port finds the outgoing interface, the packet must physically cross the router. Several packets can arrive at different ports at the same instant. The architecture must transfer them without creating an unnecessary internal bottleneck. This lesson explains fabric designs and where queues form.</p>
+<h3>Switching through memory</h3>
+<p>Early router designs used general-purpose computer memory. An input packet is copied into memory. The processor identifies the output. The packet is copied out of memory to the selected port. Two memory transfers are required for each packet. If the total usable memory-transfer bandwidth is B bit/s, the simple two-copy model supports at most B/2 bit/s of switched traffic. Actual designs can use shared memory with more efficient mechanisms; this bound is for the textbook two-transfer model.</p>
+<figure class="cn-figure ascii"><pre>Input 1 ──┐        write      ┌────────┐     read      ┌─► Output 1
+Input 2 ──┼─────────────────►│ Memory │───────────────┼─► Output 2
+Input 3 ──┘                  └────────┘               └─► Output 3
+                                  ▲
+                             processor/control</pre><figcaption>Concept diagram</figcaption></figure>
+<div id="CN3F38-theory"><div class="cn-math" role="math">R<sub>switch,memory</sub> ≤ <span class="frac"><span>B<sub>memory</sub></span><span>2</span></span></div></div>
+<h3>Switching through a bus</h3>
+<p>A shared bus connects input and output ports. The input attaches an internal label that identifies the desired output. All outputs can see the transmission, but only the matching output accepts it. The label is internal to the router and is removed before output transmission. Only one packet transfer can occupy an ordinary shared bus at a time. The bus bandwidth therefore limits aggregate switching capacity.</p>
+<figure class="cn-figure ascii"><pre>Inputs                 Shared bus                    Outputs
+ I1 ──┐                                          ┌── O1
+ I2 ──┼══════════════════════════════════════════┼── O2
+ I3 ──┘       one transfer at a time             └── O3</pre><figcaption>Concept diagram</figcaption></figure>
+<div id="CN3F39-theory"><div class="cn-math" role="math">R<sub>switch,bus</sub> ≤ B<sub>bus</sub></div></div>
+<h3>Switching through an interconnection network</h3>
+<p>A <strong class="term-highlight">crossbar</strong> has an internal connection point for each input-output pair. In an N × N crossbar, N inputs can transfer packets in parallel if their selected outputs are distinct and the fabric permits all these connections. If two inputs request the same output simultaneously, arbitration selects a transfer or buffers traffic. An ideal crossbar does not make one output transmit faster than its own capacity. Larger designs can use multistage interconnection networks, such as Clos networks, to obtain parallelism without a full large crossbar.</p>
+<figure class="cn-figure ascii"><pre>                 Output 1   Output 2   Output 3
+                    │          │          │
+ Input 1 ───────────●──────────┼──────────┼──  I1 → O1
+                    │          │          │
+ Input 2 ───────────┼──────────┼──────────●──  I2 → O3
+                    │          │          │
+ Input 3 ───────────┼──────────●──────────┼──  I3 → O2
+                    ▼          ▼          ▼</pre><figcaption>Concept diagram</figcaption></figure>
+<div id="CN3F40-theory"><div class="cn-math" role="math">N<sub>crosspoints</sub> = N<sup>2</sup></div></div>
+<div id="CN3F41-theory"><div class="cn-math" role="math">R<sub>fabric,target</sub> ≥ N × R<sub>port</sub></div></div>
+<p>The fabric target is the maximum total simultaneous input rate for N equal-rate input ports. It assumes that the output distribution allows forwarding and ignores overhead. Internal speedup may be necessary for specific buffering designs. Switching fabric capacity is often reported using different vendor conventions (one direction or both directions); define your measurement.</p>
+<div class="box eg" id="CN3EX16-theory"><p class="bt">Worked illustration · Compare three fabric designs</p><p>A four-port router has 2 Gbit/s input and output ports. A memory fabric has 12 Gbit/s usable transfer bandwidth. A bus fabric has 6 Gbit/s bandwidth. An ideal crossbar can connect four distinct input-output pairs at 2 Gbit/s each. Can each sustain all inputs simultaneously when destinations are distinct?</p>
+<p>Aggregate input = 4 × 2 = 8 Gbit/s. Memory switching requires two transfers per bit: maximum = 12/2 = <strong class="term-highlight">6 Gbit/s</strong>, insufficient. Bus capacity = <strong class="term-highlight">6 Gbit/s</strong>, also insufficient. Ideal crossbar = 4 × 2 = <strong class="term-highlight">8 Gbit/s</strong>, sufficient for the distinct-output pattern. If all inputs target one 2 Gbit/s output, no fabric can sustain delivery of 8 Gbit/s through that single link. Its queue must grow or packets must be dropped.</p>
+</div>
+<h3>Input queues and head-of-line blocking</h3>
+<p>Input queueing occurs when packets arrive faster than the fabric can accept them, or when several inputs compete for the same output. If each input uses a single FIFO queue, the first packet can prevent later packets from using an otherwise idle output. This is <strong class="term-highlight">head-of-line (HOL) blocking</strong>.</p>
+<figure class="cn-figure ascii"><pre>                     first in FIFO
+Input 1 queue:  [to O3] [to O2] [to O1] ─┐
+Input 2 queue:  [to O1]                 ├─► Fabric
+                                       │
+Output O1: busy with Input 2            │
+Output O2: idle                         │
+Output O3: idle                         │
+Input 1's to-O1 packet at head blocks the later to-O2/to-O3 packets.</pre><figcaption>Concept diagram</figcaption></figure>
+<p>In this drawing the rightmost item is at the head. Even though O2 and O3 are free, FIFO does not let later packets bypass the blocked head. A commonly cited theoretical result is that a simple input-queued FIFO crossbar with uniform random independent destinations and fixed cells has a limiting throughput of about 58.6% of line rate for large switches. This is not a universal efficiency of every router. Virtual output queues keep separate queues for separate destinations and suitable scheduling can reduce HOL blocking.</p>
+<h3>Output queueing</h3>
+<p>If several input ports send packets to one output at a faster aggregate rate than its outgoing link, the output buffer grows. Even a fabric that can transfer all N packets in one interval cannot serialize them all at once onto a single output link. Each packet waits its turn. With a finite buffer, some packets are dropped or marked according to the queue policy.</p>
+<figure class="cn-figure ascii"><pre>Input 1 ──▣──┐
+Input 2 ──▣──┼── Fabric ──► [▣ ▣ ▣ ▣] ──▣──► outgoing link
+Input 3 ──▣──┘                output queue        one at a time</pre><figcaption>Concept diagram</figcaption></figure>
+<div id="CN3F42-theory"><div class="cn-math" role="math">ΔQ<sub>bits</sub> = (R<sub>arrival</sub> − R<sub>service</sub>) × Δt</div></div>
+<p>Use this fluid-model change while the queue is nonempty and neither empty-buffer nor full-buffer boundaries have been reached. If a finite buffer fills, excess arrivals are lost or otherwise handled; the queue cannot exceed its capacity. If the queue empties, its length cannot become negative.</p>
+<div class="box eg" id="CN3EX17-theory"><p class="bt">Worked illustration · Output buffer fill time and loss</p><p>An output link serves 100 Mbit/s. Traffic arrives at 160 Mbit/s continuously for 0.5 s. The output buffer is ini

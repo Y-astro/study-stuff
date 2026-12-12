@@ -1,0 +1,1641 @@
+tially empty and can store 12 Mbit. Assume a fluid model, immediate service and no marking. Find fill time and data dropped.</p>
+<p>Net accumulation rate = 160−100 = 60 Mbit/s. Buffer fills after 12/60 = <strong class="term-highlight">0.2 s</strong>. It remains full for 0.5−0.2 = 0.3 s. Excess data = 60 × 0.3 = <strong class="term-highlight">18 Mbit</strong> dropped. Check conservation: arrivals = 80 Mbit; served = 50 Mbit; remaining = 12 Mbit; dropped = 18 Mbit. 50+12+18 = 80. A packet-level model may differ at boundaries because packets are discrete.</p>
+</div>
+<h3>Buffer sizing and bufferbloat</h3>
+<p>A queue absorbs short bursts and helps keep the output link busy. A very large buffer can also create persistent delay. The course notes include the traditional bandwidth-delay-product buffer rule and a smaller-buffer heuristic for many independent TCP flows. These are engineering approximations, not mandatory router buffer sizes.</p>
+<div id="CN3F43-theory"><div class="cn-math" role="math">B<sub>classic</sub> ≈ C × RTT</div></div>
+<div id="CN3F44-theory"><div class="cn-math" role="math">B<sub>manyflows</sub> ≈ <span class="frac"><span>C × RTT</span><span>√N</span></span></div></div>
+<p>C is the link rate in bit/s, RTT in seconds and N is the number of sufficiently independent long-lived TCP flows under the heuristic's assumptions. The result is in bits. Correlated bursts, traffic mixes, scheduling and target utilization can require different buffer sizes.</p>
+<div class="box eg" id="CN3EX18-theory"><p class="bt">Worked illustration · Buffer sizing with many flows</p><p>A 10 Gbit/s link has a typical RTT of 250 ms. Compare the traditional rule with the many-flow heuristic for 100 independent flows.</p>
+<p>Convert RTT = 0.25 s. Classic B = 10 × 10⁹ × 0.25 = 2.5 × 10⁹ bits = <strong class="term-highlight">312.5 MB</strong> (decimal). For N=100, divide by √100=10. Result = 250 × 10⁶ bits = <strong class="term-highlight">31.25 MB</strong>. If the question asks for MiB, divide bytes by 2²⁰ instead of 10⁶. These are heuristic capacities, not guaranteed optimal sizes.</p>
+</div>
+<h3>Drop policies, marking and scheduling</h3>
+<p><strong class="term-highlight">Tail drop</strong> accepts arriving packets while there is room and discards new arrivals when full. Active queue management (AQM) can mark ECN-capable packets or drop selected packets before persistent overflow. This gives responsive transports earlier feedback. A drop policy decides whether to accept a packet. A scheduler decides which waiting packet to transmit next. These decisions are related but not identical.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Scheduler</th>
+<th>Rule</th>
+<th>Important consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FIFO</td>
+<td>Arrival order</td>
+<td>Simple, no service differentiation</td>
+</tr>
+<tr>
+<td>Strict priority</td>
+<td>Highest nonempty priority first</td>
+<td>Lower priority can starve</td>
+</tr>
+<tr>
+<td>Round robin</td>
+<td>Visit nonempty classes in turn</td>
+<td>Fair packets per visit, not necessarily equal bits</td>
+</tr>
+<tr>
+<td>Weighted fair queueing (idealized)</td>
+<td>Share rate by positive weights among active backlogged classes</td>
+<td>More weight gives more bandwidth; unused share can be redistributed</td>
+</tr>
+</tbody>
+</table></div>
+<div id="CN3F45-theory"><div class="cn-math" role="math">R<sub>i</sub> ≈ <span class="frac"><span>w<sub>i</sub></span><span>Σw<sub>active</sub></span></span> × R</div></div>
+<p>This is the ideal fluid weighted share for continuously backlogged classes. Packet sizes, scheduling granularity and implementation determine the actual short-term service. Round robin with unequal packet sizes does not automatically provide equal byte rates.</p>
+<div class="box eg" id="CN3EX19-theory"><p class="bt">Worked illustration · Weighted sharing and idle classes</p><p>An output of 60 Mbit/s has three backlogged queues with weights 1, 2 and 3. Find ideal shares. Then queue 3 becomes idle and the scheduler redistributes capacity among active queues.</p>
+<p>Total active weight initially = 6. Shares = 10, 20 and 30 Mbit/s. After queue 3 becomes idle, active weight = 1+2=3. New ideal shares = <strong class="term-highlight">20 Mbit/s and 40 Mbit/s</strong> for queues 1 and 2. Queue 3 gets 0 while idle. A work-conserving scheduler need not waste its unused capacity.</p>
+</div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Memory fabric (two-copy model) is limited to about half memory transfer bandwidth; shared bus is limited by bus capacity.</li>
+<li>Crossbar supports concurrent transfers to distinct outputs. An N × N full crossbar has N² crosspoints.</li>
+<li>HOL blocking occurs in input FIFO queues when a blocked head prevents later packets using free outputs.</li>
+<li>Output queueing occurs when aggregate traffic to one output exceeds its service rate.</li>
+<li>Classic buffer heuristic is C×RTT; the many-independent-flow heuristic divides by √N.</li>
+<li>Drop/mark policy controls admission or congestion signaling; scheduling selects next packet.</li>
+<li>Ideal weighted share is proportional to the weights of active backlogged classes.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV08" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC08" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.9 · IPv4 datagram format and header interpretation" data-toc="s" id="CN3L09"><div class="track">Unit 3 · Lesson 09</div><h2>IPv4 datagram format and header interpretation</h2><p>IP must carry enough information for routers to forward a packet and for the destination to interpret its payload. IPv4 uses a variable-length header followed by data. Each field has a specific purpose. Understanding the field widths lets you answer both theory questions and header-decoding numericals.</p>
+<h3>The IPv4 header at a glance</h3>
+<p>Each row below contains 32 bits. The fixed part occupies five rows, or 160 bits (20 bytes). Options and padding can extend it.</p>
+<figure class="cn-figure ascii"><pre>bit 0      4      8               16                         31
+┌────────┬───────┬───────────────┬────────────────────────────┐
+│Version │ IHL   │ DSCP 6│ECN 2  │ Total Length (16)          │
+│ 4 bits │4 bits │    8 bits     │                            │
+├────────┴───────┴───────────────┼──────┬─────────────────────┤
+│ Identification (16)            │Flags │ Fragment Offset (13)│
+│                               │ 3    │                     │
+├───────────────┬───────────────┼──────┴─────────────────────┤
+│ TTL (8)       │ Protocol (8)  │ Header Checksum (16)       │
+├───────────────┴───────────────┴────────────────────────────┤
+│ Source IPv4 Address (32)                                    │
+├─────────────────────────────────────────────────────────────┤
+│ Destination IPv4 Address (32)                               │
+├─────────────────────────────────────────────────────────────┤
+│ Options and padding (if IHL &gt; 5)                            │
+├─────────────────────────────────────────────────────────────┤
+│ Data (transport segment or other IP payload)                │
+└─────────────────────────────────────────────────────────────┘</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th style="text-align:right">Bits</th>
+<th>Purpose and important values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Version</td>
+<td style="text-align:right">4</td>
+<td>IPv4 uses value 4; identifies header format</td>
+</tr>
+<tr>
+<td>IHL (Internet Header Length)</td>
+<td style="text-align:right">4</td>
+<td>Header length in 32-bit words; valid values 5–15</td>
+</tr>
+<tr>
+<td>Differentiated services</td>
+<td style="text-align:right">8</td>
+<td>DSCP: 6 bits for traffic treatment; ECN: 2 bits for congestion signaling</td>
+</tr>
+<tr>
+<td>Total Length</td>
+<td style="text-align:right">16</td>
+<td>Header plus payload in bytes, maximum 65,535</td>
+</tr>
+<tr>
+<td>Identification</td>
+<td style="text-align:right">16</td>
+<td>Helps associate fragments of one original datagram</td>
+</tr>
+<tr>
+<td>Flags</td>
+<td style="text-align:right">3</td>
+<td>Reserved (0), DF (Don't Fragment), MF (More Fragments)</td>
+</tr>
+<tr>
+<td>Fragment Offset</td>
+<td style="text-align:right">13</td>
+<td>Starting position of fragment data in units of 8 bytes</td>
+</tr>
+<tr>
+<td>TTL</td>
+<td style="text-align:right">8</td>
+<td>Time to Live; decremented by forwarding routers; discard at zero</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td style="text-align:right">8</td>
+<td>Identifies payload protocol: ICMP 1, TCP 6, UDP 17</td>
+</tr>
+<tr>
+<td>Header checksum</td>
+<td style="text-align:right">16</td>
+<td>Ones' complement checksum of IPv4 header only</td>
+</tr>
+<tr>
+<td>Source address</td>
+<td style="text-align:right">32</td>
+<td>IPv4 address of origin (ordinary forwarding)</td>
+</tr>
+<tr>
+<td>Destination address</td>
+<td style="text-align:right">32</td>
+<td>IPv4 address to which datagram is directed</td>
+</tr>
+<tr>
+<td>Options + padding</td>
+<td style="text-align:right">Variable</td>
+<td>Optional control information; padding aligns header to 32 bits</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Header length and total length</h3>
+<p>IHL is a count of 32-bit words. A word is four bytes, so a header with IHL=5 occupies 20 bytes. IHL=15 gives 60 bytes. Values 0–4 do not describe a valid IPv4 header. Total Length is a byte count of the entire IPv4 datagram. It excludes Ethernet headers, link-layer padding and trailer. Total Length must be at least the header length.</p>
+<div id="CN3F46-theory"><div class="cn-math" role="math">H<sub>IP</sub> = 4 × IHL</div></div>
+<div id="CN3F47-theory"><div class="cn-math" role="math">20 ≤ H<sub>IP</sub> ≤ 60 bytes</div></div>
+<div id="CN3F48-theory"><div class="cn-math" role="math">L<sub>payload</sub> = L<sub>total</sub> − H<sub>IP</sub></div></div>
+<div id="CN3F49-theory"><div class="cn-math" role="math">L<sub>total,max</sub> = 2<sup>16</sup> − 1 = 65,535 bytes</div></div>
+<div id="CN3F50-theory"><div class="cn-math" role="math">L<sub>options+padding</sub> = 4(IHL − 5)</div></div>
+<p>The payload is not necessarily application data. If the protocol field is TCP, the payload includes the TCP header and its application bytes. If the protocol is UDP, the payload includes an eight-byte UDP header. Separate these lengths before calculating efficiency.</p>
+<div class="box eg" id="CN3EX20-theory"><p class="bt">Worked illustration · Decode the beginning of an IPv4 header</p><p>The first four header bytes are hexadecimal <code>46 00 05 DC</code>. Assume this is a valid unfragmented datagram. The protocol field is 6. The TCP header is 20 bytes. Find the IP version, IPv4 header size, total datagram length, IP payload length, option-and-padding length and application payload length.</p>
+<p>The first byte 0x46 has high nibble 4 and low nibble 6. Version=4 and IHL=6. Header=6×4=24 bytes. The next byte 00 contains DSCP/ECN. Total Length=0x05DC=5×256 + 13×16 + 12=1,500 bytes. IPv4 payload=1,500−24=1,476 bytes. Option plus padding=24−20=4 bytes. Protocol 6 means TCP. Application bytes=1,476−20=<strong class="term-highlight">1,456 bytes</strong>. Do not subtract an Ethernet header from the IP Total Length field.</p>
+</div>
+<h3>Time to Live (TTL)</h3>
+<p>A routing loop can cause a packet to circulate repeatedly. Without a limit, that packet would consume network capacity indefinitely. TTL prevents this. Each IPv4 forwarding router reduces TTL by at least one. If TTL would reach zero, the router discards the packet and normally sends ICMP Time Exceeded to the source. The field originally expressed time, but ordinary forwarding treats it as a hop limit. It is not a promise of a maximum network delay in seconds.</p>
+<figure class="cn-figure ascii"><pre>Start TTL=4       R1          R2          R3          R4
+Host ───────────► 3 ────────► 2 ────────► 1 ────────► 0 DROP
+                                                     │
+               ICMP Time Exceeded ◄──────────────────┘</pre><figcaption>Concept diagram</figcaption></figure>
+<div id="CN3F51-theory"><div class="cn-math" role="math">TTL<sub>received</sub> = TTL<sub>initial</sub> − N<sub>forwarding routers</sub></div></div>
+<p>This simplified formula assumes each router decrements by one and the datagram reaches the destination with positive TTL. A packet with TTL=1 may reach a directly attached destination without crossing a forwarding router, but cannot be forwarded by another router. Traceroute exploits increasing TTL values to discover intermediate routers (ICMP is covered in Unit 4).</p>
+<div class="box eg" id="CN3EX21-theory"><p class="bt">Worked illustration · TTL and hop count</p><p>A datagram leaves with TTL 64 and reaches the destination with TTL 57. Assume each forwarding router decrements once. How many routers forwarded it? Would an otherwise identical packet starting with TTL 7 reach the destination through that path?</p>
+<p>64−57=<strong class="term-highlight">7 forwarding routers</strong>. A packet starting at 7 is reduced to 6,5,4,3,2,1,0. The seventh router discards it rather than forwarding it. It would need an initial TTL of at least 8 to cross all seven routers under this model.</p>
+</div>
+<h3>Protocol and demultiplexing</h3>
+<p>The IPv4 Protocol field tells the destination which protocol should interpret the payload. TCP and UDP port numbers are found inside their own headers, not in the IPv4 fixed header. If the Protocol field is 17, IP passes the payload to UDP after any required reassembly. UDP then uses the destination port and local socket binding to deliver data. If Protocol=6, IP passes the segment to TCP. A router forwarding ordinary traffic need not inspect the transport header, although firewalls, NAT and generalized forwarding rules may do so.</p>
+<h3>Header checksum and per-hop updates</h3>
+<p>The checksum detects certain errors in the IPv4 header. Divide the header into 16-bit words. Set the checksum field to zero for generation. Add all words using ones' complement addition (wrap the carry into the least-significant bit). Complement the final 16-bit sum. At validation, include the received checksum; a correct result is all ones. This is the same arithmetic method used in Unit 2's UDP checksum, but the coverage differs. IPv4 checks only its header. The UDP and TCP checksums cover transport information, payload and an IP pseudo-header.</p>
+<div id="CN3F52-theory"><div class="cn-math" role="math">C<sub>IP</sub> = 65,535 − S<sub>folded</sub></div></div>
+<p>A router changes TTL, so it must update the IPv4 checksum. It can recompute the header checksum or use a correct incremental update. Other header changes, such as NAT rewriting an address, also require appropriate checksum updates. A correct checksum does not prove that a packet is authentic or error-free; a simple checksum cannot detect every possible corruption.</p>
+<div class="box eg" id="CN3EX22-theory"><p class="bt">Worked illustration · Complete IPv4 checksum calculation</p><p>A header with checksum field initially zero has these ten 16-bit hexadecimal words: 4500, 003C, 0001, 0000, 4006, 0000, C0A8, 0101, C0A8, 0102. Find the checksum and verify it. This example uses source 192.168.1.1 and destination 192.168.1.2, TTL 64 and TCP.</p>
+<p>Add as ordinary hexadecimal integers: 4500+003C+0001+0000+4006+0000+C0A8+0101+C0A8+0102 = 0x20896. Fold high carry 0x0002 into low 0x0896 to obtain 0x0898. Complement: 0xFFFF−0x0898 = <strong class="term-highlight">0xF767</strong>. Verification: 0x0898+0xF767=0xFFFF, all ones. If TTL falls by one, the word 4006 becomes 3F06, reducing the raw sum by 0x0100; the folded sum becomes 0x0798 and the checksum becomes 0xF867. A full recomputation gives the same answer.</p>
+</div>
+<h3>Other fields and common interpretation traps</h3>
+<p>DSCP selects a class of service treatment when routers implement the corresponding policy. ECN conveys congestion state. Neither field gives an unconditional end-to-end guarantee. Options extend the header and can change the amount of data that fits in an MTU. Padding makes IHL an integral word count. The identification, flags and offset control fragmentation; the next lesson explains them together.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>IPv4 header is 20–60 bytes, IHL counts 4-byte words, Total Length counts bytes including header.</li>
+<li>Version is four bits. TTL and Protocol are eight bits each. Source and destination are 32 bits each.</li>
+<li>Total Length max = 65,535 bytes. IP payload excludes the IP header but includes any transport header.</li>
+<li>Protocol numbers: ICMP 1, TCP 6, UDP 17. Port numbers belong to transport headers.</li>
+<li>TTL prevents infinite forwarding loops; a router drops at zero and normally sends an ICMP error.</li>
+<li>IPv4 checksum covers header only; update it after changing TTL or other covered fields.</li>
+<li>Fragmentation fields: 16-bit Identification, 3 flags, 13-bit Offset in units of eight bytes.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV09" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC09" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.10 · IPv4 fragmentation, reassembly and path MTU" data-toc="s" id="CN3L10"><div class="track">Unit 3 · Lesson 10</div><h2>IPv4 fragmentation, reassembly and path MTU</h2><p>Networks use different link-layer technologies. Each link can carry a limited amount of network-layer data inside a frame. This limit is the <strong class="term-highlight">Maximum Transmission Unit (MTU)</strong>. A large IPv4 datagram can fit one link but not a later link. IPv4 fragmentation lets a sender or a router split the datagram into smaller IPv4 datagrams when fragmentation is permitted. This is not the same as transport segmentation.</p>
+<h3>MTU versus MSS</h3>
+<p>MTU is the largest IP datagram that the particular link can carry without IP fragmentation, in the usual Ethernet convention. Ethernet commonly has an IP MTU of 1,500 bytes. Do not include the Ethernet MAC header or frame check sequence in that MTU value. The TCP Maximum Segment Size (MSS) counts TCP payload bytes, excluding IP and TCP headers. A sender can choose a smaller TCP payload to keep an IP datagram within the path MTU.</p>
+<div id="CN3F53-theory"><div class="cn-math" role="math">MSS<sub>fit</sub> = MTU − H<sub>IP</sub> − H<sub>TCP</sub></div></div>
+<p>With MTU 1,500 and 20-byte IPv4 and TCP headers, MSS_fit=1,460 bytes. TCP options increase the actual TCP header size and can reduce available data for a given MTU. This relation is the per-packet fit calculation, not a statement that the MSS option itself changes whenever TCP options appear.</p>
+<h3>Fragmentation mechanism</h3>
+<p>A router receives a datagram whose Total Length exceeds the outgoing MTU. If DF=0, it may fragment the datagram. Each fragment carries its own IP header. It uses the original source, destination, protocol and identification value. It changes total length, offset, flags and checksum as needed. A fragment's data is a contiguous slice of the original IP payload. Routers forward each fragment independently. Only the final destination reassembles the original datagram in normal IPv4 operation.</p>
+<figure class="cn-figure ascii"><pre>Original IPv4 datagram
+[ IP header ][---------------- original data -----------------]
+                        │ router must fit smaller MTU
+          ┌─────────────┼──────────────────┐
+          ▼             ▼                  ▼
+[ IP hdr ][ data 0... ] [ IP hdr ][ ... ] [ IP hdr ][ last ... ]
+  offset=0, MF=1        offset&gt;0, MF=1     offset&gt;0, MF=0
+          └──────────── independent IP datagrams ────────────┘</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Identification, flags and offset</h3>
+<p>Identification associates fragments of the original datagram. Reassembly also uses source IP, destination IP and protocol to distinguish fragmented datagrams. The reserved flag is zero. <strong class="term-highlight">DF</strong> (Don't Fragment) tells a router not to fragment the datagram. <strong class="term-highlight">MF</strong> (More Fragments) is 1 if more original payload follows that fragment. The final fragment has MF=0. An unfragmented packet ordinarily has offset=0 and MF=0. A final fragment can have offset greater than zero.</p>
+<p>The Fragment Offset field is only 13 bits. It expresses a byte position divided by eight. This scaling allows the 13-bit field to identify starts across almost the entire possible 65,535-byte datagram. Every nonfinal fragment must therefore carry a payload length that is a multiple of eight bytes. The final fragment's payload does not need to be a multiple of eight. The offset counts the original data bytes before this fragment, not the number of previous fragments and not the previous fragments' header bytes.</p>
+<div id="CN3F54-theory"><div class="cn-math" role="math">Offset<sub>field</sub> = <span class="frac"><span>starting original payload byte</span><span>8</span></span></div></div>
+<div id="CN3F55-theory"><div class="cn-math" role="math">Starting<sub>byte</sub> = 8 × Offset<sub>field</sub></div></div>
+<div id="CN3F56-theory"><div class="cn-math" role="math">Offset<sub>field,max</sub> = 2<sup>13</sup> − 1 = 8191</div></div>
+<p>The maximum representable byte offset is 65,528, but the original datagram length and valid reassembly impose additional constraints. Do not infer that a nonempty 65,528-byte-offset fragment is necessarily valid in a datagram with a 20-byte header.</p>
+<h3>Numerical procedure — constant IP header length</h3>
+<p>Assume H bytes of IPv4 header in each fragment, D original data bytes, and M outgoing MTU bytes. If D+H≤M, no fragmentation is necessary. Otherwise find the greatest multiple of eight not larger than the payload capacity M−H. Use that for every nonfinal fragment in the usual maximum-sized-fragment model. The last fragment carries the remainder. If M−H is less than eight and a nonfinal fragment would be necessary, this simple fragmentation scheme cannot create a valid nonfinal fragment. Variable IP options can give different fragment header lengths; then calculate each separately.</p>
+<div id="CN3F57-theory"><div class="cn-math" role="math">D = L<sub>original</sub> − H</div></div>
+<div id="CN3F58-theory"><div class="cn-math" role="math">P = 8⌊<span class="frac"><span>(MTU − H)</span><span>8</span></span>⌋</div></div>
+<div id="CN3F59-theory"><div class="cn-math" role="math">N<sub>fragments</sub> = ⌈<span class="frac"><span>D</span><span>P</span></span>⌉</div></div>
+<div id="CN3F60-theory"><div class="cn-math" role="math">N<sub>min</sub> = 1 + ⌈<span class="frac"><span>max(0, D − (MTU − H))</span><span>P</span></span>⌉</div></div>
+<p>The first count formula assumes every nonfinal fragment is P bytes and uses the standard exam convention of dividing the data into P-byte chunks including the final remainder. If the last fragment is allowed to use the extra 1–7 bytes of MTU capacity beyond P, a more efficient fragmentation can occasionally use fewer fragments; see the edge case below. For ordinary MTUs such as 1,500 with a 20-byte header, M−H=1,480 already divides by eight, so the issue does not arise.</p>
+<div id="CN3F61-theory"><div class="cn-math" role="math">D<sub>last</sub> = D − (N<sub>fragments</sub>−1)P</div></div>
+<div id="CN3F62-theory"><div class="cn-math" role="math">Offset<sub>i</sub> = <span class="frac"><span>(i−1)P</span><span>8</span></span></div></div>
+<div id="CN3F63-theory"><div class="cn-math" role="math">L<sub>i</sub> = H + D<sub>i</sub></div></div>
+<div id="CN3F64-theory"><div class="cn-math" role="math">L<sub>all</sub> = D + N<sub>fragments</sub> × H</div></div>
+<div id="CN3F65-theory"><div class="cn-math" role="math">Extra<sub>header bytes</sub> = (N<sub>fragments</sub> − 1) × H</div></div>
+<p>Number fragments starting at i=1. The original payload begins at byte index 0. A fragment of length Dᵢ starting at S covers bytes S through S+Dᵢ−1, inclusive. Use that range to verify no gap or overlap.</p>
+<div class="box eg" id="CN3EX23-theory"><p class="bt">Worked illustration · Standard fragmentation: 4,000-byte datagram</p><p>An IPv4 datagram has Total Length 4,000 bytes, IHL=5, Identification=777 and DF=0. The outgoing link MTU is 1,500 bytes. Assume no options. Find number of fragments, header lengths, total lengths, payload byte ranges, MF and offsets.</p>
+<p>Original header H=5×4=20 bytes. Original data D=4,000−20=3,980 bytes. Maximum nonfinal payload P=8 floor((1,500−20)/8)=1,480 bytes. Two full fragments carry 2,960 bytes. Remaining=3,980−2,960=1,020 bytes. All fragment headers are 20 bytes.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Fragment</th>
+<th>Original data bytes</th>
+<th style="text-align:right">Payload</th>
+<th style="text-align:right">Total Length</th>
+<th style="text-align:right">Offset field</th>
+<th style="text-align:right">MF</th>
+<th>ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0–1479</td>
+<td style="text-align:right">1480</td>
+<td style="text-align:right">1500</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td>777</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1480–2959</td>
+<td style="text-align:right">1480</td>
+<td style="text-align:right">1500</td>
+<td style="text-align:right">185</td>
+<td style="text-align:right">1</td>
+<td>777</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2960–3979</td>
+<td style="text-align:right">1020</td>
+<td style="text-align:right">1040</td>
+<td style="text-align:right">370</td>
+<td style="text-align:right">0</td>
+<td>777</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Check: 1480+1480+1020=3980 bytes. Total transmitted IP bytes across the smaller-MTU link=1500+1500+1040=4040. Original datagram length=4000, so <strong class="term-highlight">40 extra bytes</strong> are due to two extra IPv4 headers. The final payload 1020 does not divide by eight; that is permitted because MF=0. Final answer: <strong class="term-highlight">3 fragments, offsets 0,185,370</strong>.</p>
+</div>
+<h3>Non-multiple-of-eight MTU</h3>
+<p>Do not automatically use MTU−H as the nonfinal data size. For MTU 1,000 and a 20-byte header, the maximum raw payload is 980 bytes. A nonfinal fragment must end at a multiple-of-eight boundary. Floor(980/8)=122, giving P=976 bytes. Four bytes of MTU capacity remain unused on a maximum nonfinal fragment.</p>
+<div class="box eg" id="CN3EX24-theory"><p class="bt">Worked illustration · Fragment with an irregular MTU</p><p>An IPv4 datagram has 3,000 bytes Total Length and a 20-byte header. It must cross a link with MTU 1,000. Find fragment lengths and offsets.</p>
+<p>D=2,980 bytes. P=8×floor(980/8)=976 bytes. Three P-byte fragments carry 2,928 bytes, leaving 52. Therefore four fragments are needed under either the fixed-chunk or maximal-final-payload convention.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Fragment</th>
+<th>Data range</th>
+<th style="text-align:right">Data bytes</th>
+<th style="text-align:right">Total Length</th>
+<th style="text-align:right">Offset</th>
+<th style="text-align:right">MF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0–975</td>
+<td style="text-align:right">976</td>
+<td style="text-align:right">996</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>976–1951</td>
+<td style="text-align:right">976</td>
+<td style="text-align:right">996</td>
+<td style="text-align:right">122</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1952–2927</td>
+<td style="text-align:right">976</td>
+<td style="text-align:right">996</td>
+<td style="text-align:right">244</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2928–2979</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">366</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>All lengths are at most 1,000. Data sum = 3×976+52=2,980. Link carries 2,980+4×20=<strong class="term-highlight">3,060 IP bytes</strong>, an overhead of 60 bytes over the original.</p>
+</div>
+<div class="box trap"><p class="bt">Final-fragment edge case</p><p>If MTU−H=980, P=976 and total data D=1954, ceil(1954/976)=3 under fixed chunks. But a legal two-fragment split is 976 bytes (MF=1) plus 978 bytes (MF=0), which fits because the final fragment may use all 980 available data bytes. For minimal fragment count with constant header, use 1 + ceil(max(0,D−(MTU−H))/P), when fragmentation is required. Textbook exercises usually choose convenient values or specify a fixed nonfinal payload size; state your convention.</p>
+</div>
+<h3>Re-fragmentation</h3>
+<p>A fragment may encounter another link with a smaller MTU. If DF permits, the router can split that fragment again. The new offsets are relative to the <strong class="term-highlight">original datagram</strong>, not to the start of the parent fragment. The child fragments inherit the original identification. If the parent has MF=1, even the last child has MF=1 because there is still later original data. If the parent has MF=0, only its last child has MF=0. Fragment reassembly happens at the destination, not at the router between links.</p>
+<div id="CN3F66-theory"><div class="cn-math" role="math">Offset<sub>child</sub> = Offset<sub>parent</sub> + <span class="frac"><span>local child start byte</span><span>8</span></span></div></div>
+<div class="box eg" id="CN3EX25-theory"><p class="bt">Worked illustration · Re-fragment a nonfinal fragment</p><p>From the first 4,000-byte example, take fragment 2 (payload 1480, offset 185, MF=1). It crosses a new link with MTU=620 and header=20. Find the child fragments.</p>
+<p>Maximum payload=620−20=600 bytes, which is divisible by eight. Split 1480 into 600+600+280. Parent starts at original data byte 185×8=1480. New starts: 1480,2080,2680. Offsets are 185,260,335. Total Length values: 620,620,300. <strong class="term-highlight">MF=1 for all three</strong>, because the parent was not the final original fragment. ID remains 777. The last child ends at byte 2959, exactly where its parent ended. Do not reset the first child offset to zero.</p>
+</div>
+<h3>Reassembly and missing fragments</h3>
+<p>The destination collects fragments, places each payload at the byte position indicated by its offset and determines the final original data length from the final fragment. It can complete reassembly only when all required byte ranges are present. If a fragment does not arrive before the reassembly timer expires, the incomplete datagram is discarded. IP does not itself retransmit the missing fragment. If the transport protocol provides reliability, it can retransmit the relevant transport data after detecting loss. Fragments can arrive out of order and may take different routes. Overlapping or malformed fragments need careful handling and may be rejected.</p>
+<div class="box eg" id="CN3EX26-theory"><p class="bt">Worked illustration · Reverse problem — infer original length</p><p>A destination receives fragments of the same IPv4 datagram (each header 20 bytes): offset 0, Total Length 820, MF=1; offset 100, Total Length 820, MF=1; offset 200, Total Length 320, MF=0. Are the data ranges contiguous? Find the original length.</p>
+<p>Payload lengths are 800,800,300. Starting positions are 0,800,1600. Ranges are 0–799,800–1599,1600–1899, with no gap or overlap. Final fragment ends at byte 1899, so original data length is 1,900 bytes. Add the original 20-byte header: <strong class="term-highlight">1,920 bytes</strong>. A fragment set that lacks offset 100 cannot complete reassembly even if MF=0 has arrived.</p>
+</div>
+<h3>Why modern networks avoid fragmentation</h3>
+<p>Fragmentation adds header overhead and reassembly state. Losing any required fragment prevents delivery of the whole original datagram. If fragment losses are independent with probability p per fragment, the probability of successful delivery of all N fragments is (1−p)ⁿ. This is a teaching model, not a claim that actual fragment losses are independent.</p>
+<div id="CN3F67-theory"><div class="cn-math" role="math">P<sub>success</sub> = (1 − p)<sup>N</sup></div></div>
+<div id="CN3F68-theory"><div class="cn-math" role="math">P<sub>datagram loss</sub> = 1 − (1 − p)<sup>N</sup></div></div>
+<div class="box eg" id="CN3EX27-theory"><p class="bt">Worked illustration · Loss multiplication</p><p>Suppose a datagram is split into four fragments and each independently has a 1% probability of loss. What is the chance that reassembly fails due to at least one missing fragment?</p>
+<p>Each fragment succeeds with probability 0.99. All four succeed with probability 0.99⁴=0.96059601. At least one fails with probability 1−0.96059601=0.03940399, or <strong class="term-highlight">3.94%</strong> approximately. Four fragments do not simply imply exactly 4% loss; that is only a small-p approximation.</p>
+</div>
+<p><strong class="term-highlight">Path MTU (PMTU)</strong> is the minimum link MTU along a path. A sender can use Path MTU Discovery to avoid fragmentation. In classic IPv4 PMTUD, set DF=1. If a router cannot forward the packet because of MTU, it drops it and normally sends ICMP Destination Unreachable (fragmentation needed) including the next-hop MTU where supported. The sender reduces packet size. If ICMP feedback is blocked, communication may experience a PMTU black hole; packetization-layer discovery can use probes to infer a usable size. IPv6 routers do not fragment packets in transit (Unit 4).</p>
+<div id="CN3F69-theory"><div class="cn-math" role="math">PMTU = min(MTU<sub>1</sub>, MTU<sub>2</sub>, …, MTU<sub>n</sub>)</div></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>MTU limits the entire IP datagram on a link; MSS counts TCP payload only.</li>
+<li>IPv4 fragments have separate headers. Final destination reassembles them.</li>
+<li>Nonfinal fragment data length must be a multiple of eight. Offset is original data start divided by eight.</li>
+<li>Identification remains consistent across fragments; Total Length, Offset, MF and checksum can change.</li>
+<li>DF=1 prohibits router fragmentation. If packet too large, drop and normally send ICMP fragmentation-needed feedback.</li>
+<li>Re-fragmentation uses original offsets; if parent MF=1, every child has MF=1.</li>
+<li>Check ranges, sum of data sizes, lengths against MTU and header overhead.</li>
+<li>PMTU is the minimum MTU on the path. Fragmentation increases overhead and can amplify loss.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV10" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC10" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.11 · IPv4 addressing, interfaces, subnet masks and classful addressing" data-toc="s" id="CN3L11"><div class="track">Unit 3 · Lesson 11</div><h2>IPv4 addressing, interfaces, subnet masks and classful addressing</h2><p>An IP network needs a way to identify both the destination and its location in the network topology. IPv4 uses a 32-bit logical address. Unlike a link-layer address, an IPv4 address normally contains a network prefix that helps routers aggregate destinations. The network prefix and the remaining host bits depend on the configured prefix length.</p>
+<h3>IP addresses belong to interfaces</h3>
+<p>A host can have several network interfaces. A laptop may have Ethernet and Wi-Fi. A router connects several networks and normally has multiple interface addresses. The address identifies an IP interface in a network context, not permanently the physical device. An interface can also have multiple addresses. A router's interfaces on distinct subnets normally have distinct network prefixes.</p>
+<figure class="cn-figure ascii"><pre>Subnet 192.168.10.0/24             Subnet 192.168.20.0/24
+ A .10 ─┐                               ┌─ B .20
+        ├─ switch ─ 192.168.10.1 [R] 192.168.20.1 ─ switch ─┤
+ C .11 ─┘              interface 1   interface 2             └─ D .21</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Hosts A and C can communicate directly at the IP subnet level through the link network. To reach B on the other subnet, A sends the IP packet toward its gateway R. The packet's destination IP is B's address, while the first-hop frame uses the appropriate gateway link-layer address. ARP details are in Unit 4. An IP subnet is a set of interfaces sharing a prefix in the elementary addressing model. A switch does not inherently create a new IP subnet. A physical link or VLAN may carry more than one IP subnet in some configurations.</p>
+<h3>Binary and dotted-decimal notation</h3>
+<p>IPv4 has four octets, each containing eight bits. Write each octet as a decimal integer 0–255, separated by dots. The dot is a notation separator, not a decimal point. The eight bit weights are 128,64,32,16,8,4,2,1. Add the weights of the positions containing 1. To convert decimal to binary, select weights from left to right and subtract them until the remainder is zero. Pad to eight bits per octet.</p>
+<figure class="cn-figure ascii"><pre>Weight:   128   64   32   16   8   4   2   1
+192:        1    1    0    0   0   0   0   0     128+64
+168:        1    0    1    0   1   0   0   0     128+32+8
+ 10:        0    0    0    0   1   0   1   0       8+2
+ 77:        0    1    0    0   1   1   0   1      64+8+4+1</pre><figcaption>Concept diagram</figcaption></figure>
+<div id="CN3F70-theory"><div class="cn-math" role="math">N<sub>IPv4</sub> = 2<sup>32</sup> = 4,294,967,296</div></div>
+<p>This is the total number of distinct bit patterns. Not every pattern is assignable as a public unicast address because many ranges have special purposes. A decimal octet larger than 255 or negative is invalid in standard dotted-decimal form.</p>
+<div class="box eg" id="CN3EX28-theory"><p class="bt">Worked illustration · Convert between binary and decimal</p><p>Convert 11000000.10101000.00101101.11001010 to dotted decimal. Then express 172.25.171.182 in binary.</p>
+<p>First address: 11000000=192; 10101000=168; 00101101=32+8+4+1=45; 11001010=128+64+8+2=202. Result <strong class="term-highlight">192.168.45.202</strong>. For the second: 172=128+32+8+4=10101100; 25=16+8+1=00011001; 171=128+32+8+2+1=10101011; 182=128+32+16+4+2=10110110. Result <strong class="term-highlight">10101100.00011001.10101011.10110110</strong>.</p>
+</div>
+<h3>Network prefix, host bits and masks</h3>
+<p>Write address/p, where p is the prefix length. The first p bits identify the prefix. The remaining h=32−p bits vary within the block. A contiguous subnet mask has p one bits followed by h zero bits. The mask does not depend on the host's particular address. Bitwise AND between an address and its mask clears all host bits to zero, producing the network address. Bitwise OR of the network address with the inverse mask sets host bits to one, producing the directed broadcast address for an ordinary broadcast subnet.</p>
+<div id="CN3F71-theory"><div class="cn-math" role="math">h = 32 − p</div></div>
+<div id="CN3F72-theory"><div class="cn-math" role="math">Network = IP AND Mask</div></div>
+<div id="CN3F73-theory"><div class="cn-math" role="math">Broadcast = Network OR (NOT Mask)</div></div>
+<figure class="cn-figure ascii"><pre>IP:       11000000.10101000.00001010.01001101  192.168.10.77
+Mask /26: 11111111.11111111.11111111.11000000  255.255.255.192
+AND:      11000000.10101000.00001010.01000000  192.168.10.64
+Host bits:                                      001101 (13)
+Broadcast:11000000.10101000.00001010.01111111  192.168.10.127</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A subnet with ordinary unicast host addressing reserves the all-zero host value as the network address and the all-one host value as directed broadcast. There are 2ʰ total addresses and 2ʰ−2 usable conventional host addresses. Important exceptions are /31 point-to-point links, where both addresses can be used under the appropriate standard, and /32 host routes, which identify a single address. A /32 is not an ordinary broadcast subnet; do not apply −2 to it.</p>
+<div id="CN3F74-theory"><div class="cn-math" role="math">Block<sub>size</sub> = 2<sup>h</sup></div></div>
+<div id="CN3F75-theory"><div class="cn-math" role="math">Usable<sub>hosts</sub> = 2<sup>h</sup> − 2</div></div>
+<p>The usable-host formula applies to conventional subnets with at least two host bits. Some questions reserve a gateway address too; the gateway consumes one usable address, not a third universal reserved address.</p>
+<h3>Convert masks quickly</h3>
+<p>Each full octet of ones equals 255. For a partially filled octet, memorize or derive the following values. The block increment in that octet is 256 minus the mask value.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th style="text-align:right">Leading ones</th>
+<th>Binary mask octet</th>
+<th style="text-align:right">Decimal</th>
+<th style="text-align:right">Increment (256−mask)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td>00000000</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">256</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td>10000000</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">128</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>11000000</td>
+<td style="text-align:right">192</td>
+<td style="text-align:right">64</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>11100000</td>
+<td style="text-align:right">224</td>
+<td style="text-align:right">32</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>11110000</td>
+<td style="text-align:right">240</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>11111000</td>
+<td style="text-align:right">248</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>11111100</td>
+<td style="text-align:right">252</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td>11111110</td>
+<td style="text-align:right">254</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td>11111111</td>
+<td style="text-align:right">255</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>For example, /19 consists of 8+8+3 leading ones, so the mask is 255.255.224.0. Its third-octet block increment is 32. Conversely, 255.255.240.0 has 8+8+4=20 leading ones, giving /20. A mask such as 255.0.255.0 is not a valid contiguous CIDR mask.</p>
+<h3>Historical classful addressing</h3>
+<p>Before CIDR, the leading bits selected a default class and fixed network length. This historical model often appears in exams. It is not how modern CIDR routing decides the prefix when a /p is supplied.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Leading bits</th>
+<th>First octet</th>
+<th>Default prefix</th>
+<th>Conventional purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0</td>
+<td>0–127 (ordinary classful networks 1–126)</td>
+<td>/8</td>
+<td>Large unicast networks</td>
+</tr>
+<tr>
+<td>B</td>
+<td>10</td>
+<td>128–191</td>
+<td>/16</td>
+<td>Medium unicast networks</td>
+</tr>
+<tr>
+<td>C</td>
+<td>110</td>
+<td>192–223</td>
+<td>/24</td>
+<td>Small unicast networks</td>
+</tr>
+<tr>
+<td>D</td>
+<td>1110</td>
+<td>224–239</td>
+<td>No ordinary host subnet default</td>
+<td>Multicast</td>
+</tr>
+<tr>
+<td>E</td>
+<td>1111</td>
+<td>240–255</td>
+<td>No ordinary host subnet default</td>
+<td>Reserved/experimental historical range (includes special addresses)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Class A has 7 variable classful network-number bits and 24 host bits. Class B has 14 variable network-number bits and 16 host bits. Class C has 21 variable network-number bits and 8 host bits. In the usual historical model, class A excludes network numbers 0 and 127, giving 126 ordinary network numbers; B has 2¹⁴ classful network numbers and C has 2²¹ before accounting for other special assignments. Conventional usable hosts per network: A=2²⁴−2=16,777,214; B=2¹⁶−2=65,534; C=2⁸−2=254.</p>
+<p>The fixed class sizes waste addresses. An organization needing 300 hosts cannot fit a class C network, but a whole class B network provides more than 65,000 usable addresses. CIDR addresses this issue by allowing variable prefix lengths.</p>
+<div class="box eg" id="CN3EX29-theory"><p class="bt">Worked illustration · Class identification and explicit CIDR</p><p>Identify the historical class of 25.34.12.56, 175.200.9.4, 192.168.1.8, 239.1.2.3 and 250.1.1.1. What network prefix would be used for 25.34.12.56/16?</p>
+<p>25 is in 1–126 → A (historical /8); 175 is 128–191 → B (/16); 192 is 192–223 → C (/24); 239 is 224–239 → D multicast; 250 is 240–255 → E. For the explicitly specified /16 address, use <strong class="term-highlight">25.34.0.0/16</strong>, not 25.0.0.0/8. CIDR overrides the historical classful default.</p>
+</div>
+<h3>Important special address ranges</h3>
+<p>The following ranges are useful when interpreting NAT, address allocation and local communications. The public Internet does not normally route private-use addresses globally. Private addresses may be repeated in different independently administered networks. A private address is not the same as a loopback or link-local address.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10.0.0.0/8</td>
+<td>Private use</td>
+</tr>
+<tr>
+<td>172.16.0.0/12</td>
+<td>Private use: 172.16 through 172.31</td>
+</tr>
+<tr>
+<td>192.168.0.0/16</td>
+<td>Private use</td>
+</tr>
+<tr>
+<td>127.0.0.0/8</td>
+<td>Loopback; packets are local to host</td>
+</tr>
+<tr>
+<td>169.254.0.0/16</td>
+<td>IPv4 link-local addressing</td>
+</tr>
+<tr>
+<td>0.0.0.0</td>
+<td>Unspecified address in appropriate context; not an ordinary remote destination</td>
+</tr>
+<tr>
+<td>0.0.0.0/0</td>
+<td>Default route prefix, not a normal assigned host address</td>
+</tr>
+<tr>
+<td>255.255.255.255</td>
+<td>Limited local broadcast</td>
+</tr>
+<tr>
+<td>224.0.0.0/4</td>
+<td>IPv4 multicast group range</td>
+</tr>
+</tbody>
+</table></div>
+<p>The table is a study subset, not an exhaustive registry of special-use addresses. An address beginning 172 is not necessarily private: 172.32.0.1 falls outside 172.16/12. 192.169.0.1 is outside 192.168/16. Address assignment and DHCP appear in Unit 4; prefix allocation is explained in Lesson 12.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>IPv4 address = 32 bits, four 8-bit octets. Addresses identify interfaces in a network context.</li>
+<li>A /p mask has p leading ones; host bits h=32−p. Network address = IP AND mask.</li>
+<li>Ordinary block size = 2ʰ, usable hosts = 2ʰ−2. /31 and /32 are special cases.</li>
+<li>Class A/B/C historical defaults are /8,/16,/24. D is multicast. Use explicit CIDR when supplied.</li>
+<li>Private ranges: 10/8, 172.16/12, 192.168/16. Loopback 127/8 differs from private addressing.</li>
+<li>Do not confuse the address 0.0.0.0 with the default prefix 0.0.0.0/0.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV11" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC11" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.12 · CIDR subnetting, VLSM and route aggregation" data-toc="s" id="CN3L12"><div class="track">Unit 3 · Lesson 12</div><h2>CIDR subnetting, VLSM and route aggregation</h2><p>A network administrator often has one larger IPv4 address block and several departments or links. Assigning the entire block to one subnet wastes addresses and can create an unnecessarily large broadcast domain. Subnetting divides a prefix into smaller prefixes. CIDR (Classless Inter-Domain Routing) allows prefixes of different lengths. VLSM (Variable Length Subnet Masking) uses different subnet sizes for different requirements. Aggregation reverses the perspective: it describes several adjacent prefixes using one shorter prefix where valid.</p>
+<h3>Find the address block that contains a host</h3>
+<p>There are two methods. The bitwise method always works: convert to binary and AND with the mask. The increment method is faster for hand calculation. Find the partially masked octet, compute increment 256−mask_octet, and find the greatest multiple of that increment not exceeding the corresponding address octet. Set the later octets to zero for the network. Set all host bits to one for broadcast. A /8, /16 or /24 has an octet boundary; keep the full network octets and zero the rest.</p>
+<div id="CN3F76-theory"><div class="cn-math" role="math">N = ⌊<span class="frac"><span>A</span><span>B</span></span>⌋ × B</div></div>
+<p>Here A is the address interpreted as an unsigned 32-bit integer, B is the total address count 2^(32−p), and N is the first integer in the block. For the partial-octet shortcut use A as the relevant octet and B as its increment instead. Do not mix the two meanings.</p>
+<div id="CN3F77-theory"><div class="cn-math" role="math">Last<sub>address</sub> = N + B − 1</div></div>
+<div id="CN3F78-theory"><div class="cn-math" role="math">First<sub>host</sub> = N + 1</div></div>
+<div id="CN3F79-theory"><div class="cn-math" role="math">Last<sub>host</sub> = N + B − 2</div></div>
+<p>These use the whole-address integer model; ordinary host formulas assume h≥2. Addition can carry across octets.</p>
+<div class="box eg" id="CN3EX30-theory"><p class="bt">Worked illustration · Network and broadcast from a non-octet mask</p><p>Given 172.25.171.182 with mask 255.255.224.0, find prefix, network, broadcast and usable range.</p>
+<p>Mask third octet 224=11100000, so prefix=8+8+3=19. Host bits=13. Third-octet increment=256−224=32. Possible starts are 0,32,64,96,128,160,192,224. 171 lies in 160–191. Network=<strong class="term-highlight">172.25.160.0/19</strong>. Broadcast=<strong class="term-highlight">172.25.191.255</strong>. First usable=172.25.160.1, last usable=172.25.191.254. Block=2¹³=8192 addresses; usable=8190. Check by AND: 171 (10101011) AND 224 (11100000)=10100000=160.</p>
+</div>
+<div class="box eg" id="CN3EX31-theory"><p class="bt">Worked illustration · Short CIDR blocks</p><p>For address 192.168.1.139, find the containing blocks for /29, /30 and /27. Give the full block and usable range for each.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Prefix</th>
+<th style="text-align:right">Host bits</th>
+<th style="text-align:right">Size</th>
+<th>Block containing 139</th>
+<th>Usable last-octet range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>/29</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">8</td>
+<td>136–143</td>
+<td>137–142 (6 hosts)</td>
+</tr>
+<tr>
+<td>/30</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+<td>136–139</td>
+<td>137–138 (2 hosts)</td>
+</tr>
+<tr>
+<td>/27</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">32</td>
+<td>128–159</td>
+<td>129–158 (30 hosts)</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>All addresses share 192.168.1. The /30 case illustrates that the provided address may be a broadcast address: 139 is the last of that block, not a usable host. For /29, mask final octet=248, increment=8. For /30, mask=252, increment=4. For /27, mask=224, increment=32.</p>
+</div>
+<h3>Fixed-length subnetting (FLSM)</h3>
+<p>Suppose you start with a parent /p prefix. Borrow b bits from its host portion. Each borrowed bit doubles the number of child prefixes. The new prefix length is p+b. The child host portion is h=32−p−b. All child subnets have the same size.</p>
+<div id="CN3F80-theory"><div class="cn-math" role="math">N<sub>subnets</sub> = 2<sup>b</sup></div></div>
+<div id="CN3F81-theory"><div class="cn-math" role="math">p<sub>new</sub> = p<sub>parent</sub> + b</div></div>
+<div id="CN3F82-theory"><div class="cn-math" role="math">B<sub>child</sub> = 2<sup>32−p<sub>new</sub></sup></div></div>
+<div id="CN3F83-theory"><div class="cn-math" role="math">b<sub>min</sub> = ⌈log<sub>2</sub>(S<sub>required</sub>)⌉</div></div>
+<div id="CN3F84-theory"><div class="cn-math" role="math">h<sub>min</sub> = ⌈log<sub>2</sub>(H<sub>required</sub> + 2)⌉</div></div>
+<p>The host formula assumes ordinary broadcast subnets. If required subnets S and required hosts H are both specified, check feasibility: b_min+h_min must not exceed the parent host-bit count. The new prefix length can lie between p_parent+b_min and 32−h_min. Decide according to whether the question requests maximum hosts or maximum subnets. Modern subnetting permits subnet-zero and the all-ones subnet. Historical problems sometimes exclude them and use 2ᵇ−2; apply that only if explicitly stated.</p>
+<figure class="cn-figure ascii"><pre>Parent /24: [ 24 network bits ][ 8 host bits ]
+Borrow 2:   [ 24 network bits ][ 2 subnet ][ 6 host ]
+Subnet ID   final octet range     usable hosts
+00          0–63                   1–62
+01          64–127                 65–126
+10          128–191                129–190
+11          192–255                193–254</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="box eg" id="CN3EX32-theory"><p class="bt">Worked illustration · Four equal subnets from a /24</p><p>Divide 192.168.100.0/24 into at least four equal subnets while maximizing hosts per subnet. Give subnet mask, networks, usable ranges and broadcasts.</p>
+<p>Need b=ceil(log₂4)=2 bits. New prefix /26; host bits=6; mask 255.255.255.192. Each block has 64 addresses, 62 usable. Start each subnet at multiples of 64.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Network</th>
+<th>First host</th>
+<th>Last host</th>
+<th>Broadcast</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>192.168.100.0/26</td>
+<td>.1</td>
+<td>.62</td>
+<td>.63</td>
+</tr>
+<tr>
+<td>192.168.100.64/26</td>
+<td>.65</td>
+<td>.126</td>
+<td>.127</td>
+</tr>
+<tr>
+<td>192.168.100.128/26</td>
+<td>.129</td>
+<td>.190</td>
+<td>.191</td>
+</tr>
+<tr>
+<td>192.168.100.192/26</td>
+<td>.193</td>
+<td>.254</td>
+<td>.255</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>All abbreviated values begin with 192.168.100. Four blocks contain 4×64=256 addresses, exactly the parent block. <strong class="term-highlight">4 subnets and 62 usable hosts each</strong>. No subnet is omitted under modern rules.</p>
+</div>
+<div class="box eg" id="CN3EX33-theory"><p class="bt">Worked illustration · Subnet a class B parent under two conventions</p><p>A legacy exercise asks to divide 175.200.0.0/16 into four subnets. Compare modern subnetting with a legacy rule that excludes the all-zero and all-ones subnet IDs.</p>
+<p>Modern: borrow two bits, new prefix /18, mask 255.255.192.0. Third octet starts at 0,64,128,192. Each /18 has 2¹⁴−2=16,382 usable hosts. Legacy: 2²−2=2 usable subnets, too few, so borrow three bits, /19, mask 255.255.224.0. Eight possible IDs, six usable under the legacy restriction. First four usable subnets start at third octets 32,64,96,128; each has 2¹³−2=8,190 usable hosts. <strong class="term-highlight">Modern /18; legacy /19</strong> if that exclusion is stated. Do not silently use the historical rule.</p>
+</div>
+<div class="box eg" id="CN3EX34-theory"><p class="bt">Worked illustration · 500 fixed-length subnets and the last subnet</p><p>A parent block 16.0.0.0/8 must supply 500 equal subnets. Find prefix, mask, usable hosts per subnet, the 1st, 500th and 512th subnets, using modern numbering starting at index 0.</p>
+<p>Borrow b=ceil(log₂500)=9 bits because 2⁸=256 and 2⁹=512. Prefix /17, mask 255.255.128.0, h=15, block size 32,768, usable 32,766. One borrowed bit is in the third octet, eight in the second. Each second-octet value contains two /17 blocks starting at third octet 0 and 128.</p>
+<p>Index k=0 → second octet floor(0/2)=0, third=0 → 16.0.0.0/17. Index k=499 for the 500th: floor(499/2)=249, remainder=1 → <strong class="term-highlight">16.249.128.0/17</strong>. Broadcast 16.249.255.255; usable from 16.249.128.1 to 16.249.255.254. Index k=511 for 512th: floor(511/2)=255, remainder=1 → 16.255.128.0/17. The unused subnets after 500 can be reserved. The 500th is not index 500.</p>
+</div>
+<h3>Variable-length subnet masks (VLSM)</h3>
+<p>FLSM uses one prefix length for every subnet. A department requiring 100 hosts and a point-to-point link requiring two addresses do not need the same address block size. VLSM allocates a block just large enough for each requirement. It must preserve prefix alignment and prevent overlaps.</p>
+<p>For each conventional subnet with H required usable addresses, choose the smallest power of two at least H+2. This gives h and the prefix 32−h. Sort demands from largest block to smallest. Starting at the parent network address, allocate each block at a valid aligned boundary. Then advance by its full size (not just the number of hosts requested). Check that every block remains in the parent. Largest-first allocation is a convenient way to avoid alignment waste in a contiguous power-of-two parent. It is not the only possible valid arrangement.</p>
+<figure class="cn-figure ascii"><pre>Parent /24: 256 addresses
+0                       128      192  224  240          255
+├────── /25 (128) ───────┼─ /26 ──┼/27─┼/28─┼── spare ───┤
+│      100 hosts        │50 hosts│25   │10   │            │</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="box eg" id="CN3EX35-theory"><p class="bt">Worked illustration · Full VLSM allocation</p><p>Allocate 192.168.50.0/24 to networks A=100 hosts, B=50 hosts, C=25 hosts, D=10 hosts and E=2 hosts. Use conventional broadcast subnets, largest-first, and do not reserve an extra gateway beyond the requested usable count.</p>
+<p>For A: need 102 addresses, next power=128 → /25. B: 52→64→/26. C: 27→32→/27. D: 12→16→/28. E: 4→4→/30. Required addresses = 128+64+32+16+4=244, within 256.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Dept</th>
+<th>Prefix/network</th>
+<th>Mask</th>
+<th>Usable range (last octet)</th>
+<th style="text-align:right">Broadcast</th>
+<th style="text-align:right">Spare usable within subnet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>192.168.50.0/25</td>
+<td>255.255.255.128</td>
+<td>1–126</td>
+<td style="text-align:right">127</td>
+<td style="text-align:right">26</td>
+</tr>
+<tr>
+<td>B</td>
+<td>192.168.50.128/26</td>
+<td>255.255.255.192</td>
+<td>129–190</td>
+<td style="text-align:right">191</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>C</td>
+<td>192.168.50.192/27</td>
+<td>255.255.255.224</td>
+<td>193–222</td>
+<td style="text-align:right">223</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td>D</td>
+<td>192.168.50.224/28</td>
+<td>255.255.255.240</td>
+<td>225–238</td>
+<td style="text-align:right">239</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>E</td>
+<td>192.168.50.240/30</td>
+<td>255.255.255.252</td>
+<td>241–242</td>
+<td style="text-align:right">243</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Each start is a multiple of its block size: 0/128,128/64,192/32,224/16,240/4. Remaining unallocated range <strong class="term-highlight">192.168.50.244–255</strong> contains 12 addresses. It is not one /28 block; it can be represented by 192.168.50.244/30 and 192.168.50.248/29. The reserved network/broadcast addresses belong to each allocated subnet separately.</p>
+</div>
+<h3>Address allocation and hierarchy</h3>
+<p>IP addresses are allocated in blocks. Internet address coordination uses a hierarchy involving IANA/ICANN and regional Internet registries, providers and organizations. Providers can allocate parts of their prefixes to customers. A host can obtain a configured address manually or via DHCP. DHCP assigns addresses and configuration within a network; it does not replace global prefix allocation. The course describes hierarchical addressing to make global forwarding tables smaller.</p>
+<h3>Route aggregation (supernetting)</h3>
+<p>If several adjacent equal-sized blocks share common leading bits and use the same next hop, a router can advertise a shorter prefix that covers them. To combine 2ᵏ contiguous aligned /p blocks into one exact prefix, the resulting length is p−k. The starting network address must align to the combined block size. Contiguity alone is not enough if the group crosses a prefix boundary. A covering aggregate may include additional addresses; use such an aggregate only when routing policy permits it. More specific routes can override an aggregate via LPM.</p>
+<div id="CN3F85-theory"><div class="cn-math" role="math">p<sub>aggregate</sub> = p<sub>child</sub> − log<sub>2</sub>(N<sub>blocks</sub>)</div></div>
+<p>This exact formula applies when N_blocks is a power of two, blocks are equal size, consecutive and aligned. For general sets, compare binary addresses and keep their longest common leading prefix. Then check whether the resulting covering block includes addresses not in the original set.</p>
+<div class="box eg" id="CN3EX36-theory"><p class="bt">Worked illustration · Aggregate adjacent /24 networks</p><p>A provider advertises 200.23.16.0/24 through 200.23.19.0/24. Find a single exact CIDR summary.</p>
+<p>There are four consecutive /24 blocks. 4=2², so candidate prefix /22. Third-octet increment for /22 is 4. Start 16 is divisible by 4, so the combined block aligns. Summary <strong class="term-highlight">200.23.16.0/22</strong>, mask 255.255.252.0. It covers 200.23.16.0–200.23.19.255. If instead given third octets 17–20, the four are contiguous but not aligned to a /22; no single exact /22 covers them. A covering /21 beginning at 16 would include 16–23, which includes unwanted blocks.</p>
+</div>
+<h3>More-specific exception after a provider change</h3>
+<p>An organization using a subprefix of provider A's aggregate may move to provider B. If policy permits retention of its address prefix, provider B can announce a more-specific route. Other routers still have provider A's summary, but packets matching the organization's longer prefix go to B.</p>
+<figure class="cn-figure ascii"><pre>Rest of Internet:       200.23.16.0/20 ───────────► Provider A
+                         200.23.18.0/23 ───────────► Provider B
+Destination 200.23.19.4 matches both; /23 wins.
+Destination 200.23.20.4 matches only /20; goes to A.</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The /20 covers third octets 16–31. The /23 starting at 18 covers 18–19. This explains how hierarchy and exceptions coexist. Announcing many more-specific routes reduces aggregation benefits, so providers and networks need routing policies.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>For /p, total addresses = 2^(32−p); ordinary usable = total−2. Network is the first address; broadcast the last.</li>
+<li>FLSM borrows b bits: 2ᵇ child prefixes, new prefix p+b. Check host capacity as well as subnet count.</li>
+<li>For H ordinary usable hosts, choose h=ceil(log₂(H+2)). Include the gateway in H if necessary.</li>
+<li>Modern rules permit subnet-zero and all-ones subnet. Historical −2 subnet rule only when specified.</li>
+<li>VLSM: choose sizes, sort largest-first, align each start and verify no overlap or parent overflow.</li>
+<li>Exact aggregation of 2ᵏ equal aligned contiguous blocks shortens prefix by k.</li>
+<li>More-specific routes override aggregate routes via longest prefix match.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV12" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC12" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.13 · Network Address Translation (NAT)" data-toc="s" id="CN3L13"><div class="track">Unit 3 · Lesson 13</div><h2>Network Address Translation (NAT)</h2><p>IPv4 has a limited public address space. A household or organization may have many devices but only one public IPv4 address. Private-use addressing allows its devices to use addresses that are not globally routed. <strong class="term-highlight">Network Address Translation</strong> changes address information as packets cross the boundary between networks. The common home-router form also translates transport ports. This is often called NAPT (Network Address and Port Translation), PAT (Port Address Translation), or NAT overload.</p>
+<h3>Why addresses alone are insufficient</h3>
+<p>Suppose two private hosts both connect to the same external server. If the router replaces both source IP addresses with one public IP, the reply destination address alone cannot identify the correct private host. Transport ports provide additional identifiers. The NAT allocates distinct external mappings when required. It remembers the mapping so it can reverse the translation on incoming traffic.</p>
+<figure class="cn-figure ascii"><pre>Private network                            Public Internet
+10.0.0.1:3345 ──┐                       ┌──► 128.119.40.186:80
+                 ├─► [ NAT router ] ───┤
+10.0.0.2:3345 ──┘      WAN IP           └──► same server
+                       138.76.29.7
+                       ext ports 5001, 5002</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mapping (TCP)</th>
+<th>Internal endpoint</th>
+<th>External endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>10.0.0.1:3345</td>
+<td>138.76.29.7:5001</td>
+</tr>
+<tr>
+<td>B</td>
+<td>10.0.0.2:3345</td>
+<td>138.76.29.7:5002</td>
+</tr>
+</tbody>
+</table></div>
+<p>The table shows the simplified course model. Real devices can also track remote endpoints, connection state, timers and separate TCP/UDP mappings. Some NATs preserve the internal port if available; others choose a different port. The port chosen is not predictable from the private address alone.</p>
+<h3>Four stages of an outbound connection</h3>
+<ol>
+<li>The internal host creates a packet addressed to the external server. Its source contains a private IP and a local source port.</li>
+<li>The NAT router receives the outbound packet. It selects or retrieves a mapping. It replaces the source IP and source port with the public mapping. It updates relevant checksums.</li>
+<li>The external server replies to the public IP and translated destination port. It does not normally see the internal private endpoint in the network/transport headers.</li>
+<li>The NAT looks up the incoming public mapping. It replaces the destination IP and port with the corresponding private values and forwards toward the internal host.</li>
+</ol>
+<figure class="cn-figure ascii"><pre>  private host          NAT router                   public server
+10.0.0.1:3345          138.76.29.7:5001             128.119.40.186:80
+   │  S=.1:3345  D=server:80 │                         │
+   ├─────────────────────────►│                         │
+   │                          ├─ S=public:5001 ────────►│
+   │                          │  D=server:80             │
+   │                          │◄─ S=server:80 ───────────┤
+   │                          │   D=public:5001          │
+   │◄─ S=server:80 ───────────┤                         │
+   │   D=.1:3345              │                         │</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="box eg" id="CN3EX37-theory"><p class="bt">Worked illustration · Trace two hosts through NAT</p><p>Host A 10.0.0.1:3345 and host B 10.0.0.2:3345 both open TCP connections to 128.119.40.186:80. NAT public IP is 138.76.29.7. It allocates ports 5001 and 5002 respectively. Fill the source and destination addresses at each stage for both connections.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Packet stage</th>
+<th>Source</th>
+<th>Destination</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A sends</td>
+<td>10.0.0.1:3345</td>
+<td>128.119.40.186:80</td>
+</tr>
+<tr>
+<td>NAT forwards A</td>
+<td>138.76.29.7:5001</td>
+<td>128.119.40.186:80</td>
+</tr>
+<tr>
+<td>Reply to A reaches NAT</td>
+<td>128.119.40.186:80</td>
+<td>138.76.29.7:5001</td>
+</tr>
+<tr>
+<td>NAT forwards reply</td>
+<td>128.119.40.186:80</td>
+<td>10.0.0.1:3345</td>
+</tr>
+<tr>
+<td>B sends</td>
+<td>10.0.0.2:3345</td>
+<td>128.119.40.186:80</td>
+</tr>
+<tr>
+<td>NAT forwards B</td>
+<td>138.76.29.7:5002</td>
+<td>128.119.40.186:80</td>
+</tr>
+<tr>
+<td>Reply to B reaches NAT</td>
+<td>128.119.40.186:80</td>
+<td>138.76.29.7:5002</td>
+</tr>
+<tr>
+<td>NAT forwards reply</td>
+<td>128.119.40.186:80</td>
+<td>10.0.0.2:3345</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The public endpoint is distinct for each mapping. The external server's endpoint remains unchanged. The NAT rewrites the source on outgoing packets and destination on replies in this ordinary outbound NAPT model. Both private hosts can use the same local port because their IP addresses differ.</p>
+</div>
+<h3>Checksums and fragmentation</h3>
+<p>The IPv4 header checksum includes the addresses. The TCP and UDP checksum pseudo-header also includes the IP addresses, and the transport checksum covers the transport ports. Therefore address/port translation requires appropriate checksum adjustment. An IPv4 UDP packet with a disabled UDP checksum (zero) is a special case; a NAT should not blindly treat it as an ordinary computed checksum. A non-initial IPv4 fragment may not include the transport ports. NAT implementations need fragment handling state or reassembly as appropriate. Do not assume that every fragment independently carries the full transport header.</p>
+<h3>Address and port capacity</h3>
+<p>There are 2¹⁶ possible bit patterns in a 16-bit port field. The simple textbook illustration uses roughly 65,000 mappings per public address. However, port 0 is reserved and a NAT can reserve more ports or use a smaller configured range. Multiple protocols have separate port namespaces. Some implementations reuse the same public port for distinct remote endpoints when the mapping rules permit it. Memory and timeout policy can limit capacity before port exhaustion. Use the exact pool specified in a problem.</p>
+<div id="CN3F86-theory"><div class="cn-math" role="math">N<sub>ports</sub> = P<sub>high</sub> − P<sub>low</sub> + 1</div></div>
+<div id="CN3F87-theory"><div class="cn-math" role="math">N<sub>mappings</sub> ≤ N<sub>publicIPs</sub> × N<sub>ports</sub></div></div>
+<p>The bound assumes one transport protocol, one unique external port per mapping on each public IP, and no other constraints. It is not an unconditional capacity limit for every NAT implementation.</p>
+<div class="box eg" id="CN3EX38-theory"><p class="bt">Worked illustration · NAT port pool exhaustion</p><p>A NAT uses two public IP addresses. For TCP it allocates ports 10000–59999 inclusive, with one external IP/port pair per active mapping. Each internal device requires 250 simultaneous TCP mappings. How many complete devices can the ideal NAT support?</p>
+<p>Ports per public IP=59999−10000+1=50,000. Two IP addresses give 100,000 unique public endpoints. Divide by 250: <strong class="term-highlight">400 devices</strong> if no other mappings exist and all ports are usable. Device 401 would require 250 more mappings, exceeding the pool. This model ignores memory and other operational constraints.</p>
+</div>
+<h3>Benefits, limitations and the end-to-end argument</h3>
+<ul class="study-points">
+<li><strong class="term-highlight">Address conservation:</strong> multiple hosts share a small number of globally routable addresses.</li>
+<li><strong class="term-highlight">Local autonomy:</strong> the private address plan can remain unchanged when the public address changes, although active mappings may break.</li>
+<li><strong class="term-highlight">Reduced direct inbound reachability:</strong> unsolicited inbound packets often lack a mapping and cannot reach a specific host. This can reduce accidental exposure, but NAT is not a substitute for a stateful firewall or authentication.</li>
+<li><strong class="term-highlight">Architectural cost:</strong> NAT changes network-layer and sometimes transport-layer fields. It introduces state into a device that is not an endpoint. It can interfere with protocols that embed addresses in payloads or expect direct inbound connectivity.</li>
+</ul>
+<p>The end-to-end argument favors placing application-specific functions at endpoints and avoiding unnecessary state in the network. NAT complicates direct host-to-host communication. IPv6 provides a much larger address space, reducing the original need for address-conserving NAT. It does not automatically remove the need for firewalls.</p>
+<h3>NAT traversal</h3>
+<p>If an external host initiates a connection toward a private host, the NAT may have no mapping. The public address alone is insufficient. Several mechanisms can arrange communication.</p>
+<ul class="study-points">
+<li><strong class="term-highlight">Static port forwarding:</strong> administrator maps a public port to a specific private host and port. For example, public TCP port 8443 maps to 10.0.0.5:443.</li>
+<li><strong class="term-highlight">Automatic mapping protocols:</strong> a local application can request a mapping where the NAT and policy support such a mechanism (the course discusses UPnP IGD). This creates inbound exposure and depends on configuration.</li>
+<li><strong class="term-highlight">Relay:</strong> both endpoints connect outward to a publicly reachable relay, which carries traffic between them. The relay costs bandwidth and can add delay.</li>
+<li><strong class="term-highlight">Hole punching:</strong> endpoints coordinate via a public service and attempt to create compatible mappings with outbound traffic. Success depends on NAT mapping/filtering behavior. STUN and TURN are supporting examples: STUN can discover a mapped endpoint, while TURN provides relaying. ICE coordinates candidate connectivity checks. This supporting context is not needed for basic NAT table numericals.</li>
+</ul>
+<figure class="cn-figure ascii"><pre>Direct inbound with no mapping      Relay-based connectivity
+External host ──► NAT ──X private     private A ──► public relay ◄── private B
+                        host           (outbound)                 (outbound)</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Common home NAT translates private source IP and port to a public endpoint on outbound traffic, then reverses destination on replies.</li>
+<li>NAPT keeps a mapping table. Actual keys, timers and port-reuse policies vary.</li>
+<li>IPv4 and transport checksums need adjustment when covered fields change.</li>
+<li>Port-range count is inclusive: high−low+1. State allocation and protocol namespace matter.</li>
+<li>NAT conserves public addresses but complicates unsolicited inbound connections and the end-to-end model.</li>
+<li>NAT is not encryption or a complete firewall. Traversal can use port forwarding, automatic mappings, hole punching or a relay.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV13" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC13" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.14 · Software Defined Networking (SDN): motivation and architecture" data-toc="s" id="CN3L14"><div class="track">Unit 3 · Lesson 14</div><h2>Software Defined Networking (SDN): motivation and architecture</h2><p>A conventional router contains both forwarding hardware and control software. Each vendor can expose different configuration mechanisms. A network operator must coordinate changes across many devices. This becomes difficult when the network needs a new policy, rapid failure recovery or programmable forwarding behavior. <strong class="term-highlight">Software Defined Networking (SDN)</strong> addresses this problem by separating control-plane decisions from data-plane forwarding and exposing programmable interfaces.</p>
+<h3>The traditional architecture and its limitations</h3>
+<p>In a distributed router architecture, each router has a local control plane. It receives information from neighbors, computes routes according to routing protocols and policy, and installs local forwarding entries. The packet-processing hardware then applies these entries at line rate. This architecture scales well and has proven reliability. Its limitation for programmability is that network-wide changes may require coordinated actions across many independently configured devices. A new feature may depend on vendor-specific software and hardware support.</p>
+<figure class="cn-figure ascii"><pre>Traditional integrated devices
+┌────────────────┐     routing exchange      ┌────────────────┐
+│ Control plane  │◄─────────────────────────►│ Control plane  │
+│ local routes   │                           │ local routes   │
+├────────────────┤                           ├────────────────┤
+│ Data plane     │══════ packet traffic ═════│ Data plane     │
+└────────────────┘                           └────────────────┘</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The course uses a historical comparison with mainframe computers: tightly integrated hardware and proprietary software can restrict independent innovation. Open interfaces and separated components allow multiple suppliers and developers to contribute. This is an analogy for architectural flexibility, not an assertion that all traditional networks are closed or that all SDN systems are open source.</p>
+<h3>Four defining characteristics</h3>
+<ul class="study-points">
+<li><strong class="term-highlight">Flow-based forwarding:</strong> a rule can match more than a destination IP prefix. It may match Ethernet, IP and transport header fields, or other supported metadata. The rule specifies an action.</li>
+<li><strong class="term-highlight">Control/data-plane separation:</strong> the data plane executes packet-processing actions. The control plane determines policy and installs the rules.</li>
+<li><strong class="term-highlight">External, logically centralized control:</strong> a controller collects network-wide state and makes decisions that can coordinate multiple devices. It may use multiple physical servers for reliability and scale.</li>
+<li><strong class="term-highlight">Programmable network-control applications:</strong> applications express functions such as routing, access control, load balancing and traffic engineering through controller interfaces.</li>
+</ul>
+<p>A flow in this context is a set of packets that match a rule. It need not be exactly a TCP five-tuple. A rule may match every packet from one subnet, every UDP packet, or one precise connection. A broad wildcard rule represents many flows in the ordinary application sense.</p>
+<h3>Three layers of SDN architecture</h3>
+<figure class="cn-figure ascii"><pre>┌──────────────────────────────────────────────────┐
+│ APPLICATION PLANE                                │
+│ routing │ security policy │ traffic engineering  │
+└───────────────────────┬──────────────────────────┘
+                        │ northbound API
+┌───────────────────────▼──────────────────────────┐
+│ CONTROL PLANE — logically centralized controller│
+│ Application interface                          │
+│ Network-wide state / topology / device database  │
+│ Communication with forwarding devices           │
+└───────────────────────┬──────────────────────────┘
+                        │ southbound interface
+             ┌──────────┼───────────┐
+             ▼          ▼           ▼
+          [ Switch 1 ]═[ Switch 2 ]═[ Switch 3 ]
+               DATA PLANE: match/action forwarding</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The <strong class="term-highlight">northbound interface</strong> connects network-control applications to the controller. It can expose abstractions for topology, state and policies. REST or gRPC can be used in implementations; no single universal northbound protocol is required. The <strong class="term-highlight">southbound interface</strong> connects the controller to forwarding devices. OpenFlow is the protocol example in this syllabus. P4Runtime is another mechanism used with P4-defined pipelines. A controller can communicate with peer controllers to coordinate a distributed implementation.</p>
+<h3>Internal controller functions</h3>
+<p>The controller has three useful conceptual layers. At the bottom, a communication layer exchanges messages with devices. In the middle, a state-management layer maintains a network-wide view: switches, links, hosts, topology, statistics and installed rules. At the top, an interface layer provides services to applications. The applications use the state view to compute decisions. The controller translates those decisions into device-specific or abstract rules.</p>
+<p>A controller may not have a perfectly current view at all times. Devices detect failures, messages travel, and distributed controller replicas synchronize. A policy can require multiple rule updates. If devices update at different times, transient inconsistency can cause loops or drops. A robust design can use ordering, versioning and redundancy to reduce such problems.</p>
+<h3>Reactive versus proactive rule installation</h3>
+<p>In reactive control, a switch can report a packet that does not match an installed forwarding rule. The controller decides what to do and installs suitable rules. The first packet experiences controller-related delay. Later packets can match the rule locally. In proactive control, the controller installs rules before traffic arrives. This avoids a controller round trip for the ordinary first packet, but requires prediction or policy knowledge and consumes table resources.</p>
+<figure class="cn-figure ascii"><pre>Reactive: first packet → table miss → controller decision → install rule
+          later packets → table hit → forward locally
+Proactive: controller → install rule first; traffic arrives → table hit</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="box eg" id="CN3EX39-theory"><p class="bt">Worked illustration · Failure recovery case</p><p>A network uses switches S1, S2, S3 and S4. Its normal path from A to B is S1→S2→S3. A backup path is S1→S4→S3. The link S1–S2 fails. Explain the SDN control and forwarding actions.</p>
+<p>First, S1 detects that its port to S2 is down and reports the change to the controller (OpenFlow can use Port-Status). The controller updates its topology state and notifies the routing application. The application selects S1→S4→S3. The controller installs the appropriate rules on affected switches. A careful update can install downstream rules before directing S1 onto the new path. S1 now forwards packets toward S4; S4 forwards toward S3; S3 delivers toward B. Packets in flight may have been lost during the transition. The controller does not physically carry every packet after installing the new rules.</p>
+</div>
+<h3>Benefits and trade-offs</h3>
+<p>SDN provides a network-wide view, simplifies coordinated policy, and supports faster experimentation with network functions. Standardized interfaces can reduce vendor coupling. Logical centralization can improve consistency. It also creates new engineering problems: controller availability, secure controller-device communication, stale state, rule-update consistency, table capacity and response time to misses. The controller must be protected from unauthorized modification because its decisions can affect many devices.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>SDN separates control decisions from packet forwarding and makes network behavior programmable.</li>
+<li>Flow-based matching generalizes destination-only IP forwarding.</li>
+<li>Applications use northbound interfaces; devices communicate with the controller through southbound interfaces.</li>
+<li>Controller components: device communication, network-wide state management, application interface.</li>
+<li>Logically centralized does not mean one physical server or all packets pass through the controller.</li>
+<li>Proactive rules precede traffic; reactive rules can be installed after a miss.</li>
+<li>Failure recovery: detect → report → update state → recompute policy/path → install rules.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV14" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC14" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.15 · OpenFlow, match-action tables and network-wide forwarding" data-toc="s" id="CN3L15"><div class="track">Unit 3 · Lesson 15</div><h2>OpenFlow, match-action tables and network-wide forwarding</h2><p>SDN needs a way for its controller to instruct forwarding devices. <strong class="term-highlight">OpenFlow</strong> provides a controller-switch protocol and an abstraction of programmable forwarding tables. The course focuses on the match-action model. The exact fields, actions and pipeline features depend on the OpenFlow version and device capabilities. The original 1.0-style header fields are important for exams.</p>
+<h3>Match-action forwarding</h3>
+<p>A flow entry specifies a pattern of fields to match, an action or instructions, priority and statistics. A switch parses enough of the packet to identify supported fields. It finds matching entries, selects the winning rule according to the table's priority semantics, and executes the action. An entry can match a wildcard field, which means that the field's value does not constrain the match.</p>
+<figure class="cn-figure ascii"><pre>Packet → parse supported headers → compare with match fields
+                                      │
+                              matching entries
+                                      │ choose by priority
+                                      ▼
+                 output / drop / modify / controller / pipeline
+                                      │
+                             update counters</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Entry component</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Match</td>
+<td>Header fields, ingress information and wildcards</td>
+</tr>
+<tr>
+<td>Priority</td>
+<td>Resolves overlap within a table; higher priority wins</td>
+</tr>
+<tr>
+<td>Actions/instructions</td>
+<td>Output, drop, modify supported fields, further processing</td>
+</tr>
+<tr>
+<td>Counters/statistics</td>
+<td>Packets, bytes and other supported measurements</td>
+</tr>
+<tr>
+<td>Timeouts (supporting)</td>
+<td>Idle timeout after inactivity; hard timeout after a fixed lifetime</td>
+</tr>
+</tbody>
+</table></div>
+<p>The textbook 12-field illustration groups ingress port; Ethernet source, destination and type; VLAN ID and priority; IP source, destination, protocol and type of service; TCP/UDP source and destination ports. Later OpenFlow versions support more fields and pipelines. Do not assume that any header can be matched by an arbitrary fixed-function OpenFlow device. Some matches require prerequisite protocol fields to be meaningful.</p>
+<h3>Generalized forwarding versus destination-based forwarding</h3>
+<p>Destination-based IPv4 forwarding matches only the destination prefix and selects a next hop. A generalized flow table can implement the same behavior, but it can also match the source, protocol, destination port or ingress port. The abstraction unifies several network functions.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Example match</th>
+<th>Example action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Router</td>
+<td>Destination IP prefix</td>
+<td>Forward toward next hop</td>
+</tr>
+<tr>
+<td>Ethernet switch</td>
+<td>Destination MAC</td>
+<td>Output selected link</td>
+</tr>
+<tr>
+<td>Firewall</td>
+<td>Protocol and transport port</td>
+<td>Permit via forwarding rule or drop</td>
+</tr>
+<tr>
+<td>NAT-like function</td>
+<td>Address and port tuple</td>
+<td>Rewrite supported address/port fields and forward</td>
+</tr>
+</tbody>
+</table></div>
+<p>Real NAT also requires mapping allocation and state. A static match-action rule can express a configured translation, but arbitrary dynamic NAT behavior is not automatically created by one stateless rule.</p>
+<h3>Priority and overlapping rules</h3>
+<p>OpenFlow priority is an explicit field, unlike a plain IP forwarding table's automatic longest-prefix rule. A controller that implements IP longest-prefix behavior can choose priorities that reflect prefix specificity. If a firewall exception must override a forwarding rule, it must be placed at the appropriate priority or pipeline stage. A table miss is handled according to the configured table-miss rule or version-specific behavior; a miss does not always mean send to controller.</p>
+<div class="box eg" id="CN3EX40-theory"><p class="bt">Worked illustration · Match-action table dry run</p><p>A switch uses this simplified single-table policy. Higher number means higher priority. A wildcard <code>*</code> matches any value. Determine what happens to the packets listed below.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th style="text-align:right">Priority</th>
+<th>Destination IP</th>
+<th>Protocol</th>
+<th>Destination port</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td style="text-align:right">300</td>
+<td>10.1.0.0/16</td>
+<td>TCP</td>
+<td>23</td>
+<td>Drop</td>
+</tr>
+<tr>
+<td>R2</td>
+<td style="text-align:right">200</td>
+<td>10.1.2.0/24</td>
+<td>*</td>
+<td>*</td>
+<td>Output 2</td>
+</tr>
+<tr>
+<td>R3</td>
+<td style="text-align:right">100</td>
+<td>10.1.0.0/16</td>
+<td>*</td>
+<td>*</td>
+<td>Output 1</td>
+</tr>
+<tr>
+<td>R4</td>
+<td style="text-align:right">0</td>
+<td>*</td>
+<td>*</td>
+<td>*</td>
+<td>Send to controller</td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Packet</th>
+<th>Matching rules</th>
+<th>Winning rule</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TCP to 10.1.2.5:23</td>
+<td>R1,R2,R3,R4</td>
+<td>R1 (300)</td>
+<td>Drop</td>
+</tr>
+<tr>
+<td>TCP to 10.1.2.5:443</td>
+<td>R2,R3,R4</td>
+<td>R2 (200)</td>
+<td>Output 2</td>
+</tr>
+<tr>
+<td>UDP to 10.1.7.5:53</td>
+<td>R3,R4</td>
+<td>R3 (100)</td>
+<td>Output 1</td>
+</tr>
+<tr>
+<td>TCP to 10.2.1.1:80</td>
+<td>R4</td>
+<td>R4</td>
+<td>Controller</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>For the first packet, the longer destination prefix R2 does not win over higher-priority R1. The explicit firewall rule wins. R4 is the configured table-miss behavior. Statistics increase for the selected entry according to device semantics.</p>
+</div>
+<h3>OpenFlow communication messages</h3>
+<p>The notes group messages into three categories.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Examples</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Controller-to-switch</td>
+<td>Features, configuration, flow modification, statistics request, Packet-Out</td>
+<td>Query device, install/delete entries, issue packet action</td>
+</tr>
+<tr>
+<td>Asynchronous (switch-to-controller)</td>
+<td>Packet-In, Port-Status, Flow-Removed, error/event notifications</td>
+<td>Report packet, link state or flow removal</td>
+</tr>
+<tr>
+<td>Symmetric</td>
+<td>Hello, Echo, Experimenter</td>
+<td>Either side can initiate supported exchanges</td>
+</tr>
+</tbody>
+</table></div>
+<p>In a reactive scenario, a Packet-In can include packet bytes or a reference to a buffered packet. The controller can install a Flow-Mod rule for future traffic and send Packet-Out to handle a particular packet, depending on buffering and version details. The control connection is separate from ordinary data-plane forwarding; secure deployment should protect it. The protocol may operate over TCP with TLS support. Avoid claiming that every OpenFlow deployment necessarily encrypts the control connection.</p>
+<figure class="cn-figure ascii"><pre>Switch                           Controller
+  ├──────── Packet-In ──────────►│  unmatched packet / configured event
+  │                               │  compute policy
+  │◄──────── Flow-Mod ───────────┤  install rule
+  │◄──────── Packet-Out ─────────┤  handle packet if needed
+  │                               │
+  ├── later packets hit local table ──► output</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Network-wide rules, not just one switch</h3>
+<p>The controller may enforce a policy across several devices. For example, traffic from two source groups may need different paths to the same destination. It installs entries on each switch so the combined behavior realizes that path. The rule at an ingress switch alone is not enough if a downstream switch lacks a matching rule. Reverse traffic may require separate rules.</p>
+<div class="box eg" id="CN3EX41-theory"><p class="bt">Worked illustration · Install paths across a three-switch network</p><p>Hosts A and B attach to S1 on ports 1 and 2. S1 port 3 connects to S2 port 1; S1 port 4 connects to S3 port 1. S2 port 2 connects to S3 port 2. Destination C attaches to S3 port 3. Policy: A→C must pass through S2; B→C should go directly from S1 to S3. Give the required forward rules and trace a packet from each host.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Switch</th>
+<th>Match (simplified)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>ingress 1, destination C</td>
+<td>output 3</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>ingress 2, destination C</td>
+<td>output 4</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>ingress 1, destination C</td>
+<td>output 2</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>ingress 1 or 2, destination C</td>
+<td>output 3 (two entries if needed)</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>A's packet enters S1 port 1, matches its rule, exits port 3, enters S2 port 1, exits S2 port 2, enters S3 port 2 and exits toward C. B's packet enters S1 port 2, exits S1 port 4, enters S3 port 1 and exits toward C. Both reach the same destination but use different paths. The given rules cover only forward traffic; install reverse rules as appropriate. A controller can query counters to verify that traffic uses the intended paths.</p>
+</div>
+<h3>Interpret counters</h3>
+<p>A counter gives cumulative bytes or packets matched by an entry. The difference between two readings over an interval gives average traffic during that interval, assuming no reset or wrap. Byte counters may count different encapsulation layers in different devices. Use the counter definition from the question.</p>
+<div id="CN3F88-theory"><div class="cn-math" role="math">R<sub>bits</sub> = <span class="frac"><span>8(B<sub>2</sub> − B<sub>1</sub>)</span><span>Δt</span></span></div></div>
+<div id="CN3F89-theory"><div class="cn-math" role="math">λ<sub>packets</sub> = <span class="frac"><span>(P<sub>2</sub> − P<sub>1</sub>)</span><span>Δt</span></span></div></div>
+<div class="box eg" id="CN3EX42-theory"><p class="bt">Worked illustration · Use OpenFlow statistics to measure traffic</p><p>A flow entry's byte counter increases from 5,000,000 to 17,000,000 in 4 seconds. Its packet counter rises from 4,000 to 14,000. Assume no reset. Find average bit rate, packet rate and counted bytes per packet.</p>
+<p>Byte change = 12,000,000. Rate = 8×12,000,000/4=<strong class="term-highlight">24 Mbit/s</strong>. Packet change = 10,000. Packet rate = 10,000/4=<strong class="term-highlight">2,500 packets/s</strong>. Average counted packet size = 12,000,000/10,000=<strong class="term-highlight">1,200 bytes</strong>. This is the size according to the device's counter, not necessarily application payload.</p>
+</div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>OpenFlow is a controller-device protocol; the match-action abstraction defines packet processing rules.</li>
+<li>Entry fields: match, priority, action/instructions and statistics (often timeouts too).</li>
+<li>Higher explicit priority can override a more-specific IP prefix in an OpenFlow table.</li>
+<li>Packet-In reports a packet; Flow-Mod modifies entries; Packet-Out directs packet handling; Port-Status reports port changes; Flow-Removed reports entry removal.</li>
+<li>Wildcards describe sets of packets. Table misses follow configured behavior.</li>
+<li>Multi-switch policy requires consistent rules along the full path, and reverse rules if needed.</li>
+<li>Counter differences over elapsed time give average bit and packet rates.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV15" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC15" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.16 · P4 and programmable data planes" data-toc="s" id="CN3L16"><div class="track">Unit 3 · Lesson 16</div><h2>P4 and programmable data planes</h2><p>OpenFlow can change the rules in a forwarding table, but a fixed-function switch may only understand a fixed set of header fields and actions. If a network designer introduces a new header format, the switch may not be able to parse it. <strong class="term-highlight">P4 (Programming Protocol-independent Packet Processors)</strong> lets a developer specify how a programmable data plane recognizes and processes packet headers. P4 changes the definition of the packet-processing pipeline, rather than merely supplying entries to an existing fixed pipeline.</p>
+<h3>Separate three architectural generations</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>What the operator can program</th>
+<th>Main limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Traditional integrated network</td>
+<td>Vendor routing and configuration features</td>
+<td>Features depend on device software/hardware</td>
+</tr>
+<tr>
+<td>SDN with fixed-function OpenFlow pipeline</td>
+<td>Rules within supported fields and actions</td>
+<td>Header parsing/action capabilities remain fixed</td>
+</tr>
+<tr>
+<td>SDN with P4 programmable pipeline</td>
+<td>Supported header definitions, parser, tables, actions, pipeline plus runtime entries</td>
+<td>Target architecture, resources and compiler constraints</td>
+</tr>
+</tbody>
+</table></div>
+<p>P4 is a domain-specific language for packet processing, not a general-purpose routing controller. A controller computes policy and installs table entries. A P4 program defines the tables and permitted actions. The control plane can use P4Runtime (or another supported mechanism) to populate them. P4 does not itself calculate a distributed shortest path unless a supported external control mechanism provides the required information.</p>
+<h3>Main building blocks</h3>
+<ul class="study-points">
+<li><strong class="term-highlight">Headers:</strong> field definitions with explicit bit widths. For example, an Ethernet header defines 48-bit destination and source addresses and a 16-bit EtherType.</li>
+<li><strong class="term-highlight">Parser:</strong> a state machine that extracts headers from packet bytes and selects the next parsing state according to fields such as EtherType.</li>
+<li><strong class="term-highlight">Metadata:</strong> values associated with a packet inside the device, such as ingress port, chosen egress port or internal flags. Metadata is not necessarily transmitted on the wire.</li>
+<li><strong class="term-highlight">Match-action tables:</strong> declared keys, available actions and default behavior. Runtime entries bind specific key values to actions and parameters.</li>
+<li><strong class="term-highlight">Control blocks:</strong> specify the order and conditions under which tables and other operations run.</li>
+<li><strong class="term-highlight">Deparser:</strong> emits selected valid headers in the specified order, together with the remaining payload as defined by the architecture.</li>
+</ul>
+<figure class="cn-figure ascii"><pre>Incoming packet bits
+          │
+          ▼
+      [ Parser ] ── extracted header fields + metadata
+          │
+          ▼
+ [ Ingress match/action ] ── select output / rewrite / drop
+          │
+          ▼
+ [ Traffic manager / buffer / replication ]
+          │
+          ▼
+ [ Egress match/action ] ── per-output processing
+          │
+          ▼
+ [ Checksum update + deparser ] ── serialized packet
+          │
+          ▼
+       Output link</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>PISA and PSA</h3>
+<p>The course discusses <strong class="term-highlight">PISA</strong> (Protocol Independent Switch Architecture), a conceptual architecture with a parser, programmable match-action pipeline and deparser. In common switching models there is ingress processing, a traffic manager and egress processing. A P4 target architecture defines the actual interface between these blocks, the available metadata and external functions. <strong class="term-highlight">PSA (Portable Switch Architecture)</strong> describes a portable P4 switch architecture with defined ingress/egress processing and packet replication/buffering interfaces. The architecture supplies externs for operations not expressed solely by basic P4 language constructs, such as counters, meters, registers, checksum operations, action profiles/selectors and random functions. Exact extern support depends on architecture and target; a packet generator is a target-specific facility in some environments, not a universal P4 capability.</p>
+<h3>Parser dry run</h3>
+<p>A parser begins by extracting Ethernet. The EtherType selects which header to extract next. For Ethernet Type 0x0800, parse IPv4. The IPv4 protocol value can select TCP or UDP parsing. If a packet is a non-initial IPv4 fragment, the transport header may be absent at that position, so a correctly designed parser must account for fragmentation. The parser marks extracted headers as valid. An unrecognized type can stop further parsing or follow a defined policy. It must not assume that bytes are present without checking the format.</p>
+<figure class="cn-figure ascii"><pre>start → extract Ethernet
+          │ EtherType
+          ├── 0x0800 → extract IPv4 → inspect protocol/fragment state
+          │                          ├── 6  → TCP (if header present)
+          │                          ├── 17 → UDP (if header present)
+          │                          └── other → accept / policy
+          └── other  → accept / other parser state</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>A conceptual P4 forwarding program</h3>
+<p>This short example is illustrative P4-like pseudocode, not a complete target-specific compilable program. It shows the role of each declaration without requiring a specific P4 architecture package. A real program must declare its headers, metadata, parser, control/deparser blocks and target main package, with correct checksum, TTL and exception handling.</p>
+<pre><code class="language-text">header ipv4_t { bit&lt;4&gt; version; ... bit&lt;32&gt; dstAddr; }
+
+action forward(bit&lt;9&gt; port) {
+    meta.egress_port = port;
+}
+action discard() { mark_to_drop(); }
+
+table ipv4_lpm {
+    key = { hdr.ipv4.dstAddr : lpm; }
+    actions = { forward; discard; }
+    size = 1024;
+    default_action = discard();
+}
+
+apply {
+    if (hdr.ipv4.isValid()) { ipv4_lpm.apply(); }
+}
+</code></pre>
+<p>The header definition tells the parser the field width. The table declaration tells the compiler that the destination address is matched using longest-prefix semantics. The actions declare possible outputs. The control block decides when to apply the table. The runtime controller installs entries such as 10.1.0.0/16 → forward(2). No specific entry needs to be written directly into the program. The <code>size</code> declaration is a requested table size subject to target capabilities. Port width and drop action vary by architecture.</p>
+<div class="box eg" id="CN3EX43-theory"><p class="bt">Worked illustration · Interpret a P4 pipeline</p><p>A programmed switch has an IPv4 parser, an LPM table with 10.0.0.0/8→output 1, 10.1.0.0/16→output 3, and a default drop. It also decrements TTL for forwarded packets and updates the checksum. An IPv4 packet with destination 10.1.2.3, TTL=5 arrives. Trace the packet.</p>
+<p>Parser extracts Ethernet and IPv4 and marks IPv4 valid. The ingress control applies the IPv4 LPM table. Both /8 and /16 match, so /16 wins. The action sets output port 3. The forwarding logic decrements TTL from 5 to 4; checksum processing adjusts the IPv4 header checksum. The deparser emits the valid packet headers and payload. The packet leaves port 3 with destination unchanged and TTL=4. A packet that matches no prefix is dropped by default. A packet with TTL=1 must follow the expiry/drop behavior rather than simply forwarding with TTL=0 in a correct router pipeline.</p>
+</div>
+<h3>Compilation and runtime workflow</h3>
+<figure class="cn-figure ascii"><pre>P4 source + target architecture
+              │ compiler
+              ▼
+      device pipeline configuration ──► target switch
+      control-plane interface description
+              │
+              ▼
+       controller / P4Runtime ─────────► install table entries
+              │
+              ▼
+       packets use configured pipeline at data-plane speed</pre><figcaption>Concept diagram</figcaption></figure>
+<p>In a common P4Runtime workflow, a compiler produces target-dependent configuration plus a P4Info description of runtime-controllable entities. The control plane uses these descriptions to refer to tables, actions and parameters. A runtime entry change is different from changing the parser or pipeline program. Changing the pipeline can require compilation and installation of a new configuration. The latter may affect forwarding and state, so operators must manage updates carefully.</p>
+<h3>What P4 cannot guarantee</h3>
+<p>Programmability does not mean unlimited general-purpose computation on every packet. A hardware target has finite stages, memory, supported arithmetic and bandwidth. A P4 compiler must map the program to available resources. Some operations may be unsupported or too expensive. Target architectures differ, so portability is constrained by architecture and extern support. A programmable device can support new encapsulations, telemetry, load balancing or custom forwarding, but the behavior must still be implementable and correct. A P4 program does not automatically secure traffic or replace the control plane.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>P4 defines how a programmable data plane parses and processes packets. OpenFlow typically configures rules within a supported pipeline.</li>
+<li>P4 elements: headers, parser, metadata, match-action tables, controls, deparser.</li>
+<li>Ingress can select output or drop; traffic manager handles buffering/replication; egress processes outgoing copies.</li>
+<li>PISA is a programmable switch architecture concept; PSA defines a portable target architecture with supported externs.</li>
+<li>Compile the program for a target; runtime control installs table entries. P4Info/P4Runtime are common supporting mechanisms.</li>
+<li>Programmability is constrained by hardware resources, parser limits, table memory and available externs.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV16" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC16" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.17 · Data-center networks, traditional three-tier networks and leaf-spine" data-toc="s" id="CN3L17"><div class="track">Unit 3 · Lesson 17</div><h2>Data-center networks, traditional three-tier networks and leaf-spine</h2><p>A data center contains a large number of servers, storage devices and network devices. Distributed applications divide work among many servers. One user request can cause dozens of internal requests. The network must therefore support not only incoming Internet traffic but also high-volume communication between servers. This difference explains why data-center network topology matters.</p>
+<h3>Components and traffic directions</h3>
+<ul class="study-points">
+<li>A <strong class="term-highlight">server rack</strong> contains multiple servers. A Top-of-Rack (ToR) switch connects those servers to the network. A rack can use more than one ToR for redundancy.</li>
+<li><strong class="term-highlight">Aggregation or fabric switches</strong> connect groups of racks or other switches. Core or spine switches connect different parts of the fabric.</li>
+<li>A <strong class="term-highlight">border router</strong> connects the data center to external networks. It exchanges routes and provides an external connectivity boundary.</li>
+<li>A <strong class="term-highlight">load balancer</strong> distributes incoming connections or requests among available server instances. An application-layer load balancer can make decisions using HTTP information; other load balancers operate at transport or network level.</li>
+<li><strong class="term-highlight">North–south traffic</strong> enters or leaves the data center, such as a user's HTTPS request and response.</li>
+<li><strong class="term-highlight">East–west traffic</strong> moves within the data center, such as communication between microservices, database queries, storage access and distributed training.</li>
+</ul>
+<figure class="cn-figure ascii"><pre>                   Internet / client
+                         │ north–south
+                    Border router
+                         │
+                    Load balancer
+                         │
+             ┌──────── data-center fabric ────────┐
+             │                                     │
+           ToR A ═══════ east–west ═════════════ ToR B
+             │                                     │
+      front-end server                     database / workers</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The terms describe the endpoints of a communication, not its physical direction on a drawing. An internal packet can travel upward to a spine switch and downward to another leaf, yet still be east–west traffic.</p>
+<h3>Five design goals from the course</h3>
+<ol>
+<li>High available bandwidth between arbitrary servers, especially across racks. A large number of servers may exchange data at the same time.</li>
+<li>Low and predictable delay, including <strong class="term-highlight">tail latency</strong>. A distributed request often waits for its slowest subrequest, not its average subrequest.</li>
+<li>Fault tolerance. A link or switch failure should not disconnect an entire large section of the network when redundant paths can exist.</li>
+<li>Incremental scalability. Add capacity and racks in manageable steps rather than replacing the whole network.</li>
+<li>Economical scale-out. Use many repeatable switch building blocks where possible instead of relying on a few enormous, expensive devices.</li>
+</ol>
+<p>A topology does not guarantee these properties on its own. Link rates, traffic matrix, scheduling, routing, oversubscription and failure policy all matter.</p>
+<h3>Traditional three-tier architecture</h3>
+<p>The traditional hierarchical design has an access layer (ToR switches), an aggregation layer and a core layer. Hosts connect to access switches. Access switches connect upward to aggregation switches. Aggregation switches connect upward to core switches. External traffic reaches the fabric through border connectivity.</p>
+<figure class="cn-figure ascii"><pre>                   [ CORE 1 ]    [ CORE 2 ]
+                    /     \      /     \
+           [ AGG A ]       \    /       [ AGG B ]
+            /    \                        /    \
+        [ToR1]  [ToR2]                [ToR3]  [ToR4]
+        servers servers               servers servers
+
+<p>Cross-group path: host → ToR1 → AGG A → CORE → AGG B → ToR4 → host</p></pre><figcaption>Concept diagram</figcaption></figure>
+<p>Traffic between racks under the same aggregation group may stay within that group. Traffic between groups must climb toward the core. The upper links can become shared bottlenecks when most traffic is east–west. Traditional layer-2 designs may use Spanning Tree Protocol (STP) to remove forwarding loops, placing redundant links into a non-forwarding role. That leaves some physical capacity unused during normal operation. Not every three-tier network uses STP or lacks multipath; a routed hierarchical network can use active redundant paths. The course compares a typical older tree-like design with modern Clos-based fabrics.</p>
+<h3>Leaf-spine: a folded Clos network</h3>
+<p>A two-tier leaf-spine fabric removes the intermediate hierarchy for a bounded number of racks. Every leaf connects to every spine. Servers attach to leaves. A spine is not normally attached directly to servers. Leaves do not need direct leaf-to-leaf links and spines do not need direct spine-to-spine links in the basic topology.</p>
+<figure class="cn-figure ascii"><pre>                     [Spine 1]    [Spine 2]    [Spine 3]
+                       ╱ │ ╲        ╱ │ ╲        ╱ │ ╲
+                     ╱   │   ╲    ╱   │   ╲    ╱   │   ╲
+                  [Leaf A]      [Leaf B]      [Leaf C]
+                   │ │ │          │ │ │          │ │ │
+                  servers        servers        servers
+
+<p>Every leaf has a link to EVERY spine.
+A → S1 → B, A → S2 → B, A → S3 → B are equal-length paths.</p></pre><figcaption>Concept diagram</figcaption></figure>
+<p>A clearer adjacency view for three leaves and three spines is a complete bipartite graph: each row (leaf) has a connection to all three columns (spines). Traffic between servers on the same leaf stays local. Traffic between distinct leaves crosses one spine. This makes the basic cross-rack path length uniform. A traditional core can be a shared bottleneck; a leaf-spine fabric spreads traffic over several spine paths if routing and the workload permit.</p>
+<div id="CN3F90-theory"><div class="cn-math" role="math">N<sub>fabriclinks</sub> = N<sub>leaves</sub> × N<sub>spines</sub></div></div>
+<div id="CN3F91-theory"><div class="cn-math" role="math">N<sub>equalpaths,leafpair</sub> = N<sub>spines</sub></div></div>
+<p>Assume one link per leaf-spine pair and no failures. These count distinct spine choices, not distinct application connections. Paths can still share leaf switches and destination uplinks.</p>
+<div class="box eg" id="CN3EX44-theory"><p class="bt">Worked illustration · Count links, paths and server capacity</p><p>A fabric has 12 leaves and 4 spines. Each leaf supports 32 server-facing ports and one uplink to each spine. Every server has one attachment. Find the number of server attachments, leaf-spine links, spine ports used and equal-length paths between different leaves.</p>
+<p>Server attachments=12×32=<strong class="term-highlight">384</strong>. Fabric links=12×4=<strong class="term-highlight">48</strong>. Each spine uses 12 ports, so four spines use 48 ports in total. Each leaf uses 32+4=36 ports. Any leaf pair has four possible paths, one through each spine. If one spine fails, three remain (assuming every remaining link works). Cross-rack switch path is leaf→spine→leaf, or two inter-switch links. Including host-to-leaf links adds two more links.</p>
+</div>
+<h3>Oversubscription</h3>
+<p>It is expensive to build an uplink for every bit/s that all attached servers could transmit simultaneously. <strong class="term-highlight">Oversubscription</strong> compares aggregate downstream server-facing capacity with aggregate upstream capacity at a defined boundary. If downstream capacity is larger, not all servers can send at their full access rate to other racks at the same time.</p>
+<div id="CN3F92-theory"><div class="cn-math" role="math">R<sub>down</sub> = N<sub>serverports</sub> × R<sub>serverport</sub></div></div>
+<div id="CN3F93-theory"><div class="cn-math" role="math">R<sub>up</sub> = N<sub>uplinks</sub> × R<sub>uplink</sub></div></div>
+<div id="CN3F94-theory"><div class="cn-math" role="math">Oversubscription = <span class="frac"><span>R<sub>down</sub></span><span>R<sub>up</sub></span></span> : 1</div></div>
+<p>Use directional rates consistently; do not double only one side because links are full duplex. A ratio of 1:1 means the nominal upward aggregate capacity equals the downward capacity at that boundary. It does not alone guarantee that every traffic matrix can achieve line rate across the whole network. A ratio 3:1 means offered access capacity is three times uplink capacity. If all traffic remains within one rack, it need not cross the uplinks.</p>
+<div class="box eg" id="CN3EX45-theory"><p class="bt">Worked illustration · Oversubscription and failure</p><p>A ToR connects 40 servers, each at 25 Gbit/s, and has four spine uplinks of 100 Gbit/s. Assume balanced upward traffic and no other bottleneck. Find oversubscription, ideal average per-server share during all-server cross-rack transmission and the ratio after one uplink fails.</p>
+<p>Downlink capacity =40×25=1,000 Gbit/s. Uplink capacity=4×100=400 Gbit/s. Oversubscription=1000/400=<strong class="term-highlight">2.5:1</strong>. If all 40 servers share the uplinks equally, 400/40=<strong class="term-highlight">10 Gbit/s per server</strong> in that direction. After one uplink failure, capacity=300 Gbit/s, ratio=1000/300≈<strong class="term-highlight">3.33:1</strong>, average share=7.5 Gbit/s. Flow hashing and destinations can produce unequal actual shares.</p>
+</div>
+<h3>Equal-Cost Multipath (ECMP)</h3>
+<p>Multiple equal-cost routes can be installed at a switch. ECMP selects one of the eligible next hops for a flow, often by hashing fields such as source IP, destination IP, source port, destination port and protocol (the five-tuple). Using a flow-stable hash generally keeps packets of one flow on one route while the next-hop set is stable. This reduces reordering compared with choosing a random path independently for each packet. It does not guarantee zero reordering after failures, changes or different forwarding behavior.</p>
+<figure class="cn-figure ascii"><pre>Flow F1 (hash → 0)        Leaf A ─── Spine 1 ─── Leaf B
+Flow F2 (hash → 2)        Leaf A ─── Spine 3 ─── Leaf B
+Flow F3 (hash → 0)        Leaf A ─── Spine 1 ─── Leaf B
+
+<p>Spine 2 may be idle for these three flows; hash collision is possible.</p></pre><figcaption>Concept diagram</figcaption></figure>
+<p>A hash distributes flows statistically; it does not always distribute bytes evenly. A single large elephant flow can occupy one path while other paths remain lightly used. A few flows may collide. Routing systems can remove failed next hops and update the selection. Some hashing methods reduce how many flows move when the eligible set changes. This is a unicast multipath technique: one ordinary unicast packet is not copied onto every equal-cost route.</p>
+<div class="box eg" id="CN3EX46-theory"><p class="bt">Worked illustration · ECMP throughput limitation</p><p>Four 100 Gbit/s spine paths are available between a leaf pair. Four flows offer 80 Gbit/s each. A simplified hash maps two flows to spine 1, one to spine 2, one to spine 3, and none to spine 4. What is the maximum delivered total under this mapping, ignoring other bottlenecks? What if each path carries one flow?</p>
+<p>Spine 1 is offered 160 but can carry 100 Gbit/s. Spines 2 and 3 carry 80 each; spine 4 carries zero. Total=100+80+80=<strong class="term-highlight">260 Gbit/s</strong>, although aggregate path capacity is 400. With one flow per path, all four deliver 80, giving <strong class="term-highlight">320 Gbit/s</strong>. The example shows why available aggregate bandwidth does not imply perfect load balancing.</p>
+</div>
+<h3>Follow one Web request inside the data center</h3>
+<p>A client sends HTTPS to a public service address. A border router forwards toward a load balancer. The load balancer chooses an appropriate front-end server. That server may call a database and several internal services. The leaf-spine fabric carries the internal traffic using routes and ECMP. The front-end waits for required responses and creates the client response. The response travels back through the service's external connectivity. Some load-balancing designs return traffic directly rather than through the same device; the exact architecture determines the path.</p>
+<figure class="cn-figure ascii"><pre>Client → border → load balancer → front end   (north–south entry)
+                                  │
+                                  ├→ worker 1 ─┐
+                                  ├→ worker 2 ─┼→ required results
+                                  └→ database ─┘   (east–west)
+Client ← external path ← combined response    (north–south exit)</pre><figcaption>Concept diagram</figcaption></figure>
+<p>If three parallel internal calls take 2, 4 and 12 ms, a stage that needs all three results takes at least 12 ms (plus overhead), not the average of 6 ms and not necessarily the sum of 18 ms. If calls depend on each other and execute serially, the sum applies. This is why tail latency matters.</p>
+<h3>Data-center transport problems and innovations</h3>
+<p>The course's data-center section connects topology to transport design. Data centers often have short RTTs and high link speeds. Many senders can return data to one receiver at nearly the same time. This <strong class="term-highlight">incast</strong> can overflow a small output buffer even when average network load seems reasonable. Persistent background transfers can increase queueing delay for short latency-sensitive requests. A retransmission timeout can be much longer than normal data-center RTT. These conditions motivate coordinated mechanisms in a single administrative domain.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Purpose and operation</th>
+<th>Important limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ECN</td>
+<td>Mark congestion before a full queue when supported</td>
+<td>Still requires feedback and may not eliminate loss</td>
+</tr>
+<tr>
+<td>DCTCP</td>
+<td>Estimate fraction of ECN-marked bytes and reduce cwnd proportionally</td>
+<td>Designed for an ECN-configured data-center environment</td>
+</tr>
+<tr>
+<td>RoCE / RDMA</td>
+<td>NIC transfers data to/from registered remote memory, reducing host CPU involvement in data movement</td>
+<td>Requires compatible NICs, configuration, protection and network support</td>
+</tr>
+<tr>
+<td>DCQCN</td>
+<td>ECN-based rate control for RoCEv2 traffic</td>
+<td>Requires suitable marking, feedback and rate-control behavior</td>
+</tr>
+<tr>
+<td>Hop-by-hop backpressure / PFC</td>
+<td>Slow or pause upstream traffic for selected congestion conditions/classes</td>
+<td>Can propagate congestion; configuration and deadlock avoidance matter</td>
+</tr>
+<tr>
+<td>SDN and locality-aware placement</td>
+<td>Coordinate traffic policy, place communicating services nearer each other</td>
+<td>Workloads and failures can still create hotspots</td>
+</tr>
+</tbody>
+</table></div>
+<p>DCTCP maintains an estimate α of the marked fraction rather than reacting to every mark as if it represented a full congestion event. In the simplified DCTCP model, let F be the fraction of marked bytes in a measurement window and g a smoothing gain. It updates α and reduces cwnd by a fraction α/2 on a congestion response. This is supplementary numerical context; actual ACK and recovery rules include more details.</p>
+<div id="CN3F95-theory"><div class="cn-math" role="math">α<sub>new</sub> = (1−g)α<sub>old</sub> + gF</div></div>
+<div id="CN3F96-theory"><div class="cn-math" role="math">cwnd<sub>new</sub> = cwnd<sub>old</sub> × (1 − <span class="frac"><span>α</span><span>2</span></span>)</div></div>
+<div class="box eg" id="CN3EX47-theory"><p class="bt">Worked illustration · DCTCP proportional reduction</p><p>Assume α_old=0.20, g=0.25 and F=0.60. A simplified DCTCP sender has cwnd=100 MSS before the reduction. Compute the new estimate and target window.</p>
+<p>α_new=(0.75)(0.20)+(0.25)(0.60)=0.15+0.15=0.30. Cut fraction=0.30/2=0.15. New cwnd=100×0.85=<strong class="term-highlight">85 MSS</strong>. Compare with a 50% Reno-style reduction in an idealized classic loss trace: 50 MSS. The proportional model distinguishes different congestion marking fractions.</p>
+</div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>North–south crosses the data-center boundary; east–west is communication inside the data center.</li>
+<li>Design goals: bandwidth, predictable tail delay, redundancy, incremental scaling and economical scale-out.</li>
+<li>Traditional three-tier uses access, aggregation, core. A basic leaf-spine fabric connects every leaf to every spine.</li>
+<li>For L leaves and S spines, fabric links=L×S; paths between distinct leaves=S under one-link-per-pair assumptions.</li>
+<li>Oversubscription = downstream capacity/upstream capacity. ECMP distributes flows, not necessarily bytes evenly.</li>
+<li>Incast and queues can hurt tail latency. ECN/DCTCP, RDMA/RoCE, DCQCN and placement address different bottlenecks.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV17" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC17" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.18 · Clos and k-ary fat-tree topologies" data-toc="s" id="CN3L18"><div class="track">Unit 3 · Lesson 18</div><h2>Clos and k-ary fat-tree topologies</h2><p>A two-tier leaf-spine network scales until the number of leaves exceeds the number of available ports on a spine, or a leaf has no more uplink ports. Adding a third stage can increase the number of supported racks while using repeatable smaller switches. This lesson distinguishes the broad Clos idea from the specific textbook-style k-ary fat-tree construction. The supplied course materials cover leaf-spine, Clos expansion, pods and the F16 fabric example. The canonical k-ary counts below are supplementary mathematical explanations of the syllabus term fat-tree.</p>
+<h3>Port limits of two-tier Clos</h3>
+<p>With one physical link from each leaf to each spine, a spine needs one port for every leaf. If each spine has P usable fabric ports, at most P leaves can connect to every spine. Each leaf needs S uplink ports if there are S spines. The remaining leaf ports can connect to servers or other resources. The design trades rack count, uplink capacity and switch radix (number of usable ports).</p>
+<div id="CN3F97-theory"><div class="cn-math" role="math">L<sub>max</sub> ≤ P<sub>spine</sub></div></div>
+<div id="CN3F98-theory"><div class="cn-math" role="math">N<sub>hosts</sub> ≤ L × (P<sub>leaf</sub> − S)</div></div>
+<p>The second inequality assumes identical leaf radix, one uplink per spine and at most one attached host per remaining port, ignoring management/reserved ports and redundancy requirements.</p>
+<div class="box eg" id="CN3EX48-theory"><p class="bt">Worked illustration · Port-radix limit</p><p>A two-tier fabric uses 64-port leaf and spine switches. It has 8 spines. Each leaf reserves one port per spine and uses every remaining port for a server. Find the maximum number of leaves and ideal number of singly attached servers.</p>
+<p>Each spine can connect to at most 64 leaves. Each leaf has 64−8=56 server-facing ports. Max=64×56=<strong class="term-highlight">3,584 servers</strong>. If instead every rack contains 40 servers as in the notes' illustrative scenario, maximum=64×40=2,560 servers. These are different assumptions. Adding one more spine gives more path choices but consumes one more port on each leaf.</p>
+</div>
+<h3>Expand with pods and super-spines</h3>
+<p>Group leaves and fabric switches into <strong class="term-highlight">pods</strong>. Each pod contains a local structured fabric. An upper layer of super-spines connects pods. Same-pod traffic can stay local where the routing architecture allows it. Cross-pod traffic crosses upper stages. This adds ports and path choices without requiring one spine to connect directly to every rack. It can introduce oversubscription at the pod boundary; the topology must be sized according to the expected traffic.</p>
+<figure class="cn-figure ascii"><pre>                   SUPER-SPINE LAYER
+                 [SS1]    [SS2]    [SS3]
+                   ║        ║        ║
+              ┌────╨────────╨────────╨────┐
+              │                          │
+        [Fabric A1/A2]              [Fabric B1/B2]
+           ║        ║                   ║        ║
+        [Leaf A1][Leaf A2]           [Leaf B1][Leaf B2]
+          hosts    hosts               hosts    hosts
+            POD A                         POD B</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The course gives Facebook's F16 fabric as a case study of multi-plane Clos scaling, with ToR switches connecting upward to many fabric switches and fabric switches connecting to an upper spine layer. Its real design is not identical to the canonical k-ary fat-tree below. Do not apply the fat-tree formula blindly to arbitrary F16, leaf-spine or vendor-specific fabrics. Always use the given connectivity and port counts.</p>
+<h3>Canonical k-ary fat-tree (supplementary)</h3>
+<p>Assume even k and identical k-port switches. Build k pods. Each pod contains k/2 edge switches and k/2 aggregation switches. Every edge switch uses half its ports for hosts and half for uplinks, one to each aggregation switch in its pod. Each aggregation switch uses half its ports for edge connections in that pod and half for uplinks to the core. The core has (k/2)² switches, each connected once to each pod in the standard grouped wiring. All links have equal capacity in the ideal model.</p>
+<figure class="cn-figure ascii"><pre>Example k=4: 4 pods, each has 2 edge + 2 aggregation switches.
+Core:       C00       C01       C10       C11
+            │ │        │ │       │ │       │ │   each core reaches every pod
+            └─┴────────┴─┴───────┴─┴───────┴─┘
+
+<p>One pod (all four pods have this local structure):
+[A0]───────── core group 0 (C00,C01)
+╲ ╲
+╲ ╲       (each aggregation connects to both edges)
+╱ ╱
+╱ ╱
+[A1]───────── core group 1 (C10,C11)
+╲ ╲        local connections shown schematically
+[E0]   [E1]
+/  \   /  <br/>
+H0 H1  H2 H3</p>
+<p>A0→E0,E1; A1→E0,E1; E0/E1 each attach two hosts.</p></pre><figcaption>Concept diagram</figcaption></figure>
+<p>In this canonical construction, the grouping of core uplinks matters. For each aggregation-switch position a (0 to k/2−1), that aggregation switch in every pod connects to core switches in group a. Each group contains k/2 core switches. A core switch uses one of its k ports to reach each of the k pods. Thus the core is not simply an arbitrary set of fully connected aggregation switches.</p>
+<h3>Derive all standard counts</h3>
+<p>There are k pods and each has k/2 edge switches. Multiply to get k²/2 edge switches. The aggregation count is identical. Each edge supports k/2 hosts, so the host count is (k²/2)(k/2)=k³/4. The core has (k/2)²=k²/4 switches. Add the three switch counts to get 5k²/4.</p>
+<div id="CN3F99-theory"><div class="cn-math" role="math">N<sub>pods</sub> = k</div></div>
+<div id="CN3F100-theory"><div class="cn-math" role="math">N<sub>edge,pod</sub> = N<sub>agg,pod</sub> = <span class="frac"><span>k</span><span>2</span></span></div></div>
+<div id="CN3F101-theory"><div class="cn-math" role="math">N<sub>edge,total</sub> = N<sub>agg,total</sub> = <span class="frac"><span>k<sup>2</sup></span><span>2</span></span></div></div>
+<div id="CN3F102-theory"><div class="cn-math" role="math">N<sub>core</sub> = <span class="frac"><span>k<sup>2</sup></span><span>4</span></span></div></div>
+<div id="CN3F103-theory"><div class="cn-math" role="math">N<sub>switches</sub> = <span class="frac"><span>5k<sup>2</sup></span><span>4</span></span></div></div>
+<div id="CN3F104-theory"><div class="cn-math" role="math">N<sub>hosts</sub> = <span class="frac"><span>k<sup>3</sup></span><span>4</span></span></div></div>
+<p>Count links by one end to avoid double counting. Every edge connects to k/2 hosts and k/2 aggregation switches. Therefore host-edge and edge-aggregation link counts each equal k³/4. Every aggregation switch connects to k/2 core switches, so aggregation-core links also equal k³/4. A physical link has two endpoints but is counted once.</p>
+<div id="CN3F105-theory"><div class="cn-math" role="math">N<sub>host-edge</sub> = N<sub>edge-agg</sub> = N<sub>agg-core</sub> = <span class="frac"><span>k<sup>3</sup></span><span>4</span></span></div></div>
+<div id="CN3F106-theory"><div class="cn-math" role="math">N<sub>inter-switch</sub> = <span class="frac"><span>k<sup>3</sup></span><span>2</span></span></div></div>
+<div id="CN3F107-theory"><div class="cn-math" role="math">N<sub>alllinks</sub> = <span class="frac"><span>3k<sup>3</sup></span><span>4</span></span></div></div>
+<p>All formulas assume the standard fully populated construction, one connection per described pair and one attachment per host. Counts do not apply if links are omitted, ports are reserved, k is odd, or racks have different numbers of hosts.</p>
+<div class="box eg" id="CN3EX49-theory"><p class="bt">Worked illustration · Full k=8 fat-tree design</p><p>All switches have eight ports. Construct the ideal canonical fat-tree. Find pods, switches at each layer, total switches, hosts, inter-switch links and all links including host attachments.</p>
+<p>k=8, half=4. Pods=8. Each pod has 4 edge+4 aggregation=8 switches. Total edge=8×4=32; total aggregation=32. Core=4²=16. Total switches=32+32+16=<strong class="term-highlight">80</strong>. Hosts=32 edges×4=<strong class="term-highlight">128</strong>. Edge–aggregation links=32×4=128. Aggregation–core links=32×4=128. Inter-switch=<strong class="term-highlight">256</strong>. Host-edge links=128; all links=<strong class="term-highlight">384</strong>. Check port accounting: 80 switches×8=640 switch port endpoints. Inter-switch links use 2×256=512 endpoints, hosts use 128 endpoints. 512+128=640. Every switch port is accounted for.</p>
+</div>
+<h3>Paths within and between pods</h3>
+<p>A host first enters its edge switch. There are three cases.</p>
+<ul class="study-points">
+<li><strong class="term-highlight">Same edge switch:</strong> traffic needs no aggregation or core switch. One switch handles the path (two host-facing links).</li>
+<li><strong class="term-highlight">Different edge switches in the same pod:</strong> choose any of the k/2 aggregation switches. Path is edge→aggregation→edge. There are k/2 equal-length shortest paths and two inter-switch links.</li>
+<li><strong class="term-highlight">Different pods:</strong> source edge chooses one of k/2 source aggregation switches. That aggregation has k/2 core choices. Each selected core reaches the destination pod's corresponding aggregation switch. That aggregation connects to the destination edge. Thus there are (k/2)² equal-length shortest paths, four inter-switch links and five switches along the path.</li>
+</ul>
+<figure class="cn-figure ascii"><pre>Different pods:
+Hsrc → Esrc → Asrc → Core → Adst → Edst → Hdst
+        └─── four inter-switch links ───┘
+
+<p>Choices: k/2 source aggregation switches × k/2 cores in its group
+Destination aggregation is determined by the selected core group.</p></pre><figcaption>Concept diagram</figcaption></figure>
+<div id="CN3F108-theory"><div class="cn-math" role="math">Paths<sub>samepod</sub> = <span class="frac"><span>k</span><span>2</span></span></div></div>
+<div id="CN3F109-theory"><div class="cn-math" role="math">Paths<sub>crosspod</sub> = (<span class="frac"><span>k</span><span>2</span></span>)<sup>2</sup></div></div>
+<p>Do not multiply by another k/2 at the destination aggregation stage: its position is determined by the core wiring. Many equal-cost paths share endpoints and some links; not all paths are link-disjoint. At the source edge there are only k/2 uplinks, so no more than k/2 cross-rack paths can be completely disjoint in that first fabric hop.</p>
+<div class="box eg" id="CN3EX50-theory"><p class="bt">Worked illustration · Path counts and core failure</p><p>In a k=6 fat-tree, find the number of shortest paths between hosts on different edges in the same pod, and between hosts in different pods. If one core switch fails, how many canonical cross-pod shortest paths remain between an otherwise healthy pair of edges?</p>
+<p>Half=3. Same pod: <strong class="term-highlight">3</strong> choices of aggregation. Cross pod: 3×3=<strong class="term-highlight">9</strong> choices of source aggregation and core. Each core contributes exactly one shortest path for the edge pair in the fully connected model. Remove one core, leaving <strong class="term-highlight">8</strong>. Same-pod paths do not require a core and are unaffected directly by that core failure. A source aggregation failure would instead remove its three cross-pod paths (leaving 6), if all other components remain healthy.</p>
+</div>
+<h3>Bandwidth, bisection and nonblocking claims</h3>
+<p>A classic fat-tree increases aggregate connectivity toward the upper stages by providing multiple parallel links instead of a single ever-faster trunk. With equal rates and half of each edge switch's ports going up and half going down, its local oversubscription is 1:1. Aggregation switches have the same balance in this ideal design. The network is designed for high bisection bandwidth and can support suitable full-rate permutations with appropriate path selection. An arbitrary hash or many-to-one workload can still overload a particular output. Do not claim that every host can send to one destination at full line rate simultaneously.</p>
+<p><strong class="term-highlight">Bisection bandwidth</strong> is the aggregate capacity across a cut that partitions endpoints into two approximately equal groups, usually referring to the minimum such cut under the given definition. For an ideal fully provisioned k-ary construction with suitable routing and equal link rate r, a standard half-pod cut has one-direction capacity N_hosts r/2. If a problem explicitly counts simultaneous full-duplex capacity in both directions, double that value; do not confuse directions. For arbitrary topologies, identify the actual cut and count the links crossing it.</p>
+<div id="CN3F110-theory"><div class="cn-math" role="math">B<sub>bisection,oneway</sub> = <span class="frac"><span>N<sub>hosts</sub> × r</span><span>2</span></span></div></div>
+<div class="box eg" id="CN3EX51-theory"><p class="bt">Worked illustration · Reverse sizing and ideal bandwidth</p><p>A canonical fat-tree must provide at least 100 servers with each link 10 Gbit/s. Choose the smallest even k and calculate ideal one-direction bisection capacity.</p>
+<p>Need k³/4≥100, so k³≥400. k=6 gives 216/4=54, insufficient; k=8 gives 512/4=128. Thus smallest even k is <strong class="term-highlight">8</strong>. The ideal fully populated fabric has 128 host attachments and a one-way balanced cut capacity=128×10/2=<strong class="term-highlight">640 Gbit/s</strong> under the stated ideal model. If only 100 attachments are populated, actual bisection for the deployed endpoints depends on placement and routing; do not automatically use 640 as achieved traffic.</p>
+</div>
+<h3>Optional three-stage Clos notation</h3>
+<p>A general three-stage Clos network C(n,m,r) has r input modules of n inputs each, m middle modules and r output modules of n outputs each. An input module connects to every middle module and each middle module to every output module. Total external input count and output count are each n×r. Under classical circuit-switching assumptions, m≥n permits rearrangeable nonblocking operation, and m≥2n−1 gives strict-sense nonblocking operation. This is supporting topology mathematics, not an asserted additional lecture requirement. The packet-switching leaf-spine/fat-tree discussion is different from proving circuit-level nonblocking under this abstract model.</p>
+<div id="CN3F111-theory"><div class="cn-math" role="math">N<sub>external</sub> = n × r</div></div>
+<div id="CN3F112-theory"><div class="cn-math" role="math">m<sub>rearrangeable</sub> ≥ n</div></div>
+<div id="CN3F113-theory"><div class="cn-math" role="math">m<sub>strict</sub> ≥ 2n − 1</div></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Leaf-spine is a folded Clos-style network. Spine radix limits number of fully connected leaves; leaf radix limits uplinks plus hosts.</li>
+<li>Add pods and super-spines to scale past the single-spine port limit. F16 is a specific course case, not the canonical k-ary design.</li>
+<li>For even k canonical fat-tree: k pods; k/2 edge and k/2 aggregation per pod; k²/4 core; k³/4 hosts; 5k²/4 switches.</li>
+<li>Same pod/different edge paths=k/2; different pods paths=(k/2)². Same edge needs no spine/core.</li>
+<li>Each link type host-edge, edge-aggregation, aggregation-core has k³/4 links in the fully populated standard model.</li>
+<li>1:1 nominal oversubscription does not guarantee perfect load balancing under arbitrary traffic. State the cut and direction for bisection calculations.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV18" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC18" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U3.19 · Multicast routing: group delivery and a worked case study" data-toc="s" id="CN3L19"><div class="track">Unit 3 · Lesson 19</div><h2>Multicast routing: group delivery and a worked case study</h2><p>The syllabus explicitly lists multicast routing as a case study. The supplied merged notes and slides mention IPv4 multicast addressing but do not contain a standalone detailed multicast-routing lesson that I could locate. This lesson is <strong class="term-highlight">supplementary</strong>, written to explain the syllabus heading from first principles. The example network and calculations are original teaching illustrations, not official course case-study questions or PYQs.</p>
+<h3>Why multicast is needed</h3>
+<p>Suppose one server sends the same live lecture video to hundreds of receivers. With unicast, it can create a separate stream for each receiver. This is easy to implement over normal end-to-end connections but may transmit identical data many times on shared upstream links. Broadcast sends a packet to every eligible receiver in a broadcast domain, including devices that do not want the data. Multicast delivers packets to a selected group and lets the network replicate packets only where the distribution paths branch.</p>
+<figure class="cn-figure ascii"><pre>Unicast                       Broadcast                  Multicast
+ S → A (copy 1)               S → all local nodes       S → group G
+ S → B (copy 2)                 A B C D E                 A   C   E
+ S → C (copy 3)                even uninterested          only members</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Delivery type</th>
+<th>Destination meaning</th>
+<th>Typical behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unicast</td>
+<td>One interface/destination</td>
+<td>One-to-one delivery</td>
+</tr>
+<tr>
+<td>Broadcast (IPv4)</td>
+<td>All eligible receivers on broadcast domain</td>
+<td>Many receivers including uninterested ones; routers usually limit forwarding</td>
+</tr>
+<tr>
+<td>Multicast</td>
+<td>Group address</td>
+<td>Replication along paths to interested receivers</td>
+</tr>
+<tr>
+<td>Anycast</td>
+<td>One of several instances sharing an address</td>
+<td>Routing selects one instance, not every instance</td>
+</tr>
+</tbody>
+</table></div>
+<p>Multicast is not simply sending a unicast packet across all ECMP routes. ECMP selects a path for unicast traffic. Multicast builds a forwarding structure that can replicate traffic on several outgoing interfaces because several destinations need the same packet.</p>
+<h3>Group addressing and membership</h3>
+<p>IPv4 multicast uses the address range 224.0.0.0/4 (historically Class D, 224.0.0.0–239.255.255.255). A multicast destination represents a group, not an ordinary unicast host interface. Members can join and leave dynamically. A sender sends to the multicast group address G. It does not need to know every receiver's individual unicast address. The packet's source normally remains a unicast source address S. Multicast scope and reserved ranges constrain where specific groups can be used; not all 224/4 addresses are freely assignable or globally routable. 224.0.0.0/24 includes local-network control multicast groups that routers do not ordinarily forward beyond the local link. Administratively scoped groups can use 239/8 under appropriate policy.</p>
+<p><strong class="term-highlight">Internet Group Management Protocol (IGMP)</strong> allows IPv4 hosts and nearby multicast routers to manage group membership on a local network. It is an IP network-layer control protocol (IP protocol number 2), not a TCP/UDP application protocol. A router can send membership queries. Hosts report group memberships. The router tracks whether downstream receivers remain interested. IGMPv3 can express source-specific interests or filtering. IGMP does not compute an inter-router multicast delivery tree. That is the job of multicast routing mechanisms such as PIM.</p>
+<figure class="cn-figure ascii"><pre>         LAN 1                              LAN 2
+  H1 joins G   H2 no interest               H3 joins G
+       │          │                          

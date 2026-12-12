@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Computer Networks · All 4 Units + Unit 1–4 Numericals · Wide Reading Edition</title>
+<style>
+:root{
+  --bg:#100b1a; --bg2:#170f26; --panel:#1d1530; --panel2:#241a3b; --line:#3a2d57;
+  --ink:#f5ecda; --ink2:#cfc3e3; --ink3:#9b8fb8;
+  --amber:#f4b860; --rose:#ff7a93; --teal:#4fd6c8; --lilac:#b9a2ff; --lime:#c6e66b;
+  --acc:var(--amber);
+  --serif:'Fraunces', Georgia, serif; --sans:'Manrope', system-ui, sans-serif; --mono:'JetBrains Mono', ui-monospace, monospace;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.72;overflow-x:clip}
+::selection{background:var(--acc);color:#1a1024}
+a{color:var(--acc)}
+h1,h2,h3,h4{overflow-wrap:anywhere}
+
+/* ---------- ambient layers ---------- */
+.amb{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.33}
+.b1{width:620px;height:620px;background:#6b2fd6;top:-180px;left:-160px;animation:drift1 26s ease-in-out infinite alternate}
+.b2{width:520px;height:520px;background:#d6336c;bottom:-200px;right:-140px;opacity:.24;animation:drift2 30s ease-in-out infinite alternate}
+.b3{width:420px;height:420px;background:#e09a2b;top:40%;left:55%;opacity:.13;animation:drift1 34s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(120px,80px) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-100px,-60px) scale(1.08)}}
+.grain{position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;z-index:60;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(5,2,10,.65))}
+.glyphs span{position:absolute;font-family:var(--serif);font-style:italic;color:var(--ink);opacity:.06;animation:float linear infinite;white-space:nowrap}
+@keyframes float{from{transform:translateY(110vh) rotate(-8deg)}to{transform:translateY(-20vh) rotate(8deg)}}
+
+/* ---------- vinyl records ---------- */
+.vinyl{position:fixed;z-index:2;pointer-events:none;width:400px;height:400px;top:50%;margin-top:-200px;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s}
+.vinyl.left{left:-250px}
+.vinyl.right{right:-250px}
+.vinyl .disc{width:100%;height:100%;animation:spin 14s linear infinite}
+.vinyl.right .disc{animation-duration:18s;animation-direction:reverse}
+.vinyl .sleeve{position:absolute;top:-30px;width:300px;height:460px;border-radius:6px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.vinyl.left .sleeve{left:-140px;background:linear-gradient(160deg,#3b1f6b,#1b1033 70%)}
+.vinyl.right .sleeve{right:-140px;background:linear-gradient(200deg,#6b1f3e,#1b1033 70%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tonearm{position:fixed;right:28px;top:60px;width:150px;z-index:3;pointer-events:none;opacity:.85;transform-origin:120px 22px;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+body.home .tonearm{transform:rotate(-14deg)}
+@media (max-width:1279px){.vinyl,.tonearm{display:none}}
+
+/* ---------- top bar ---------- */
+.bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px 18px;background:rgba(16,11,26,.72);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid rgba(185,162,255,.12)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:18px;letter-spacing:.2px;cursor:pointer;white-space:nowrap}
+.brand .mini{width:30px;height:30px;flex:none}
+.brand small{font-family:var(--mono);font-weight:500;font-size:11px;color:var(--ink3);letter-spacing:1.4px;text-transform:uppercase;display:block;line-height:1.1}
+.bar .sp{flex:1}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{all:unset;cursor:pointer;font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:8px 12px;border-radius:999px;color:var(--ink2);border:1px solid transparent;white-space:nowrap}
+.tabs button:hover{color:var(--ink);border-color:var(--line)}
+.tabs button.on{color:#1a1024;background:var(--acc);font-weight:700}
+.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.prog{position:absolute;left:0;bottom:-1px;height:2px;background:var(--acc);width:0;transition:width .15s}
+@media (max-width:760px){.brand span.t{display:none}.bar{padding:8px 12px}}
+
+/* ---------- views ---------- */
+main{position:relative;z-index:5}
+.view{display:none;animation:rise .6s cubic-bezier(.2,.8,.2,1)}
+.view.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+@media (max-width:600px){.wrap{padding:0 16px}}
+
+/* ---------- home ---------- */
+.hero{padding:70px 0 26px;text-align:center}
+.kick{font-family:var(--mono);font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--amber)}
+.hero h1{font-family:var(--serif);font-weight:800;font-size:clamp(40px,7vw,86px);line-height:.98;margin:18px 0 14px;letter-spacing:-1.5px;font-variation-settings:"opsz" 144}
+.hero h1 em{font-style:italic;font-weight:300;background:linear-gradient(90deg,var(--amber),var(--rose) 45%,var(--lilac));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:640px;margin:0 auto;color:var(--ink2);font-size:18px}
+.eq-marquee{margin:34px -24px 0;overflow:hidden;border-top:1px solid rgba(185,162,255,.14);border-bottom:1px solid rgba(185,162,255,.14);padding:12px 0;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.eq-track{display:flex;gap:56px;width:max-content;animation:marq 48s linear infinite;color:var(--ink2);font-size:18px}
+@keyframes marq{to{transform:translateX(-50%)}}
+.sleeves{display:grid;grid-template-columns:repeat(4,1fr);gap:120px 26px;padding:130px 0 30px}
+@media (max-width:1060px){.sleeves{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.sleeves{grid-template-columns:1fr}}
+.card{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:block;aspect-ratio:1/1.12;transition:transform .5s cubic-bezier(.2,.8,.2,1);border-radius:14px;padding:22px;overflow:visible;isolation:isolate}
+.card .bgc{position:absolute;inset:0;border-radius:14px;z-index:1;overflow:hidden;background:var(--c1);box-shadow:0 24px 50px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08)}
+.card .bgc::before{content:"";position:absolute;inset:0;background:var(--art)}
+.card .bgc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(10,5,20,.82))}
+.card .rec{position:absolute;z-index:0;width:84%;aspect-ratio:1;top:8%;left:8%;transform:translateY(-22%);transition:transform .8s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.card .rec svg{width:100%;height:100%;animation:spin 6s linear infinite;animation-play-state:paused}
+.card:hover .rec,.card:focus-visible .rec{transform:translateY(-50%)}
+.card:hover .rec svg,.card:focus-visible .rec svg{animation-play-state:running}
+
+.card .txt{position:absolute;z-index:2;left:22px;right:22px;bottom:20px}
+.card .side{font-family:var(--mono);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.card h3{font-family:var(--serif);font-size:30px;line-height:1.05;margin:6px 0 8px;font-weight:800;letter-spacing:-.4px}
+.card p{margin:0;font-size:14px;line-height:1.5;color:rgba(255,255,255,.82)}
+.card .num{position:absolute;z-index:2;top:16px;right:18px;font-family:var(--serif);font-style:italic;font-size:64px;line-height:1;color:rgba(255,255,255,.2);font-weight:300}
+.card .meter{position:absolute;z-index:2;top:20px;left:22px;font-family:var(--mono);font-size:11px;letter-spacing:1px;color:rgba(255,255,255,.8);background:rgba(0,0,0,.35);padding:3px 9px;border-radius:999px}
+.card:hover{transform:translateY(-4px)}
+.card:focus-visible .bgc{outline:3px solid var(--ink);outline-offset:4px}
+.rules{margin:10px 0 22px;padding:22px 24px;border-radius:22px;background:linear-gradient(120deg,rgba(255,122,147,.14),rgba(244,184,96,.08));border:1px solid rgba(255,122,147,.35)}
+.rules-h h3{font-family:var(--serif);font-size:28px;margin:4px 0 12px}
+.rules-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:980px){.rules-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.rules-g{grid-template-columns:minmax(0,1fr)}}
+.rules-g b{font-size:15px}.rules-g p{margin:4px 0 0;color:var(--ink2);font-size:14.5px;line-height:1.55}
+.home-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:10px 0 80px}
+@media (max-width:860px){.home-notes{grid-template-columns:1fr}}
+.hn{background:rgba(29,21,48,.7);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.hn b.k{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:4px}
+.hn p{margin:0;color:var(--ink2);font-size:15px}
+
+/* ---------- inner layout ---------- */
+.vhead{padding:46px 0 18px;position:relative}
+.vhead .side{font-family:var(--mono);font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--acc)}
+.vhead h1{font-family:var(--serif);font-size:clamp(36px,5.4vw,64px);line-height:1;margin:12px 0 12px;letter-spacing:-1px;font-weight:800}
+.vhead h1 em{font-style:italic;font-weight:300;color:var(--acc)}
+.vhead p{color:var(--ink2);max-width:760px;margin:0}
+.back{all:unset;cursor:pointer;font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink2);display:inline-flex;align-items:center;gap:8px;margin-bottom:18px}
+.back:hover{color:var(--acc)}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;padding-bottom:90px}
+@media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:16px 14px;border-radius:var(--r);background:rgba(23,15,38,.7);border:1px solid var(--line);scrollbar-width:thin}
+.toc h4{margin:0 0 8px;font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink3)}
+.toc a{display:block;text-decoration:none;color:var(--ink2);font-size:13.5px;line-height:1.35;padding:6px 8px;border-radius:8px;border-left:2px solid transparent}
+.toc a.u{font-family:var(--serif);font-weight:700;color:var(--ink);font-size:15px;margin-top:8px}
+.toc a:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+.toc a.cur{border-left-color:var(--acc);color:var(--acc);background:rgba(255,255,255,.04)}
+.toc a .dn{color:var(--teal);font-size:11px;margin-left:4px}
+@media (max-width:980px){.toc{position:relative;top:0;max-height:260px}}
+.content{min-width:0}
+
+/* ---------- typography inside ---------- */
+.content h2{font-family:var(--serif);font-size:clamp(28px,3.6vw,40px);line-height:1.08;margin:0 0 6px;letter-spacing:-.5px;font-weight:800}
+.content h3{font-family:var(--serif);font-size:23px;line-height:1.2;margin:30px 0 8px;font-weight:700;color:var(--ink)}
+.content h4{font-family:var(--sans);font-size:15px;letter-spacing:.5px;margin:20px 0 4px;color:var(--acc);text-transform:uppercase}
+.content p{margin:10px 0}
+.content ul,.content ol{padding-left:22px;margin:8px 0}
+.content li{margin:5px 0}
+.content strong,.content b{color:#fff6e6;font-weight:700}
+.unit-banner{margin:10px 0 30px;padding:28px 28px;border-radius:22px;position:relative;overflow:hidden;background:linear-gradient(120deg,rgba(107,47,214,.35),rgba(214,51,108,.22));border:1px solid rgba(255,255,255,.08)}
+.unit-banner .side{font-family:var(--mono);font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--ink2)}
+.unit-banner h2{margin:6px 0 4px;padding-right:110px}
+@media (max-width:600px){.unit-banner h2{padding-right:60px}.unit-banner{padding:22px 18px}}
+.unit-banner p{margin:0;color:var(--ink2)}
+.unit-banner svg{position:absolute;right:-60px;top:-60px;width:220px;opacity:.5;animation:spin 20s linear infinite}
+.lesson{position:relative;margin:0 0 44px;padding:30px 30px 24px;border-radius:24px;background:linear-gradient(180deg,rgba(36,26,59,.86),rgba(23,15,38,.86));border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+@media (max-width:600px){.lesson{padding:22px 16px 18px;border-radius:18px}}
+.lesson .track{font-family:var(--mono);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--acc);display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.lesson .track::before{content:"";width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,var(--acc) 0 18%,#120b1e 19% 30%,#2a1f40 31% 100%);box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.lesson .lede{font-size:18.5px;color:var(--ink2);font-family:var(--serif);font-style:italic;font-weight:400;margin:2px 0 14px}
+.box{border-radius:16px;padding:14px 18px;margin:16px 0;border:1px solid;position:relative}
+.box .bt{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin:0 0 4px;font-weight:700}
+.box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+.box.idea{background:rgba(244,184,96,.08);border-color:rgba(244,184,96,.35)}.box.idea .bt{color:var(--amber)}
+.box.eg{background:rgba(79,214,200,.07);border-color:rgba(79,214,200,.32)}.box.eg .bt{color:var(--teal)}
+.box.trap{background:rgba(255,122,147,.08);border-color:rgba(255,122,147,.35)}.box.trap .bt{color:var(--rose)}
+.box.key{background:rgba(185,162,255,.09);border-color:rgba(185,162,255,.35)}.box.key .bt{color:var(--lilac)}
+.box.exam{background:rgba(198,230,107,.07);border-color:rgba(198,230,107,.32)}.box.exam .bt{color:var(--lime)}
+.tw{overflow-x:auto;margin:14px 0;border-radius:14px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:420px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid rgba(58,45,87,.7);vertical-align:top}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);background:rgba(255,255,255,.03);font-weight:700}
+tr:last-child td{border-bottom:none}
+.katex{font-size:1.06em}
+.katex-display{margin:14px 0;padding:14px 10px;overflow-x:auto;overflow-y:hidden;border-radius:14px;background:rgba(255,255,255,.035);border:1px dashed rgba(185,162,255,.22)}
+.done-btn{all:unset;cursor:pointer;font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:9px 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);display:inline-flex;gap:8px;align-items:center;margin-top:10px}
+.done-btn:hover{border-color:var(--acc);color:var(--ink)}
+.done-btn.on{background:var(--teal);color:#0d1a1a;border-color:var(--teal);font-weight:700}
+.slot-h{font-family:var(--serif);font-size:22px;margin:30px 0 4px;display:flex;align-items:center;gap:10px}
+.slot-h::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ---------- problem cards ---------- */
+.prob{margin:18px 0 26px;border-radius:20px;border:1px solid var(--line);background:rgba(16,11,26,.55);overflow:hidden}
+.prob>header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 18px;background:linear-gradient(90deg,rgba(79,214,200,.14),rgba(79,214,200,0));border-bottom:1px solid var(--line)}
+.prob .pn{font-family:var(--serif);font-weight:800;font-size:19px}
+.prob .pt{font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal);border:1px solid rgba(79,214,200,.4);padding:2px 9px;border-radius:999px}
+.prob .q{padding:14px 18px 4px;font-size:16.5px}
+.prob .q::before{content:"Question";display:block;font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.prob .sol{padding:4px 18px 16px}
+.prob .sol>.sh{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin:12px 0 2px}
+.prob ol.steps{counter-reset:s;list-style:none;padding:0;margin:6px 0}
+.prob ol.steps>li{counter-increment:s;position:relative;padding:8px 0 8px 46px;border-bottom:1px dashed rgba(58,45,87,.7)}
+.prob ol.steps>li:last-child{border-bottom:none}
+.prob ol.steps>li::before{content:counter(s);position:absolute;left:0;top:9px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:800;font-size:15px;color:#1a1024;background:var(--amber)}
+.prob .why{display:block;color:var(--ink3);font-size:14.5px;font-style:italic;margin-top:2px}
+.prob .ans{margin:12px 0 0;padding:12px 16px;border-radius:14px;background:rgba(198,230,107,.1);border:1px solid rgba(198,230,107,.35)}
+.prob .ans::before{content:"Final answer";display:block;font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--lime)}
+.hide-sol .prob .sol{display:none}
+.reveal{all:unset;cursor:pointer;display:none;margin:0 18px 16px;font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:9px 14px;border-radius:999px;background:var(--teal);color:#0d1a1a;font-weight:700}
+.hide-sol .prob .reveal{display:inline-block}
+.hide-sol .prob.shown .sol{display:block}
+.hide-sol .prob.shown .reveal{display:none}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 18px}
+.pill{all:unset;cursor:pointer;font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:9px 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink2)}
+.pill.on,.pill:hover{border-color:var(--acc);color:var(--ink)}
+.pill.on{background:var(--acc);color:#1a1024;font-weight:700}
+
+/* ---------- sure-shot ---------- */
+.ss{margin:0 0 34px;padding:24px 26px;border-radius:22px;background:linear-gradient(180deg,rgba(255,122,147,.09),rgba(23,15,38,.8));border:1px solid rgba(255,122,147,.28)}
+@media (max-width:600px){.ss{padding:18px 16px}}
+.ss .tag{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--rose)}
+.ss h3{margin:6px 0 8px !important;font-size:24px !important}
+.ss .qq{font-size:16.5px;padding:12px 16px;border-left:3px solid var(--rose);background:rgba(255,255,255,.03);border-radius:0 12px 12px 0}
+.stars{color:var(--amber);letter-spacing:2px}
+.mcq-list li{margin:8px 0}
+
+/* ---------- formulas ---------- */
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:820px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.fc,.lesson,.prob,.ss{min-width:0}
+.fc{border-radius:18px;padding:16px 18px;background:rgba(29,21,48,.75);border:1px solid var(--line);border-top:3px solid var(--lilac)}
+.fc .ft{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--lilac)}
+.fc h4{font-family:var(--serif);text-transform:none;letter-spacing:0;font-size:19px;color:var(--ink);margin:4px 0 6px}
+.fc p{font-size:14.5px;color:var(--ink2);margin:6px 0}
+.fc .katex-display{background:rgba(185,162,255,.06)}
+.fsec{font-family:var(--serif);font-size:30px;margin:40px 0 14px;display:flex;align-items:center;gap:12px}
+.fsec::after{content:"";flex:1;height:1px;background:var(--line)}
+
+footer{position:relative;z-index:5;text-align:center;color:var(--ink3);font-size:13px;padding:30px 16px 60px;font-family:var(--mono);letter-spacing:1px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:45;all:unset;cursor:pointer}
+#totop{position:fixed;right:18px;bottom:18px;z-index:45;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);color:var(--ink);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s}
+#totop.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+</style>
+<style>.pyq-tools{position:sticky;top:70px;z-index:8;background:var(--panel);padding:12px;border:1px solid var(--line);border-radius:var(--r);display:flex;flex-wrap:wrap;gap:10px}.pyq-tools label{display:grid;gap:4px;font-size:12px;color:var(--ink3);flex:1 1 145px;min-width:0}.pyq-tools select,.pyq-tools input{width:100%;background:var(--bg2);color:var(--ink);border:1px solid var(--line);padding:8px;border-radius:8px;font:inherit}.pyq-source,.pyq-solution{margin:12px 0;color:var(--ink2)}.pyq-source summary,.pyq-solution summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:14px}.pyq-source img{display:block;width:100%;max-width:780px;border-radius:8px;margin-top:10px}.pyq-solution .sol{display:block!important;margin-top:12px}.pyq-card[hidden],.pyq-paper[hidden],.pyq-page[hidden]{display:none!important}.pyq-card .katex-display{overflow-x:auto}.pyq-card .steps li{overflow-wrap:anywhere}.pyq-card .q{white-space:normal}@media(max-width:760px){.pyq-tools{position:static}}</style><style>
+.cn-figure{margin:20px 0;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:rgba(16,11,26,.5);overflow:auto}.cn-figure svg{display:block;width:100%;min-width:420px;height:auto}.cn-figure figcaption{font-size:13px;color:var(--ink3);margin-top:8px}.cn-figure pre{margin:0;font:500 13px/1.6 var(--mono);white-space:pre;overflow-x:auto;color:var(--teal)}.cn-math{font-family:Cambria Math,STIX Two Math,Georgia,serif;font-size:1.23em;text-align:center;margin:15px 0;padding:14px 10px;overflow-x:auto;white-space:nowrap;border-radius:14px;background:rgba(185,162,255,.07);border:1px dashed rgba(185,162,255,.27);color:var(--ink);line-height:1.5}.cn-math sub,.cn-math sup{font-size:.7em}.frac{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;margin:0 .16em;line-height:1.25;min-width:1em}.frac>span:first-child{border-bottom:1.4px solid currentColor;padding:0 .23em .15em}.frac>span:last-child{padding:.12em .23em 0}.mathword{font-style:normal;font-size:.86em}.content pre:not(.cn-figure pre){overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--teal);background:var(--bg);font:500 14px/1.55 var(--mono)}.content code{font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere}.content h3{margin-top:34px}.content h4{font-size:16px;text-transform:none;letter-spacing:0}.content [id]{scroll-margin-top:85px}.lesson-links{display:flex;gap:18px;flex-wrap:wrap;padding-top:15px;border-top:1px solid var(--line);font-size:14px}.lesson-links a{color:var(--acc)}.content .box p{margin:8px 0}.content .lesson p{max-width:100%}.content .tw th{color:var(--ink2)}.content .fc{overflow:hidden}.content .fc .cn-math{font-size:1.04em}.cn-figure.ascii{padding:14px}.content .prob .q::before{content:"Scenario"}.content .prob .sol .sh{margin-top:0}.content .prob .q p{font-size:14px}.eq-track span{white-space:nowrap}.content a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}@media(max-width:600px){.cn-math{font-size:1.03em}.cn-figure{padding:8px}.cn-figure svg{min-width:510px}.cn-figure pre{font-size:12px}}
+</style><style>
+/* Wider theory reading layout — original record design retained */
+#v-learn .wrap{max-width:1540px;padding-inline:28px}
+#v-learn .layout{grid-template-columns:270px minmax(0,1fr);gap:30px}
+#v-learn .lesson{padding:32px 36px 27px}
+#v-learn .toc{padding:16px 14px}
+#v-learn .content{font-size:17px;line-height:1.68}
+#v-learn .content h3{margin-top:30px;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid rgba(185,162,255,.13)}
+#v-learn .lesson > p:not(.lesson-links){margin:11px 0 14px}
+#v-learn .lesson > p:not(.lesson-links),#v-learn .study-points,#v-learn .lesson > ul:not(.study-points),#v-learn .lesson > ol{max-width:110ch}
+#v-learn .study-points{padding-left:22px;margin:10px 0 18px;list-style:disc}
+#v-learn .study-points > li{padding-left:5px;margin:0 0 12px;line-height:1.68}
+#v-learn .study-points > li:last-child{margin-bottom:0}
+#v-learn .study-points > li::marker{color:var(--amber);font-size:.88em}
+#v-learn .lesson strong,#v-learn .lesson b{color:#a9e5d7;font-weight:750}
+#v-learn .lesson .term-highlight{color:#a9e5d7;background:rgba(79,214,200,.085);border-radius:3px;padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#v-learn .cn-figure svg{max-width:940px;margin-inline:auto}
+#v-learn .cn-figure figcaption{text-align:center}
+#v-learn .lesson .box strong{color:#d6c8ff}
+body:has(#v-learn.on) .vinyl.left{left:-345px;opacity:.42}
+body:has(#v-learn.on) .vinyl.right{right:-345px;opacity:.42}
+body:has(#v-learn.on) .tonearm{opacity:.25;right:5px}
+body:has(#v-learn.on) .grain{animation:none;opacity:.028}
+body:has(#v-learn.on) .glyphs span{opacity:.025}
+@media(max-width:980px){
+ #v-learn .wrap{padding-inline:24px}
+ #v-learn .layout{grid-template-columns:minmax(0,1fr);gap:22px}
+ #v-learn .lesson{padding:26px}
+}
+@media(max-width:600px){
+ #v-learn .wrap{padding-inline:14px}
+ #v-learn .lesson{padding:20px 15px}
+ #v-learn .content{font-size:16px}
+ #v-learn .study-points{padding-left:18px}
+ #v-learn .study-points > li{padding-left:2px;margin-bottom:10px}
+}
+</style><style>#v-learn .lesson .cn-figure.ascii pre{font-size:14px;line-height:1.65;width:max-content;max-width:none;margin-inline:auto}#v-learn .lesson pre code{color:var(--ink);font-family:var(--mono)}#v-learn .lesson .cn-figure{scrollbar-width:thin}.cn-math .frac .frac{font-size:.9em}#v-learn .lesson .tw table td:first-child{font-weight:600}#v-practice .prob .q>p:first-child{font-size:16.5px;color:var(--ink)}#v-practice .prob .q pre{white-space:pre;overflow:auto}@media(max-width:600px){#v-learn .lesson .cn-figure.ascii pre{font-size:12px}}</style><style>#v-learn .lesson .cn-figure.ascii pre{font-size:14px;line-height:1.65;width:max-content;max-width:none;margin-inline:auto}#v-learn .lesson pre code{color:var(--ink);font-family:var(--mono)}#v-learn .lesson .cn-figure{scrollbar-width:thin}.cn-math .frac .frac{font-size:.9em}#v-learn .lesson .tw table td:first-child{font-weight:600}#v-practice .prob .q>p:first-child{font-size:16.5px;color:var(--ink)}#v-practice .prob .q pre{white-space:pre;overflow:auto}@media(max-width:600px){#v-learn .lesson .cn-figure.ascii pre{font-size:12px}}</style><style>
+.num-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:20px 0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px}.num-tools label{flex:1 1 180px;min-width:0;color:var(--ink2);font-size:13px;font-weight:700;display:grid;gap:4px}.num-tools input,.num-tools select{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px;width:100%;font:inherit}.num-tools input:focus,.num-tools select:focus{outline:2px solid var(--teal)}#cn-num-count{font-size:13px;color:var(--ink2);padding:8px}.num-source{font-size:12.5px;color:var(--ink3);margin:5px 0 9px}.cn-num .q>p:nth-child(2){font-size:17px;line-height:1.65}.cn-num .steps li{line-height:1.7;overflow-wrap:anywhere}.cn-num .frac{margin:0 3px;vertical-align:middle}.num-diagram{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--bg2);border-radius:13px;padding:16px;margin:16px 0}.num-node{padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--teal);font-size:14px;max-width:100%;text-align:center}.num-arrow{color:var(--amber)}.num-diagram figcaption{flex:0 0 100%;color:var(--ink3);font-size:12px;text-align:center}.num-cat{margin-top:34px;padding:20px}.num-cat h2{font-size:28px}.num-key summary{cursor:pointer;color:var(--teal);padding:12px 0}.num-group[hidden],.cn-num[hidden]{display:none!important}.num-index{margin-bottom:30px}.cn-num .ans{font-weight:600}.cn-num .q .lesson-links{font-size:13px}.cn-num .steps li::marker{color:var(--amber)}@media(max-width:600px){.num-tools label{flex-basis:100%}.num-node{font-size:12px}.num-arrow{font-size:12px}}
+</style><style>
+.bank-unit[hidden]{display:none!important}.cn-num .q{padding:18px 24px 10px}.cn-num .q::before{display:none}.source-line{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;color:var(--ink3);font-size:12px;margin-bottom:14px}.source-kind{font-weight:700;letter-spacing:.4px;color:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:2px 8px}.source-direct{color:var(--teal);border-color:rgba(79,214,200,.35);background:rgba(79,214,200,.07)}.question-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}.given-box,.find-box{border:1px solid var(--line);border-radius:12px;padding:12px 15px;background:rgba(255,255,255,.025);min-width:0}.find-box{border-color:rgba(244,184,96,.35);background:rgba(244,184,96,.035)}.question-label{text-transform:uppercase;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:2px;color:var(--teal);margin-bottom:7px}.find-box .question-label{color:var(--amber)}.given-grid{display:grid;grid-template-columns:1fr;gap:0}.given-item{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid rgba(155,143,184,.14);padding:6px 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}.given-item:last-child{border:0}.given-item span{color:var(--ink2);flex:1 1 140px}.given-item strong{font-variant-numeric:tabular-nums;color:#d5f3e9;text-align:right;font-weight:700;max-width:100%}.given-note{color:var(--ink2)}.find-box ol{margin:0;padding-left:22px}.find-box li{padding:4px 0;font-size:15.5px;line-height:1.5}.find-box li::marker{color:var(--amber);font-weight:700}.full-wording{font-size:13px;color:var(--ink3);margin:12px 0}.full-wording summary{cursor:pointer;color:var(--ink2)}.full-wording p{font-size:15px;color:var(--ink2)}.cn-num .sol{padding:8px 24px 24px}.cn-num .steps li{padding-top:12px;padding-bottom:12px;line-height:1.65}.num-trace td{font-variant-numeric:tabular-nums}.num-arithmetic{font-family:var(--mono);font-size:clamp(12px,1.2vw,16px);white-space:pre;overflow-x:auto;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--ink)}.cn-num .ans{margin-top:20px}.num-tools{margin:16px 0}.num-tools label{flex:1 1 138px}.cn-num .lesson-links{overflow-wrap:anywhere}.num-tools #cn-num-count{font-variant-numeric:tabular-nums}@media(max-width:800px){.question-grid{grid-template-columns:1fr}.cn-num .q,.cn-num .sol{padding-left:14px;padding-right:14px}.given-item strong{text-align:left}.given-item span{flex:1 1 auto}}
+</style><style>
+.toc a[hidden],.num-key tr[hidden],#cn-num-empty[hidden]{display:none!important}
+#v-practice .num-key summary::after{content:" · current filters apply";font-size:12px;color:var(--ink3);font-weight:400}
+</style><style>
+.cn-num[data-unit="3"] .given-item{align-items:start;gap:12px}.cn-num[data-unit="3"] .given-item strong{max-width:65%;text-align:right;overflow-wrap:anywhere}.cn-num[data-unit="3"] .given-item span{min-width:0;overflow-wrap:anywhere}.cn-num[data-unit="3"] .num-trace td{overflow-wrap:anywhere}.cn-num[data-unit="3"] .lesson-links{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px}.cn-num[data-unit="3"] .num-trace{margin:14px 0}.cn-num[data-unit="3"] .question-grid{align-items:start}
+@media(max-width:600px){.cn-num[data-unit="3"] .given-item strong{max-width:66%}.cn-num[data-unit="3"] .num-trace table{font-size:13px}.cn-num[data-unit="3"] .num-diagram{padding:10px}}
+</style><style>
+.u4-topology{margin:16px 0;text-align:center}.u4-topology svg{width:100%;max-width:660px;height:auto;background:rgba(16,11,26,.8);border:1px solid var(--line);border-radius:14px}.u4-topology figcaption{font-size:13px;color:var(--ink3)}.cn-num[data-unit="4"] .given-item{align-items:start;gap:12px}.cn-num[data-unit="4"] .given-item strong{max-width:65%;text-align:right;overflow-wrap:anywhere}.cn-num[data-unit="4"] .given-item span{min-width:0;overflow-wrap:anywhere}.cn-num[data-unit="4"] .num-trace td{overflow-wrap:anywhere}.cn-num[data-unit="4"] .lesson-links{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px}.cn-num[data-unit="4"] .num-trace{margin:14px 0}.cn-num[data-unit="4"] .question-grid{align-items:start}
+@media(max-width:600px){.cn-num[data-unit="4"] .given-item strong{max-width:66%}.cn-num[data-unit="4"] .num-trace table{font-size:13px}.cn-num[data-unit="4"] .num-diagram{padding:10px}}
+</style></head>
+<body class="home">
+<div aria-hidden="true" class="amb"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="glyphs" id="glyphs"></div></div>
+<div aria-hidden="true" class="vig"></div>
+<div aria-hidden="true" class="grain"></div>
+<!-- side vinyls -->
+<div aria-hidden="true" class="vinyl left"><div class="sleeve"></div><div class="disc"><svg viewbox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><defs><radialgradient cx="50%" cy="50%" id="ga" r="50%"><stop offset="0" stop-color="#1c1528"></stop><stop offset=".7" stop-color="#0d0914"></stop><stop offset="1" stop-color="#050307"></stop></radialgradient><lineargradient id="sa" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,0)"></stop><stop offset=".45" stop-color="rgba(255,255,255,.13)"></stop><stop offset=".55" stop-color="rgba(255,255,255,0)"></stop></lineargradient><path d="M200,200 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" id="pa"></path></defs><circle cx="200" cy="200" fill="url(#ga)" r="198"></circle><circle cx="200" cy="200" fill="none" r="70" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="75" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="80" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="85" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="90" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="95" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="100" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="105" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="110" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="115" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="120" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="125" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="130" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="135" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="140" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="145" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="150" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="155" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="160" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="165" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="170" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="175" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="180" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="185" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="190" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="195" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="url(#sa)" r="198"></circle><circle cx="200" cy="200" fill="none" r="197" stroke="#f4b860" stroke-opacity=".55" stroke-width="3"></circle><circle cx="200" cy="200" fill="none" r="150" stroke="#f4b860" stroke-opacity=".18" stroke-width="2"></circle><circle cx="200" cy="200" fill="#f4b860" r="64"></circle><circle cx="200" cy="200" fill="none" r="64" stroke="rgba(0,0,0,.25)" stroke-width="6"></circle><text fill="#1a1024" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" letter-spacing="3"><textpath href="#pa">UNIT 1 · COMPUTER NETWORKS · </textpath></text><circle cx="200" cy="200" fill="#0d0914" r="7"></circle></svg></div></div>
+<div aria-hidden="true" class="vinyl right"><div class="sleeve"></div><div class="disc"><svg viewbox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><defs><radialgradient cx="50%" cy="50%" id="gb" r="50%"><stop offset="0" stop-color="#1c1528"></stop><stop offset=".7" stop-color="#0d0914"></stop><stop offset="1" stop-color="#050307"></stop></radialgradient><lineargradient id="sb" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,0)"></stop><stop offset=".45" stop-color="rgba(255,255,255,.13)"></stop><stop offset=".55" stop-color="rgba(255,255,255,0)"></stop></lineargradient><path d="M200,200 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" id="pb"></path></defs><circle cx="200" cy="200" fill="url(#gb)" r="198"></circle><circle cx="200" cy="200" fill="none" r="70" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="75" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="80" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="85" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="90" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="95" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="100" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="105" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="110" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="115" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="120" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="125" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="130" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="135" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="140" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="145" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="150" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="155" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="160" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="165" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="170" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="175" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="180" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="185" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="190" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="195" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="url(#sb)" r="198"></circle><circle cx="200" cy="200" fill="none" r="197" stroke="#ff7a93" stroke-opacity=".55" stroke-width="3"></circle><circle cx="200" cy="200" fill="none" r="150" stroke="#ff7a93" stroke-opacity=".18" stroke-width="2"></circle><circle cx="200" cy="200" fill="#ff7a93" r="64"></circle><circle cx="200" cy="200" fill="none" r="64" stroke="rgba(0,0,0,.25)" stroke-width="6"></circle><text fill="#1a1024" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" letter-spacing="3"><textpath href="#pb">INTERNET · HTTP · TLS · </textpath></text><circle cx="200" cy="200" fill="#0d0914" r="7"></circle></svg></div></div>
+<svg aria-hidden="true" class="tonearm" viewbox="0 0 150 300"><defs><lineargradient id="arm" x1="0" x2="1"><stop offset="0" stop-color="#d9d2e6"></stop><stop offset="1" stop-color="#8a80a0"></stop></lineargradient></defs><circle cx="120" cy="22" fill="#2a2140" r="18" stroke="#7d7096" stroke-width="2"></circle><circle cx="120" cy="22" fill="url(#arm)" r="7"></circle><path d="M120 22 L104 210 L70 262" fill="none" stroke="url(#arm)" stroke-linecap="round" stroke-width="5"></path><rect fill="#3a2d57" height="20" rx="4" stroke="#b9a2ff" stroke-width="1.5" transform="rotate(32 67 262)" width="30" x="52" y="252"></rect></svg>
+<header class="bar">
+<div aria-label="Back to home" class="brand" id="brand" role="button" tabindex="0">
+<svg class="mini" viewbox="0 0 40 40"><circle cx="20" cy="20" fill="#120b1e" r="19" stroke="#3a2d57"></circle><circle cx="20" cy="20" fill="none" r="14" stroke="#2c2244" stroke-width="1"></circle><circle cx="20" cy="20" fill="none" r="10" stroke="#2c2244" stroke-width="1"></circle><circle cx="20" cy="20" fill="#f4b860" r="6"></circle><circle cx="20" cy="20" fill="#120b1e" r="1.6"></circle></svg>
+<div><span class="t">CN</span><small>Units 1–4 · U1–4 numericals</small></div>
+</div>
+<div class="sp"></div>
+<nav aria-label="Tabs" class="tabs">
+<button data-go="learn">1 · Learn</button>
+<button data-go="practice">2 · Numericals</button>
+<button data-go="sure">3 · Revision</button>
+<button data-go="formulas">4 · Formulas</button><button data-go="pyqs">5 · PYQs</button>
+</nav>
+<div class="prog" id="prog"></div>
+</header>
+<main>
+<!-- ================= HOME ================= -->
+<section class="view on" data-acc="amber" id="v-home">
+<div class="wrap">
+<div class="hero">
+<div class="kick">Computer Networks · UE25CS243A · Units 1–4</div>
+<h1>From <em>Bits</em><br/>to the <em>Web</em></h1>
+<p>Learn all four syllabus units from first principles. Explore 70 lessons, 157 worked illustrations, 302 dedicated Unit 1–4 numericals, revision notes and paper-style formulas. PYQs remain reserved.</p>
+<div aria-hidden="true" class="eq-marquee"><div class="eq-track" id="marq"></div></div>
+</div>
+<div class="sleeves">
+<button class="card" data-go="learn" style="--c1:#2a1450;--art:radial-gradient(circle at 80% 15%,rgba(244,184,96,.55),transparent 45%),repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 14px),linear-gradient(160deg,#5b2aa8,#20103d)">
+<div class="rec"><svg viewbox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><defs><radialgradient cx="50%" cy="50%" id="gamber" r="50%"><stop offset="0" stop-color="#1c1528"></stop><stop offset=".7" stop-color="#0d0914"></stop><stop offset="1" stop-color="#050307"></stop></radialgradient><lineargradient id="samber" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,0)"></stop><stop offset=".45" stop-color="rgba(255,255,255,.13)"></stop><stop offset=".55" stop-color="rgba(255,255,255,0)"></stop></lineargradient><path d="M200,200 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" id="pamber"></path></defs><circle cx="200" cy="200" fill="url(#gamber)" r="198"></circle><circle cx="200" cy="200" fill="none" r="70" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="75" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="80" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="85" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="90" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="95" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="100" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="105" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="110" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="115" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="120" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="125" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="130" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="135" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="140" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="145" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="150" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="155" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="160" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="165" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="170" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="175" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="180" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="185" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="190" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="195" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="url(#samber)" r="198"></circle><circle cx="200" cy="200" fill="none" r="197" stroke="#f4b860" stroke-opacity=".55" stroke-width="3"></circle><circle cx="200" cy="200" fill="none" r="150" stroke="#f4b860" stroke-opacity=".18" stroke-width="2"></circle><circle cx="200" cy="200" fill="#f4b860" r="64"></circle><circle cx="200" cy="200" fill="none" r="64" stroke="rgba(0,0,0,.25)" stroke-width="6"></circle><text fill="#1a1024" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" letter-spacing="3"><textpath href="#pamber">SIDE A · CN · </textpath></text><circle cx="200" cy="200" fill="#0d0914" r="7"></circle></svg></div><div class="bgc"></div>
+<span class="meter" id="m-learn">0 / 70 lessons</span><span class="num">01</span>
+<div class="txt"><div class="side">Side A</div><h3>Learn from scratch</h3><p>All four CN syllabus units taught in sequence.</p></div>
+</button>
+<button class="card" data-go="practice" style="--c1:#0f3a3a;--art:radial-gradient(circle at 20% 20%,rgba(79,214,200,.55),transparent 45%),repeating-radial-gradient(circle at 70% 80%,rgba(255,255,255,.05) 0 2px,transparent 2px 16px),linear-gradient(200deg,#13605a,#0b1f2a)">
+<div class="rec"><svg viewbox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><defs><radialgradient cx="50%" cy="50%" id="gteal" r="50%"><stop offset="0" stop-color="#1c1528"></stop><stop offset=".7" stop-color="#0d0914"></stop><stop offset="1" stop-color="#050307"></stop></radialgradient><lineargradient id="steal" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,0)"></stop><stop offset=".45" stop-color="rgba(255,255,255,.13)"></stop><stop offset=".55" stop-color="rgba(255,255,255,0)"></stop></lineargradient><path d="M200,200 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" id="pteal"></path></defs><circle cx="200" cy="200" fill="url(#gteal)" r="198"></circle><circle cx="200" cy="200" fill="none" r="70" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="75" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="80" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="85" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="90" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="95" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="100" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="105" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="110" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="115" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="120" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="125" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="130" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="135" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="140" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="145" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="150" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="155" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="160" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="165" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="170" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="175" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="180" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="185" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="190" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="195" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="url(#steal)" r="198"></circle><circle cx="200" cy="200" fill="none" r="197" stroke="#4fd6c8" stroke-opacity=".55" stroke-width="3"></circle><circle cx="200" cy="200" fill="none" r="150" stroke="#4fd6c8" stroke-opacity=".18" stroke-width="2"></circle><circle cx="200" cy="200" fill="#4fd6c8" r="64"></circle><circle cx="200" cy="200" fill="none" r="64" stroke="rgba(0,0,0,.25)" stroke-width="6"></circle><text fill="#1a1024" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" letter-spacing="3"><textpath href="#pteal">SIDE B · CN · </textpath></text><circle cx="200" cy="200" fill="#0d0914" r="7"></circle></svg></div><div class="bgc"></div>
+<span class="meter">302 dedicated numericals</span><span class="num">02</span>
+<div class="txt"><div class="side">Side B</div><h3>Numerical problem bank</h3><p>Standalone Unit 1–4 problems with source, topic and difficulty filters. Lesson illustrations remain in Learn.</p></div>
+</button>
+<button class="card" data-go="sure" style="--c1:#4a1028;--art:radial-gradient(circle at 75% 25%,rgba(255,122,147,.6),transparent 45%),repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 12px),linear-gradient(170deg,#9b2350,#2a0b1e)">
+<div class="rec"><svg viewbox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><defs><radialgradient cx="50%" cy="50%" id="grose" r="50%"><stop offset="0" stop-color="#1c1528"></stop><stop offset=".7" stop-color="#0d0914"></stop><stop offset="1" stop-color="#050307"></stop></radialgradient><lineargradient id="srose" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,0)"></stop><stop offset=".45" stop-color="rgba(255,255,255,.13)"></stop><stop offset=".55" stop-color="rgba(255,255,255,0)"></stop></lineargradient><path d="M200,200 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" id="prose"></path></defs><circle cx="200" cy="200" fill="url(#grose)" r="198"></circle><circle cx="200" cy="200" fill="none" r="70" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="75" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="80" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="85" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="90" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="95" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="100" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="105" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="110" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="115" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="120" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="125" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="130" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="135" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="140" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="145" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="150" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="155" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="160" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="165" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="170" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="175" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="180" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="185" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="190" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="195" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="url(#srose)" r="198"></circle><circle cx="200" cy="200" fill="none" r="197" stroke="#ff7a93" stroke-opacity=".55" stroke-width="3"></circle><circle cx="200" cy="200" fill="none" r="150" stroke="#ff7a93" stroke-opacity=".18" stroke-width="2"></circle><circle cx="200" cy="200" fill="#ff7a93" r="64"></circle><circle cx="200" cy="200" fill="none" r="64" stroke="rgba(0,0,0,.25)" stroke-width="6"></circle><text fill="#1a1024" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" letter-spacing="3"><textpath href="#prose">BONUS · CN · </textpath></text><circle cx="200" cy="200" fill="#0d0914" r="7"></circle></svg></div><div class="bgc"></div>
+<span class="meter">70 revision sections</span><span class="num">03</span>
+<div class="txt"><div class="side">Bonus track</div><h3>Theory revision</h3><p>Definitions, comparisons, protocol rules and exam traps.</p></div>
+</button>
+<button class="card" data-go="formulas" style="--c1:#26184a;--art:radial-gradient(circle at 30% 75%,rgba(185,162,255,.55),transparent 45%),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 18px),linear-gradient(190deg,#4b3591,#150d2b)">
+<div class="rec"><svg viewbox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><defs><radialgradient cx="50%" cy="50%" id="glilac" r="50%"><stop offset="0" stop-color="#1c1528"></stop><stop offset=".7" stop-color="#0d0914"></stop><stop offset="1" stop-color="#050307"></stop></radialgradient><lineargradient id="slilac" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,0)"></stop><stop offset=".45" stop-color="rgba(255,255,255,.13)"></stop><stop offset=".55" stop-color="rgba(255,255,255,0)"></stop></lineargradient><path d="M200,200 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" id="plilac"></path></defs><circle cx="200" cy="200" fill="url(#glilac)" r="198"></circle><circle cx="200" cy="200" fill="none" r="70" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="75" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="80" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="85" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="90" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="95" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="100" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="105" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="110" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="115" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="120" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="125" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="130" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="135" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="140" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="145" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="150" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="155" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="160" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="165" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="170" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="175" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="180" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="185" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="190" stroke="rgba(255,255,255,0.06)" stroke-width="1"></circle><circle cx="200" cy="200" fill="none" r="195" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle><circle cx="200" cy="200" fill="url(#slilac)" r="198"></circle><circle cx="200" cy="200" fill="none" r="197" stroke="#b9a2ff" stroke-opacity=".55" stroke-width="3"></circle><circle cx="200" cy="200" fill="none" r="150" stroke="#b9a2ff" stroke-opacity=".18" stroke-width="2"></circle><circle cx="200" cy="200" fill="#b9a2ff" r="64"></circle><circle cx="200" cy="200" fill="none" r="64" stroke="rgba(0,0,0,.25)" stroke-width="6"></circle><text fill="#1a1024" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" letter-spacing="3"><textpath href="#plilac">LINER NOTES · CN · </textpath></text><circle cx="200" cy="200" fill="#0d0914" r="7"></circle></svg></div><div class="bgc"></div>
+<span class="meter">315 formula cards</span><span class="num">04</span>
+<div class="txt"><div class="side">Liner notes</div><h3>Formula sheet</h3><p>Offline formulas with assumptions and links to theory.</p></div>
+</button>
+</div>
+<div class="rules"><div class="rules-h"><span class="kick" style="color:var(--rose)">Edition scope · Units 1–4</span><h3>Study in this order</h3></div><div class="rules-g"><div><b>1 · Learn</b><p>Read the lessons in sequence. Understand the reason for each mechanism before memorizing it.</p></div><div><b>2 · Examples</b><p>Trace the numbers and units. Hide the solutions to test yourself.</p></div><div><b>3 · Revision</b><p>Recall the definitions and compare mechanisms without reading the full lesson.</p></div><div><b>4 · Formulas</b><p>Check each formula's assumptions before substituting values.</p></div></div></div>
+<div class="home-notes"><div class="hn"><b class="k">Source basis</b><p>CN course notes and lecture slides (UE25CS243A), Kurose &amp; Ross, Computer Networking: A Top-Down Approach, 8th ed., relevant chapters on Internet, applications, transport, network, link and wireless networks. Supplementary examples and source clarifications are labeled in lessons.</p></div><div class="hn"><b class="k">Scope of this edition</b><p>Units 1–4 theory, revision and formulas; 302 dedicated Unit 1–4 numerical problems with complete solutions. PYQs remain reserved. No MCQs.</p></div><div class="hn"><b class="k">Navigation</b><p>Press 1–5 to switch tabs and H for home. Lesson completion is saved on this device. All content works offline.</p></div></div>
+</div>
+</section>
+<!-- ================= TAB 1 ================= -->
+<section class="view" data-acc="amber" id="v-learn">
+<div class="wrap">
+<div class="vhead"><button class="back" data-go="home">← All records</button><div class="side">Side A · Tab 1</div><h1>Learn it <em>from scratch</em></h1><p>The theory follows the syllabus in order. Each lesson develops the concepts from first principles, then uses diagrams, comparisons and worked examples. Short sentences do not mean short explanations.</p></div><div class="toolbar"><button class="pill" data-jump="learn:CN1">Unit 1 · Internet &amp; HTTP</button><button class="pill" data-jump="learn:CN2">Unit 2 · DNS &amp; Transport</button><button class="pill" data-jump="learn:CN3">Unit 3 · Congestion &amp; Network</button><button class="pill" data-jump="learn:CN4">Unit 4 · Link, Physical &amp; WLAN</button></div>
+<div class="layout"><nav aria-label="Lessons" class="toc"></nav><div class="content"><div class="unit-banner" data-label="Unit 1 · Internet &amp; application layer" data-toc="u" id="CN1"><div class="side">Unit 1 · 15 lessons</div><h2>Computer Networks and the Internet</h2><p>Network foundations, access and core, performance, layers, application principles, HTTP, TLS, cookies and caching.</p></div><div class="box idea"><p class="bt">Sources and coverage</p><p>Based on the supplied Unit 1 syllabus, <b>UE25CS243A Merged Notes</b> Unit 1 Parts 1 and 2, corresponding <b>Merged Slides</b>, and Kurose &amp; Ross, <i>Computer Networking: A Top-Down Approach</i>, 8th edition, §§1.1–1.5 and 2.1–2.2. The TLS 1.3 lesson follows the course materials with clarifications of protocol exceptions. Examples are illustrative, not labeled as official PYQs. The textbook’s unrelated sections are excluded; extra details support the listed headings.</p></div><section class="lesson" data-label="U1.1 · Computer networks and the Internet" data-toc="s" id="CN1L01"><div class="track">Unit 1 · Lesson 01</div><h2>Computer networks and the Internet</h2><p>A network exists because one device cannot perform every task alone. A browser needs information stored on another computer. A person wants to send a message to a remote person. A program needs to use a remote database. The network makes these operations possible by transferring information between devices.</p>
+<h3>What is a computer network?</h3>
+<ul class="study-points"><li>A <strong>computer network</strong> is a collection of interconnected devices that exchange information and share resources. A device can be a laptop, a server, a phone, a sensor or a router. A <strong class="term-highlight">communication link</strong> carries signals between devices. A <strong class="term-highlight">protocol</strong> defines how devices use the link.</li><li>A network can be small. Two laptops connected by Ethernet form a network. A university network connects thousands of devices. The Internet connects many independent networks. The word Internet refers to this global interconnected system. It does not refer only to the World Wide Web. The Web is an application that uses the Internet.</li></ul>
+<h3>The nuts-and-bolts description</h3>
+<p>This description answers the question: what components make up the Internet?</p>
+<ul class="study-points"><li><strong>End systems (hosts)</strong> are devices at the edge of the network. They run network applications. A client is usually a host that requests a service. A server is usually a host that provides a service. These roles describe a particular interaction, not the hardware itself. One machine can run both client and server processes. Servers often operate in data centers, where many servers share high-capacity network infrastructure.</li><li><strong>Communication links</strong> connect devices. A link carries bits using electrical signals, light or electromagnetic waves. Its <strong class="term-highlight">transmission rate</strong>, usually called <strong class="term-highlight">link capacity</strong> or bandwidth in this course, measures how many bits it can place on the link per second. </li><li>A 100 Mbps link can ideally transmit 100 million bits per second. This does not mean each bit travels faster than a bit on a 10 Mbps link. The speed of propagation depends primarily on the medium.</li><li><strong>Packet switches</strong> connect links. Routers forward network-layer packets. Ethernet switches forward link-layer frames. The sender divides data into packets, adds control information and transmits them. Each packet travels through intermediate devices until it reaches the destination. A route is a sequence of links and routers that a packet traverses. Different packets can take different routes.</li></ul>
+<figure class="cn-figure"><svg aria-label="The Internet as connected components" role="img" viewbox="0 0 760 254"><defs><marker id="arrow-F0" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F0)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F0)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F0)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M656.0 86 L656.0 128" fill="none" marker-end="url(#arrow-F0)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M576.0 168 L557.0 168" fill="none" marker-end="url(#arrow-F0)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M392.0 168 L373.0 168" fill="none" marker-end="url(#arrow-F0)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="52"><tspan dy="0" x="104.0">Laptop</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="52"><tspan dy="0" x="288.0">Access point</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="52"><tspan dy="0" x="472.0">Home router</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="52"><tspan dy="0" x="656.0">Access ISP</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="168"><tspan dy="0" x="656.0">Core routers</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="168"><tspan dy="0" x="472.0">Data center</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="168"><tspan dy="0" x="288.0">Web server</tspan></text></svg><figcaption>The Internet as connected components</figcaption></figure>
+<p>In the diagram, the laptop and server are <strong class="term-highlight">end systems</strong>. The <strong class="term-highlight">access point</strong> and routers move information towards the destination. The links carry signals. The access ISP connects the home network to other networks. The application on the laptop does not need to know how every router operates.</p>
+<h3>Internet service description</h3>
+<ul class="study-points"><li>The service description answers a different question: what can an application do with the Internet? The Internet provides an infrastructure for distributed applications. A <strong class="term-highlight">distributed application</strong> has components that run on different <strong class="term-highlight">end systems</strong>. Examples include Web browsing, electronic mail, online games, video conferencing and file sharing.</li><li>An application uses an interface to request services from the network. This is similar to a postal service. A sender provides a letter and an address. The postal service selects the route. The sender does not direct every vehicle. </li><li>In a network, a <strong>socket</strong> is the interface through which an application exchanges data with the <strong class="term-highlight">transport layer</strong>. The application selects a service such as <strong class="term-highlight">TCP</strong> or UDP. The network stack handles the lower-layer operations. The socket interface does not itself guarantee delivery; the selected protocol determines the available service.</li></ul>
+<h3>What is a protocol?</h3>
+<ul class="study-points"><li>Two entities must agree on the meaning of a message before they can communicate. They must also agree on when to send a message and what to do when a message arrives or does not arrive.</li><li>A <strong>protocol</strong> defines the format and order of messages exchanged between communicating entities, and the actions taken when a message is transmitted, received, or another specified event occurs. The format specifies the fields and their interpretation. The order specifies the expected sequence. The action specifies the response or state change.</li></ul>
+<figure class="cn-figure"><svg aria-label="Human and network protocol analogy" role="img" viewbox="0 0 760 364"><defs><marker id="ar-S0" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Person A</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="349"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Person B</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="349"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">Hello</text><line marker-end="url(#ar-S0)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">Hello</text><line marker-end="url(#ar-S0)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">What time is it?</text><line marker-end="url(#ar-S0)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">It is 10:30.</text><line marker-end="url(#ar-S0)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line></svg><figcaption>Human and network protocol analogy · time flows down</figcaption></figure>
+<figure class="cn-figure"><svg aria-label="A network protocol exchange (conceptual)" role="img" viewbox="0 0 760 364"><defs><marker id="ar-S1" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Browser</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="349"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Web server</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="349"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">Connection establishment request</text><line marker-end="url(#ar-S1)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">Connection response</text><line marker-end="url(#ar-S1)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">HTTP request for /index.html</text><line marker-end="url(#ar-S1)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">HTTP response with document</text><line marker-end="url(#ar-S1)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line></svg><figcaption>A network protocol exchange (conceptual) · time flows down</figcaption></figure>
+<ul class="study-points"><li>The browser cannot interpret a response if it does not follow the agreed <strong class="term-highlight">HTTP</strong> format. The server must also handle invalid requests. Protocols define these rules. <strong class="term-highlight">TCP</strong>, IP, HTTP, Ethernet and Wi-Fi are different protocols. Each has a specific responsibility.</li><li>The Internet Engineering Task Force (<strong>IETF</strong>) develops many Internet standards. A Request for Comments (<strong>RFC</strong>) is a numbered document that describes a <strong class="term-highlight">protocol</strong>, a standard or another Internet-related specification. Not every <strong class="term-highlight">RFC</strong> is an Internet standard. IEEE 802 standards specify many local-area networking technologies. Independent vendors implement these standards so their equipment can interoperate.</li></ul>
+<h3>Networks by scope and organization</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Typical example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LAN</td>
+<td>Local-area network within a limited area</td>
+<td>Home or office Ethernet/Wi-Fi</td>
+</tr>
+<tr>
+<td>WAN</td>
+<td>Wide-area network across large distances</td>
+<td>ISP network connecting cities</td>
+</tr>
+<tr>
+<td>Intranet</td>
+<td>Private network that uses Internet technologies</td>
+<td>Internal university portal</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>Interconnection of independent networks</td>
+<td>Global public Internet</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Internet is not controlled by one central router or one owner. Each organization manages its own network. Agreements and common protocols allow different networks to exchange packets.</p>
+<div class="box key"><p class="bt">Revision anchors</p><p>Distinguish the Internet from the Web. Distinguish an end system from a packet switch. State all three parts of a protocol definition: message format, message order and actions. Explain both the hardware description and the service description.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV01" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC01" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U1.2 · The network edge and access networks" data-toc="s" id="CN1L02"><div class="track">Unit 1 · Lesson 02</div><h2>The network edge and access networks</h2><p>The Internet core connects large networks. A host cannot normally connect directly to the core. It first needs a connection to a nearby router. This connection forms the <strong class="term-highlight">access network</strong>.</p>
+<h3>Network edge</h3>
+<ul class="study-points"><li>The <strong>network edge</strong> contains the <strong class="term-highlight">end systems</strong>. The end systems run applications. A client process initiates an exchange. A server process accepts requests. The edge also contains access infrastructure that connects hosts to the <strong class="term-highlight">network core</strong>. A data center is a collection of servers, storage devices and networking equipment. It provides services at scale. A server cluster can divide requests among multiple machines.</li><li>An <strong>access network</strong> connects an <strong class="term-highlight">end system</strong> to its first router (edge router) on the path to a remote destination. It may include multiple links and intermediate link-layer devices. Consider two properties when comparing access networks: the available <strong class="term-highlight">transmission rate</strong> and whether users share the capacity.</li></ul>
+<h3>Residential access: DSL</h3>
+<p>A telephone line already reaches many homes. Digital Subscriber Line (<strong>DSL</strong>) uses the copper telephone pair to carry digital data in addition to traditional telephone signals. A <strong class="term-highlight">DSL</strong> modem converts the digital information into signals suitable for the line. A splitter can separate frequency bands for telephone service and data. A DSL access multiplexer (<strong>DSLAM</strong>) at the telephone company's central office aggregates subscriber connections.</p>
+<figure class="cn-figure"><svg aria-label="DSL access" role="img" viewbox="0 0 760 254"><defs><marker id="arrow-F1" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F1)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F1)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F1)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M656.0 86 L656.0 128" fill="none" marker-end="url(#arrow-F1)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="42"><tspan dy="0" x="104.0">Computer / Wi-Fi</tspan><tspan dy="19" x="104.0">router</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="52"><tspan dy="0" x="288.0">DSL modem</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="52"><tspan dy="0" x="472.0">Copper telephone pair</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="42"><tspan dy="0" x="656.0">DSLAM at central</tspan><tspan dy="19" x="656.0">office</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="168"><tspan dy="0" x="656.0">ISP router</tspan></text></svg><figcaption>DSL access</figcaption></figure>
+<ul class="study-points"><li>DSL separates upstream, downstream and voice signals into different frequency bands. Downstream means toward the home. Upstream means away from the home. Asymmetric DSL assigns more capacity to downstream traffic. The local copper pair is normally dedicated to one subscriber, but the upstream aggregation network is shared. </li><li>Longer copper loops suffer more attenuation and may support lower rates. The modem must not be confused with the home router: a modem terminates the access technology; a router forwards IP packets between networks. A combined device can perform both functions.</li></ul>
+<h3>Residential access: cable and HFC</h3>
+<p>Cable networks originally delivered television. They use <strong>hybrid fiber-coaxial (HFC)</strong> infrastructure. Fiber connects the cable headend to neighborhood nodes. <strong class="term-highlight">Coaxial cable</strong> connects the nodes to homes. A cable modem sends and receives data on the coaxial system. A cable modem termination system (<strong class="term-highlight">CMTS</strong>) at the provider side coordinates access and connects to the Internet.</p>
+<figure class="cn-figure"><svg aria-label="HFC topology (shared coax segment)" role="img" viewbox="0 0 760 254"><defs><marker id="arrow-F2" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F2)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F2)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F2)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M656.0 86 L656.0 128" fill="none" marker-end="url(#arrow-F2)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="52"><tspan dy="0" x="104.0">ISP / CMTS</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="52"><tspan dy="0" x="288.0">Fiber</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="52"><tspan dy="0" x="472.0">Neighborhood node</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="52"><tspan dy="0" x="656.0">Shared coaxial segment</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="168"><tspan dy="0" x="656.0">Home cable modem</tspan></text></svg><figcaption>HFC topology (shared coax segment)</figcaption></figure>
+<p>The cable access segment is shared. If several subscribers transmit or receive large amounts of data, the capacity available to each can decrease. Different frequency channels carry upstream and downstream traffic. The DOCSIS family of standards defines data communication over cable systems. A dedicated subscription rate is not the same as a guarantee that the shared infrastructure always provides that rate.</p>
+<h3>Residential access: fiber to the home</h3>
+<ul class="study-points"><li><strong>Fiber to the Home (FTTH)</strong> uses <strong class="term-highlight">optical fiber</strong> to reach the home. Light signals carry information. An optical network terminal (<strong class="term-highlight">ONT</strong>) converts optical access signals to a form usable by the subscriber's equipment. </li><li>In a passive optical network (PON), an optical line terminal (OLT) connects through passive splitters to multiple ONTs. A splitter divides the optical signal without electronic switching. The optical distribution network is shared; the downstream and upstream access mechanisms coordinate the users. Some active optical networks use powered switches instead.</li></ul>
+<figure class="cn-figure"><svg aria-label="FTTH (passive optical network)" role="img" viewbox="0 0 760 254"><defs><marker id="arrow-F3" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F3)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F3)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F3)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M656.0 86 L656.0 128" fill="none" marker-end="url(#arrow-F3)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="52"><tspan dy="0" x="104.0">ISP / OLT</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="52"><tspan dy="0" x="288.0">Feeder fiber</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="42"><tspan dy="0" x="472.0">Passive optical</tspan><tspan dy="19" x="472.0">splitter</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="52"><tspan dy="0" x="656.0">Drop fiber</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="168"><tspan dy="0" x="656.0">ONT + home router</tspan></text></svg><figcaption>FTTH (passive optical network)</figcaption></figure>
+<p>Fiber offers high capacity, low attenuation and immunity to electromagnetic interference. It does not eliminate all delay. Signals still require time to travel along the fiber. Installation cost and physical availability affect deployment.</p>
+<h3>Home network and enterprise network</h3>
+<ul class="study-points"><li>A home network usually contains a router, Ethernet ports and a wireless <strong class="term-highlight">access point</strong>. The router provides the connection to the ISP and commonly performs NAT, firewall and DHCP functions. The access point connects Wi-Fi clients to the local network. </li><li>Ethernet connects devices with cables. A combined residential gateway integrates these functions. In an enterprise or university, many access points and Ethernet switches connect users. Higher-capacity aggregation switches and institutional routers connect local servers and users to the Internet. Not all traffic must leave the campus: local traffic can stay inside its network.</li></ul>
+<figure class="cn-figure"><svg aria-label="Campus access" role="img" viewbox="0 0 760 254"><defs><marker id="arrow-F4" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F4)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F4)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F4)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M656.0 86 L656.0 128" fill="none" marker-end="url(#arrow-F4)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M576.0 168 L557.0 168" fill="none" marker-end="url(#arrow-F4)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="52"><tspan dy="0" x="104.0">Student laptop</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="52"><tspan dy="0" x="288.0">Wi-Fi AP</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="52"><tspan dy="0" x="472.0">Access switch</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="52"><tspan dy="0" x="656.0">Aggregation switch</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="168"><tspan dy="0" x="656.0">Campus edge router</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="168"><tspan dy="0" x="472.0">ISP</tspan></text></svg><figcaption>Campus access</figcaption></figure>
+<h3>Wireless access: WLAN and cellular</h3>
+<ul class="study-points"><li>Wireless access eliminates the cable between a mobile device and its access infrastructure. It still needs a base station or <strong class="term-highlight">access point</strong>. <strong>Wireless LAN (WLAN)</strong> commonly uses IEEE 802.11 (Wi-Fi) and covers a limited area such as a room or building. Multiple devices share radio channels. Distance, obstacles and interference can reduce the achievable rate. The advertised PHY rate is not the actual application <strong class="term-highlight">throughput</strong>.</li><li><strong>Wide-area cellular access</strong> uses a mobile operator's base stations. Cellular networks divide a geographic region into cells. A device communicates over radio with the serving cell. The operator connects base stations through a backhaul and core network to the Internet. </li><li>A mobile device can move between cells. Handover maintains service while the serving cell changes, subject to network conditions. 4G and 5G are examples of cellular technologies. The exact range and rate depend on deployment and radio conditions.</li></ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Access</th>
+<th>Link to subscriber</th>
+<th>Sharing characteristic</th>
+<th>Key equipment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DSL</td>
+<td>Copper telephone pair</td>
+<td>Local loop dedicated; aggregation shared</td>
+<td>DSL modem, DSLAM</td>
+</tr>
+<tr>
+<td>HFC</td>
+<td>Coaxial cable after fiber node</td>
+<td>Neighborhood segment shared</td>
+<td>Cable modem, CMTS</td>
+</tr>
+<tr>
+<td>FTTH (PON)</td>
+<td>Optical fiber</td>
+<td>Optical tree capacity shared</td>
+<td>ONT, splitter, OLT</td>
+</tr>
+<tr>
+<td>Ethernet</td>
+<td>Copper or fiber</td>
+<td>Switched full-duplex link normally dedicated per port</td>
+<td>NIC, switch</td>
+</tr>
+<tr>
+<td>WLAN</td>
+<td>Radio</td>
+<td>Channel shared among stations</td>
+<td>AP, wireless NIC</td>
+</tr>
+<tr>
+<td>Cellular</td>
+<td>Radio</td>
+<td>Cell radio resources shared</td>
+<td>Base station, mobile core</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box eg"><p class="bt">Why nominal rate differs from actual throughput</p><p>A laptop has a 300 Mbps Wi-Fi physical rate. Its home Internet access is 50 Mbps. The remote server can send at 20 Mbps. The application's throughput cannot exceed 20 Mbps on this path, even before accounting for overhead and other traffic. A high rate on the first link alone cannot remove a bottleneck elsewhere.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV02" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC02" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U1.3 · Physical media and physical-layer devices" data-toc="s" id="CN1L03"><div class="track">Unit 1 · Lesson 03</div><h2>Physical media and physical-layer devices</h2><p>A bit is an abstract value (0 or 1). A wire cannot carry an abstract value. A transmitter represents bits with physical signals. A receiver detects the signal and reconstructs the bits. The medium is the physical path through which the signal travels.</p>
+<h3>Guided and unguided media</h3>
+<p><strong>Guided media</strong> confine the signal to a material structure. Copper cables guide electrical signals; <strong class="term-highlight">optical fiber</strong> guides light. <strong>Unguided media</strong> transmit electromagnetic waves through air or space. Radio, terrestrial microwave and satellite communication are examples. The distinction is the presence or absence of a physical guide, not the type of data being carried.</p>
+<h4>Twisted-pair copper</h4>
+<ul class="study-points"><li>Two insulated copper conductors form a pair. Twisting the conductors reduces electromagnetic interference because external noise tends to affect both conductors similarly. The receiver measures the difference between them. Multiple pairs form an Ethernet cable. Unshielded <strong class="term-highlight">twisted pair</strong> (UTP) has no overall metal shield. </li><li>Shielded twisted pair (STP) adds shielding to reduce interference. Cable categories specify electrical performance. For example, Cat 5e supports common Gigabit Ethernet deployments; Cat 6 can support 10 Gigabit Ethernet over suitable shorter distances. Do not treat a cable category as an unconditional rate guarantee: cable length, installation and the Ethernet standard matter.</li></ul>
+<figure class="cn-figure ascii"><pre>   copper pair, insulation around each wire
+   ──╲╱──╲╱──╲╱──╲╱──
+   ──╱╲──╱╲──╱╲──╱╲──
+       repeated twisting</pre><figcaption>Concept diagram</figcaption></figure>
+<h4>Coaxial cable</h4>
+<p>A <strong class="term-highlight">coaxial cable</strong> has a central conductor, dielectric insulation, a concentric conducting shield and an outer jacket. The shield reduces external interference and confines the signal. Cable access networks can carry many separate frequency channels through the same medium. Broadband communication uses different frequency bands; multiple channels can operate simultaneously.</p>
+<figure class="cn-figure ascii"><pre>     cross-section of coaxial cable
+        ╭─────────────────────╮  outer jacket
+        │ ╭─────────────────╮ │  conducting shield
+        │ │     dielectric  │ │
+        │ │        ●        │ │  copper core
+        │ ╰─────────────────╯ │
+        ╰─────────────────────╯</pre><figcaption>Concept diagram</figcaption></figure>
+<h4>Optical fiber</h4>
+<ul class="study-points"><li>A fiber has a glass or plastic core surrounded by cladding. The refractive-index difference guides light inside the core. The transmitter encodes bits using optical signals. The receiver uses a photodetector. Single-mode fiber guides one spatial mode and suits long-distance high-capacity links. </li><li>Multimode fiber supports multiple modes and commonly suits shorter links. Dispersion can spread pulses. Attenuation reduces signal power. Amplifiers or regenerators may be necessary on long paths. <strong class="term-highlight">Optical fiber</strong> is resistant to electromagnetic interference. It is not immune to physical bending or damage.</li></ul>
+<figure class="cn-figure ascii"><pre>  transmitter                                         detector
+       ┌──────────────── cladding ──────────────────────┐
+  light│  ╲____╱╲____╱╲____╱╲____╱  core                 │ → bits
+       └──────────────── cladding ──────────────────────┘
+  Illustrative guided ray; not an exact single-mode model.</pre><figcaption>Concept diagram</figcaption></figure>
+<h4>Radio and microwave</h4>
+<ul class="study-points"><li>A transmitting antenna converts electrical signals into electromagnetic waves. A receiving antenna detects the waves. Radio can travel without a physical conductor and supports mobility. Reflection, diffraction, absorption and interference affect reception. Terrestrial microwave links often require line of sight. </li><li>A satellite receives and retransmits signals over a large region. A geostationary satellite is far above Earth, so the path causes substantial <strong class="term-highlight">propagation delay</strong>. Low-Earth-orbit satellites have shorter propagation paths but move relative to the ground.</li></ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Medium</th>
+<th>Main advantage</th>
+<th>Important limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Twisted pair</td>
+<td>Low cost, easy installation</td>
+<td>Attenuation, distance and interference</td>
+</tr>
+<tr>
+<td>Coaxial</td>
+<td>Shielding and frequency-channel support</td>
+<td>Shared segment in HFC</td>
+</tr>
+<tr>
+<td>Fiber</td>
+<td>High rate, long reach, low interference</td>
+<td>Installation and transceiver cost</td>
+</tr>
+<tr>
+<td>Radio</td>
+<td>Mobility and flexible access</td>
+<td>Shared spectrum and variable signal quality</td>
+</tr>
+<tr>
+<td>Satellite</td>
+<td>Large geographic reach</td>
+<td>Propagation delay, especially GEO</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Physical-layer devices</h3>
+<ul class="study-points"><li>A <strong>repeater</strong> receives a weakened digital signal, regenerates its bit representation and retransmits it. It extends the reach of a link. It does not inspect destination IP or MAC addresses. A simple amplifier increases signal strength and also increases noise; a digital regenerator reconstructs the signal. A <strong class="term-highlight">repeater</strong> cannot make a bit travel faster than the <strong class="term-highlight">propagation speed</strong> of the medium.</li><li>A <strong>hub</strong> is a multiport repeater. When a bit enters one port, the <strong class="term-highlight">hub</strong> repeats the signal to the other ports. It has no MAC address learning table. In classic shared half-duplex Ethernet, all connected hosts share one collision domain and the capacity of the medium. Two simultaneous transmissions can collide. A hub does not isolate broadcasts.</li></ul>
+<figure class="cn-figure ascii"><pre>    A ───┐         ┌─── B receives A's signal
+         ├─ HUB ───┤
+    C ───┘         └─── D also receives it
+    One shared collision domain; only intended host accepts frame.</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A <strong>modem</strong> (modulator-demodulator) converts digital data to signals compatible with an access channel and recovers digital data from received signals. A <strong class="term-highlight">DSL</strong> modem and cable modem use different modulation and access standards. An optical terminal performs optical/electrical conversion. A <strong>network interface card (NIC)</strong> provides a host's link interface. It handles framing and physical transmission and typically has a MAC address. A NIC spans physical and data-link functions.</p>
+<h3>Distinguish devices by the information they inspect</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Main layer/function</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repeater</td>
+<td>Physical</td>
+<td>Regenerate bits</td>
+</tr>
+<tr>
+<td>Hub</td>
+<td>Physical</td>
+<td>Repeat signal to other ports</td>
+</tr>
+<tr>
+<td>Bridge / Ethernet switch</td>
+<td>Data link</td>
+<td>Forward/filter frames using MAC addresses</td>
+</tr>
+<tr>
+<td>Access point</td>
+<td>Data link + physical</td>
+<td>Bridge wireless clients to LAN</td>
+</tr>
+<tr>
+<td>Router</td>
+<td>Network</td>
+<td>Forward IP packets using forwarding table</td>
+</tr>
+<tr>
+<td>Gateway</td>
+<td>Context-dependent</td>
+<td>Connect networks or translate protocols</td>
+</tr>
+<tr>
+<td>Firewall</td>
+<td>Multiple layers possible</td>
+<td>Permit/drop traffic using configured rules</td>
+</tr>
+<tr>
+<td>Wireless LAN controller</td>
+<td>Management/control</td>
+<td>Coordinate AP settings and roaming</td>
+</tr>
+</tbody>
+</table></div>
+<p>A switch separates collision domains per port. A conventional switch does not automatically separate broadcast domains. A router separates IP networks and normally does not forward link-layer broadcasts between them. VLANs can also create separate broadcast domains on switches; Unit 4 explains them. A Layer 3 switch performs both switching and IP <strong class="term-highlight">forwarding</strong>. The term default gateway usually means the first router for a host; a <strong class="term-highlight">protocol</strong> gateway can perform more general conversion.</p>
+<div class="box trap"><p class="bt">Common errors</p><p>A hub is not an intelligent switch. A router is not required for communication between two hosts on the same LAN. Full-duplex Ethernet can send and receive simultaneously. Wireless systems are often half-duplex on a given channel, but unguided media are not inherently half-duplex in every possible implementation.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV03" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC03" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U1.4 · The network core and packet switching" data-toc="s" id="CN1L04"><div class="track">Unit 1 · Lesson 04</div><h2>The network core and packet switching</h2><p>Many hosts need to communicate at the same time. It would be costly to build a separate physical cable from every host to every other host. The <strong class="term-highlight">network core</strong> lets many hosts share links and <strong class="term-highlight">packet switches</strong>. A mesh of interconnected routers provides paths between networks.</p>
+<h3>Packet switching from first principles</h3>
+<ul class="study-points"><li>A large application message can occupy a link for a long time if the sender transmits it as a single indivisible unit. Other users must wait. <strong class="term-highlight">Packet switching</strong> divides data into smaller units. Each packet contains a payload and control information. A header can identify the destination and other <strong class="term-highlight">protocol</strong> information. The sender transmits packets one after another. Routers forward the packets independently. Packets from different applications can share the same outgoing link.</li><li>The <strong class="term-highlight">transport layer</strong> can divide an application byte stream into segments. The <strong class="term-highlight">network layer</strong> encapsulates these in datagrams. In this lesson, packet is a generic term for a unit of data that a switch forwards. The details of encapsulation appear in Lesson 8.</li></ul>
+<h3>Store-and-forward</h3>
+<p>In the textbook <strong class="term-highlight">store-and-forward</strong> model, a router must receive the entire packet before it starts transmission on the next link. It must receive enough information to validate and process the packet and select an outgoing link. Some real devices use cut-through <strong class="term-highlight">forwarding</strong>, but do not assume cut-through in numerical questions unless it is stated.</p>
+<figure class="cn-figure"><svg aria-label="Store-and-forward path" role="img" viewbox="0 0 760 254"><defs><marker id="arrow-F5" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F5)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F5)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F5)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M656.0 86 L656.0 128" fill="none" marker-end="url(#arrow-F5)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="52"><tspan dy="0" x="104.0">Host A</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="52"><tspan dy="0" x="288.0">Link 1</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="52"><tspan dy="0" x="472.0">Router</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="52"><tspan dy="0" x="656.0">Link 2</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="168"><tspan dy="0" x="656.0">Host B</tspan></text></svg><figcaption>Store-and-forward path</figcaption></figure>
+<p>Let the packet length be L bits and both links have rate R bits/s. Ignore propagation, processing and <strong class="term-highlight">queueing</strong>. The source starts at time zero. It takes L/R seconds to <strong class="term-highlight">put</strong> all bits onto link 1. At that time the router has the whole packet. The router transmits the packet on link 2. The destination receives the final bit at time 2L/R.</p>
+<div id="CNF01-theory"><div class="cn-math" role="math">d = 2 × <span class="frac"><span>L</span><span>R</span></span></div></div>
+<figure class="cn-figure ascii"><pre>  time →      0          T          2T
+  Link 1      [ packet 1 ]
+  Link 2                 [ packet 1 ]
+  T = time to transmit one packet on one link</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The diagram uses the last bit as the completion event. The first bit can reach the router earlier. The router does not forward the packet until the last bit arrives in this model.</p>
+<h3>Pipelining across links</h3>
+<p>While the router transmits packet 1 on link 2, the source can transmit packet 2 on link 1. The two transmissions use different links. This is <strong class="term-highlight">pipelining</strong>. Pipelining increases <strong class="term-highlight">throughput</strong>. It does not reduce the serialization and propagation delay experienced by the first packet.</p>
+<figure class="cn-figure ascii"><pre> time →       0      T      2T     3T     4T     5T
+ link 1       [P1]   [P2]   [P3]
+ link 2              [P1]   [P2]   [P3]
+ link 3                     [P1]   [P2]   [P3]
+                              ↑ P1 ends at 3T; P3 ends at 5T</pre><figcaption>Concept diagram</figcaption></figure>
+<p>For N identical links and P equal packets, the first packet needs N transmission intervals. Every later packet completes one interval after the previous packet. The total number of intervals is N+P−1. If each link has different rate, the slowest link determines the spacing of completed equal packets after the pipeline fills (under the ideal assumptions stated in Lesson 6).</p>
+<div id="CNF02-theory"><div class="cn-math" role="math">d = (N + P − 1) × <span class="frac"><span>L</span><span>R</span></span></div></div>
+<h3>Forwarding versus routing</h3>
+<ul class="study-points"><li>A router must decide where to send an arriving packet. <strong>Forwarding</strong> is a local action. The router examines packet header information, looks up an entry in its <strong class="term-highlight">forwarding table</strong> and moves the packet to the selected output interface. </li><li>It happens for each packet. <strong>Routing</strong> is the network-wide process that determines paths and supplies information used to build <strong class="term-highlight">forwarding</strong> tables. <strong class="term-highlight">Routing</strong> algorithms can respond to changes such as link failures. Unit 3 and Unit 4 explain forwarding tables and routing algorithms.</li></ul>
+<figure class="cn-figure ascii"><pre>                       forwarding table
+                         destination → port
+                        ┌─────────────┐
+  incoming packet ─────→│   router    ├──────→ output 1
+   destination = X      │    X → 2    ├──────→ output 2  ✓
+                        └─────────────┘
+  Routing decides paths. Forwarding uses the table locally.</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Statistical multiplexing, queues and loss</h3>
+<ul class="study-points"><li>A source may send a burst of packets, then remain idle. Other sources can use the link while that source is idle. This dynamic sharing is called <strong class="term-highlight">statistical multiplexing</strong>. The network does not reserve a fixed slot for each flow. </li><li>If packets arrive faster than a link can transmit them, packets wait in a buffer. A buffer holds a finite amount of data. A full buffer cannot accept another packet; the router may drop an arriving packet. Some <strong class="term-highlight">routing</strong> devices use other drop or scheduling policies. The basic textbook model assumes a first-in, first-out (<strong class="term-highlight">FIFO</strong>) queue and tail drop.</li><li>The benefit is efficient sharing for bursty traffic. The cost is variable delay and possible loss. <strong class="term-highlight">Packet switching</strong> does not require a dedicated end-to-end circuit before sending data, though individual applications or transport protocols may establish logical connections.</li></ul>
+<div class="box eg" id="CNEX01-theory"><p class="bt">Worked illustration · 3 links, 4 packets, equal rates</p><p>Each packet is 1,000 bytes. Each link has rate 2 Mbps. There are two intermediate routers. Ignore all delays except transmission. Convert one packet: 1,000 × 8 = 8,000 bits. One transmission interval = 8,000 / 2,000,000 = 0.004 s = 4 ms. The first packet crosses 3 links in 12 ms. The next three packets complete at 16, 20 and 24 ms. Total = (3 + 4 − 1) × 4 ms = <strong>24 ms</strong>. Without overlapping packets across links, the total would be 4 × 3 × 4 = 48 ms.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV04" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC04" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U1.5 · Circuit switching and the Internet as a network of networks" data-toc="s" id="CN1L05"><div class="track">Unit 1 · Lesson 05</div><h2>Circuit switching and the Internet as a network of networks</h2><p><strong class="term-highlight">Packet switching</strong> shares capacity according to current demand. Some applications historically needed a predictable constant-rate connection. <strong class="term-highlight">Circuit switching</strong> solves this problem by reserving communication resources before the transfer.</p>
+<h3>Circuit switching</h3>
+<ul class="study-points"><li>A circuit-switched network establishes an end-to-end connection, reserves resources on each link along that path, transfers data, and releases the reserved resources when the call ends. Each circuit receives an assigned portion of <strong class="term-highlight">link capacity</strong>. Other circuits cannot use that reserved portion while it is allocated, even when the user is silent. Traditional telephone networks are a common example.</li><li>The sender cannot establish a circuit if a required link has no free resource. This is call blocking. Once a circuit is established, its reserved transmission capacity is predictable. <strong class="term-highlight">Propagation delay</strong> still exists. Setup delay also exists. The circuit does not usually experience packet queues due to competing calls on its reserved resource.</li></ul>
+<h3>Frequency Division Multiplexing (FDM)</h3>
+<p>A communication medium can carry a range of frequencies. <strong class="term-highlight">FDM</strong> divides the available frequency band into separate bands. Each circuit uses its assigned frequency band for the duration of the call. Multiple users transmit at the same time in different bands. Guard bands may be necessary to reduce interference. In numerical problems, ignore guard bands unless their sizes are given.</p>
+<figure class="cn-figure ascii"><pre> frequency ↑
+    f4    ┌─────────────────────────┐  User D
+    f3    ├─────────────────────────┤  User C
+    f2    ├─────────────────────────┤  User B
+    f1    └─────────────────────────┘  User A
+                              time →
+ Each user has a distinct band at all times.</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Time Division Multiplexing (TDM)</h3>
+<ul class="study-points"><li><strong class="term-highlight">TDM</strong> divides time into repeating frames. Each frame has time slots. A circuit uses its slot in every frame. During its slot, it can use the full <strong class="term-highlight">transmission rate</strong> of the channel; its average rate is the fraction of slots allocated to it multiplied by the link rate. </li><li>A slot remains reserved even if the circuit has no data. The frame structure requires synchronization. A statistical time-multiplexing scheme allocates slots on demand; do not confuse it with fixed circuit TDM.</li></ul>
+<figure class="cn-figure ascii"><pre> time →      frame 1          frame 2          frame 3
+          ┌──┬──┬──┬──┐   ┌──┬──┬──┬──┐   ┌──┬──┬──┬──┐
+          │A │B │C │D │   │A │B │C │D │   │A │B │C │D │
+          └──┴──┴──┴──┘   └──┴──┴──┴──┘   └──┴──┴──┴──┘
+          A transmits only in its recurring slot.</pre><figcaption>Concept diagram</figcaption></figure>
+<p>For a link with rate R and M equal circuits, each circuit has average rate R/M. If a data object contains F bits and setup time is t_setup, the ideal transfer time is setup plus object length divided by reserved rate, plus any <strong class="term-highlight">propagation delay</strong> if specified. This average-rate model neglects slot alignment and final-frame effects.</p>
+<div id="CNF03-theory"><div class="cn-math" role="math">R<sub>c</sub> = <span class="frac"><span>R</span><span>M</span></span></div></div>
+<div id="CNF04-theory"><div class="cn-math" role="math">d = t<sub>setup</sub> + <span class="frac"><span>F</span><span>R<sub>c</sub></span></span> + d<sub>prop</sub></div></div>
+<div class="box eg" id="CNEX02-theory"><p class="bt">Worked illustration · Circuit allocation and transfer time</p><p>A TDM link has total rate 1.536 Mbps and 24 equal slots. A circuit receives one slot per frame. The circuit rate is 1.536 × 10⁶ / 24 = 64,000 bits/s. Send a 640,000-bit file. Setup needs 0.5 s. Transmission takes 640,000 / 64,000 = 10 s. Ignore propagation and slot alignment. Total = <strong>10.5 s</strong>. The circuit does not get the entire 1.536 Mbps average rate.</p>
+</div>
+<h3>Packet switching versus circuit switching</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Packet switching</th>
+<th>Circuit switching</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Allocation</td>
+<td>On demand</td>
+<td>Reserved before use</td>
+</tr>
+<tr>
+<td>Link sharing</td>
+<td>Statistical multiplexing</td>
+<td>Fixed resources (e.g., FDM/TDM)</td>
+</tr>
+<tr>
+<td>Setup</td>
+<td>No network-wide circuit setup for IP</td>
+<td>Required before transfer</td>
+</tr>
+<tr>
+<td>Idle source</td>
+<td>Others can use link</td>
+<td>Reserved share may remain idle</td>
+</tr>
+<tr>
+<td>Delay</td>
+<td>Can vary due to queueing</td>
+<td>Predictable reserved rate, setup and propagation</td>
+</tr>
+<tr>
+<td>Overload</td>
+<td>Queueing and packet loss</td>
+<td>Call blocked if resources unavailable</td>
+</tr>
+<tr>
+<td>Suitable traffic</td>
+<td>Bursty computer data</td>
+<td>Predictable continuous traffic</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Why packet switching supports more bursty users</h3>
+<ul class="study-points"><li>Suppose a 1 Mbps link serves users. Each active user needs 100 kbps. Each user is active independently with probability 0.1. <strong class="term-highlight">Circuit switching</strong> can reserve capacity for at most 10 users. <strong class="term-highlight">Packet switching</strong> can admit more users if they rarely transmit at the same time. </li><li>It cannot guarantee the same performance to every active user. For 35 users, the probability that more than 10 are active is small, but nonzero. The queue builds when the offered rate exceeds the link rate for long enough.</li></ul>
+<div id="CNF05-theory"><div class="cn-math" role="math">P(X=k) = C(n,k) p<sup>k</sup>(1−p)<sup>n−k</sup></div></div>
+<div id="CNF06-theory"><div class="cn-math" role="math">P(X&gt;m) = 1 − Σ<sub>k=0</sub><sup>m</sup> P(X=k)</div></div>
+<p>Here X is the number of active users, n is the number of users and p is the independent activity probability. The binomial formula applies only if activity states are independent and have the same p. With n=35 and p=0.1, P(X&gt;10) is approximately 0.000424. This is the probability of simultaneous overload at an observation instant, not the packet-loss probability. Loss depends on buffer size and duration of overload.</p>
+<h3>Internet structure: a network of networks</h3>
+<p>A residential ISP provides the first connection to the Internet. An ISP needs a way to reach other ISPs. If N networks all connected directly to each other, a full mesh would require N(N−1)/2 undirected links. This grows approximately as N². That is expensive as the number of networks grows.</p>
+<figure class="cn-figure"><svg aria-label="Simplified ISP hierarchy" role="img" viewbox="0 0 760 254"><defs><marker id="arrow-F6" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F6)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F6)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F6)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M656.0 86 L656.0 128" fill="none" marker-end="url(#arrow-F6)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M576.0 168 L557.0 168" fill="none" marker-end="url(#arrow-F6)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="52"><tspan dy="0" x="104.0">Home / Campus</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="52"><tspan dy="0" x="288.0">Access ISP</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="52"><tspan dy="0" x="472.0">Regional ISP</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="52"><tspan dy="0" x="656.0">Tier-1 backbone</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="168"><tspan dy="0" x="656.0">Other ISP</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="168"><tspan dy="0" x="472.0">Remote host</tspan></text></svg><figcaption>Simplified ISP hierarchy</figcaption></figure>
+<ul class="study-points"><li>An <strong>access ISP</strong> connects users. A regional ISP aggregates traffic from access networks. A <strong>Tier-1 ISP</strong> has extensive backbone infrastructure and can reach the global Internet without purchasing IP <strong class="term-highlight">transit</strong> under the usual business definition. Smaller networks may buy transit from larger networks. </li><li>A customer pays a provider to carry traffic to other networks. <strong>Peering</strong> is a relationship in which networks exchange traffic directly, often without paying each other for the exchanged traffic under settlement-free terms. An <strong>Internet Exchange Point (IXP)</strong> provides shared infrastructure where networks can interconnect and peer. A <strong>point of presence (PoP)</strong> is a physical site where a provider has equipment to connect customers and other networks. An ISP can be multihomed by connecting to multiple upstream providers, improving resilience and reachability.</li><li>Content-provider networks operate private backbones and data centers. They can connect directly to access ISPs or IXPs. This shortens some paths, reduces dependence on transit providers and brings content closer to users. It does not mean all Internet traffic bypasses Tier-1 networks. The modern Internet is a graph of networks with many direct interconnections, not a strict tree.</li></ul>
+<figure class="cn-figure ascii"><pre>             Tier-1 ISP A ←── peering ──→ Tier-1 ISP B
+                  ↑                            ↑
+              Regional ISP                 Regional ISP
+               ↑       ↖                     ↑
+          Access ISP ──── IXP ──── Content provider
+               ↑                              │
+            Clients                      Data centers</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="box key"><p class="bt">Revision anchors</p><p>Circuit switching reserves a share; packet switching shares unused capacity on demand. FDM separates frequency; TDM separates time. Routing is global, forwarding local. An IXP enables interconnection; it is not an ISP tier. Peering and transit describe different business relationships.</p>
+</div>
+<p class="lesson-links"><a data-jump="sure:REV05" href="#sure">Revision points →</a> <a data-jump="formulas:FSEC05" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U1.6 · Delay, queueing, packet loss and end-to-end timing" data-toc="s" id="CN1L06"><div class="track">Unit 1 · Lesson 06</div><h2>Delay, queueing, packet loss and end-to-end timing</h2><p>A packet does not arrive immediately when the source sends it. The sender must <strong class="term-highlight">put</strong> its bits on the link. The bits must travel along the link. A router must process the packet. If an output link is busy, the packet must wait. These are different physical operations, so they have different causes and different formulas.</p>
+<h3>The four components of nodal delay</h3>
+<p>Consider a packet that has reached router A and will travel towards router B. Router A checks relevant <strong class="term-highlight">header fields</strong>, selects an output link, waits until that link becomes available, and transmits the packet. The signal travels to router B. The textbook groups these operations into four delays.</p>
+<figure class="cn-figure ascii"><pre>            Router A                                      Router B
+       ┌─────────────┐   ┌──────────────┐    link       ┌──────────┐
+ packet→ processing  ├──→│ output queue ├──→ transmitter ════════→│ receive │
+       └─────────────┘   └──────────────┘               └──────────┘
+          d_proc              d_queue       d_trans + d_prop</pre><figcaption>Concept diagram</figcaption></figure>
+<div id="CNF07-theory"><div class="cn-math" role="math">d<sub>nodal</sub> = d<sub>proc</sub> + d<sub>queue</sub> + d<sub>trans</sub> + d<sub>prop</sub></div></div>
+<h4>Processing delay</h4>
+<p><strong class="term-highlight">Processing delay</strong> is the time required to examine the packet, determine the next output interface and perform applicable checks. The router may verify a header checksum, decrement a hop-limit field or apply <strong class="term-highlight">forwarding</strong> rules. Its value depends on the implementation and workload. It is often small compared with queueing or wide-area propagation delay. Use the supplied value rather than assuming it is always zero.</p>
+<h4>Transmission delay (serialization delay)</h4>
+<p>A transmitter cannot <strong class="term-highlight">put</strong> an unlimited number of bits on a link instantaneously. If the link sends R bits each second, one bit takes 1/R seconds to serialize. L bits require L times this duration. <strong class="term-highlight">Transmission delay</strong> measures the time from the start of the first bit to the end of the last bit at the transmitting interface.</p>
+<div id="CNF08-theory"><div class="cn-math" role="math">d<sub>trans</sub> = <span class="frac"><span>L</span><span>R</span></span></div></div>
+<p>L is the entire transmitted packet length in bits, not bytes. R is the link <strong class="term-highlight">transmission rate</strong> in bits per second. The result is in seconds. If L doubles at the same rate, transmission delay doubles. If R doubles at the same packet length, transmission delay halves. Physical link distance is not part of this formula.</p>
+<h4>Propagation delay</h4>
+<p>After a transmitter places a bit on a link, the signal takes time to travel to the other end. <strong class="term-highlight">Propagation speed</strong> s measures the distance the signal covers per second. The distance is d metres.</p>
+<div id="CNF09-theory"><div class="cn-math" role="math">d<sub>prop</sub> = <span class="frac"><span>d</span><span>s</span></span></div></div>
+<p>A long link has a large <strong class="term-highlight">propagation delay</strong> even if its capacity is very high. A faster transmitter can reduce serialization delay, but it cannot make a signal travel faster through the same medium. In typical textbook exercises, use s = 2 × 10<sup>8</sup> m/s for a cable or fiber unless the question supplies another value. In vacuum, electromagnetic waves travel at approximately 3 × 10<sup>8</sup> m/s.</p>
+<figure class="cn-figure ascii"><pre>                   transmitter A                     receiver B
+ t = 0             first bit ───────────────────────────→
+ t = L/R           last bit leaves A
+ t = d/s                                                first bit arrives
+ t = L/R + d/s                                          last bit arrives
+ (The first bit can arrive before or after the last bit leaves A.)</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="box eg" id="CNEX03-theory"><p class="bt">Worked illustration · Distinguish the two delays</p><p>A packet contains 1,500 bytes. The link is 2,000 km long, has rate 10 Mbps and propagation speed 2 × 10⁸ m/s. Convert length to 12,000 bits; rate to 10⁷ bits/s; distance to 2 × 10⁶ m. Transmission delay = 12,000 / 10⁷ = 0.0012 s = 1.2 ms. Propagation delay = 2 × 10⁶ / (2 × 10⁸) = 0.01 s = 10 ms. The first bit arrives at 10 ms. The last bit leaves at 1.2 ms and arrives at 11.2 ms. <strong>Total link delay = 11.2 ms.</strong> If the rate becomes 100 Mbps, serialization becomes 0.12 ms, but propagation stays 10 ms.</p>
+</div>
+<h4>Queueing delay</h4>
+<ul class="study-points"><li>Suppose a packet arrives at an output port while another packet is being transmitted. One physical interface cannot transmit both packets at the same instant in the simple model. The new packet waits in the queue. <strong class="term-highlight">Queueing delay</strong> is the time from when the packet is ready for transmission to when transmission starts. It excludes the packet's own transmission time. It varies between packets because arrival times, packet sizes and competing traffic vary.</li><li>For <strong class="term-highlight">FIFO</strong>, if the link is idle, an arriving packet starts transmission immediately. Otherwise, it waits for the remaining bits of the current packet and all queued packets ahead of it. Let B_a be the number of bits that must be serialized before our packet starts. This includes the residual current packet, not its original full size if some bits have already been sent.</li></ul>
+<div id="CNF10-theory"><div class="cn-math" role="math">d<sub>queue</sub> = <span class="frac"><span>B<sub>a&lt;</sub></span><span>sub&gt;/R</span></span></div></div>
+<div class="box eg" id="CNEX04-theory"><p class="bt">Worked illustration · FIFO queue dry run</p><p>The output link has rate 2 Mbps. A packet is already in service and has 1,000 bits remaining. Two packets of 2,000 bits each are waiting ahead of a new 4,000-bit packet. The new packet waits for 1,000 + 2,000 + 2,000 = 5,000 bits. Queueing delay = 5,000 / 2,000,000 = 2.5 ms. Its own serialization delay = 4,000 / 2,000,000 = 2 ms. It leaves the transmitter 4.5 ms after arrival. If the remaining path propagation is 3 ms, its last bit reaches the next node after <strong>7.5 ms</strong>. Do not include the new packet's 4,000 bits in its queueing delay.</p>
+</div>
+<h3>Traffic intensity and average queueing delay</h3>
+<p>The rate at which packets arrive can exceed the service rate for short intervals. Define a as the mean arrival rate in packets/s. Define L as the fixed or mean packet length in bits. The average offered bit rate is La. The link can serve R bits/s.</p>
+<div id="CNF11-theory"><div class="cn-math" role="math">I = ρ = <span class="frac"><span>La</span><span>R</span></span></div></div>
+<div id="CNF12-theory"><div class="cn-math" role="math">μ = <span class="frac"><span>R</span><span>L</span></span> <span class="mathword"> packets/s</span>,     ρ = <span class="frac"><span>a</span><span>μ</span></span></div></div>
+<ul class="study-points"><li><strong class="term-highlight">Traffic intensity</strong> is dimensionless. If ρ is close to zero, the link is usually idle. If ρ approaches one, random bursts cause long queues. Even if the average input rate is smaller than capacity, packets can still wait because several packets can arrive at nearly the same time. </li><li>If ρ exceeds one for a sustained period, the average backlog grows in an infinite-buffer model. A finite buffer eventually drops packets. At ρ = 1, random-arrival models generally do not have a finite steady-state mean queue; a specially synchronized deterministic stream is a different case.</li></ul>
+<figure class="cn-figure"><svg aria-label="Queue delay increases as intensity approaches one" role="img" viewbox="0 0 760 300"><path d="M75 20V245H700" fill="none" stroke="#b9a2ff" stroke-width="2"></path><path d="M655 20V245" stroke="#ff7a93" stroke-dasharray="5 5"></path><polyline fill="none" points="75.0,245.0 77.9,244.9 80.8,244.8 83.7,244.7 86.6,244.6 89.5,244.4 92.4,244.3 95.3,244.2 98.2,244.1 101.1,244.0 104.0,243.8 106.9,243.7 109.8,243.6 112.7,243.5 115.6,243.3 118.5,243.2 121.4,243.1 124.3,243.0 127.2,242.8 130.1,242.7 133.0,242.6 135.9,242.4 138.8,242.3 141.7,242.1 144.6,242.0 147.5,241.9 150.4,241.7 153.3,241.6 156.2,241.4 159.1,241.3 162.0,241.1 164.9,241.0 167.8,240.8 170.7,240.7 173.6,240.5 176.5,240.3 179.4,240.2 182.3,240.0 185.2,239.8 188.1,239.7 191.0,239.5 193.9,239.3 196.8,239.2 199.7,239.0 202.6,238.8 205.5,238.6 208.4,238.4 211.3,238.2 214.2,238.1 217.1,237.9 220.0,237.7 222.9,237.5 225.8,237.3 228.7,237.1 231.6,236.9 234.5,236.7 237.4,236.4 240.3,236.2 243.2,236.0 246.1,235.8 249.0,235.6 251.9,235.3 254.8,235.1 257.7,234.9 260.6,234.6 263.5,234.4 266.4,234.2 269.3,233.9 272.2,233.7 275.1,233.4 278.0,233.2 280.9,232.9 283.8,232.6 286.7,232.4 289.6,232.1 292.5,231.8 295.4,231.5 298.3,231.2 301.2,230.9 304.1,230.6 307.0,230.3 309.9,230.0 312.8,229.7 315.7,229.4 318.6,229.1 321.5,228.7 324.4,228.4 327.3,228.1 330.2,227.7 333.1,227.4 336.0,227.0 338.9,226.6 341.8,226.3 344.7,225.9 347.6,225.5 350.5,225.1 353.4,224.7 356.3,224.3 359.2,223.9 362.1,223.4 365.0,223.0 367.9,222.6 370.8,222.1 373.7,221.6 376.6,221.2 379.5,220.7 382.4,220.2 385.3,219.7 388.2,219.2 391.1,218.6 394.0,218.1 396.9,217.6 399.8,217.0 402.7,216.4 405.6,215.8 408.5,215.2 411.4,214.6 414.3,214.0 417.2,213.3 420.1,212.7 423.0,212.0 425.9,211.3 428.8,210.6 431.7,209.9 434.6,209.1 437.5,208.3 440.4,207.5 443.3,206.7 446.2,205.9 449.1,205.0 452.0,204.1 454.9,203.2 457.8,202.3 460.7,201.3 463.6,200.3 466.5,199.3 469.4,198.2 472.3,197.2 475.2,196.0 478.1,194.9 481.0,193.7 483.9,192.4 486.8,191.1 489.7,189.8 492.6,188.4 495.5,187.0 498.4,185.5 501.3,184.0 504.2,182.4 507.1,180.7 510.0,179.0 512.9,177.2 515.8,175.3 518.7,173.4 521.6,171.3 524.5,169.2 527.4,167.0 530.3,164.7 533.2,162.2 536.1,159.7 539.0,157.0 541.9,154.2 544.8,151.2 547.7,148.1 550.6,144.8 553.5,141.3 556.4,137.6 559.3,133.7 562.2,129.5 565.1,125.1 568.0,120.3 570.9,115.3 573.8,109.9 576.7,104.0 579.6,97.8 582.5,91.0 585.4,83.7 588.3,75.7 591.2,67.0 594.1,57.5 597.0,47.0 599.9,35.4 602.8,25.0" stroke="#4fd6c8" stroke-width="4"></polyline><g fill="#f5ecda" font-size="14"><text x="50" y="263">0</text><text x="350" y="263">0.5</text><text x="645" y="263">1</text><text x="340" y="286">Traffic intensity ρ</text><text x="80" y="18">Mean queue delay / serialization time</text><text x="86" y="58">10</text><text fill="#ff7a93" x="555" y="30">saturation</text></g></svg><figcaption>Average queueing rises sharply near saturation · M/M/1 model, vertical scale clipped for readability</figcaption></figure>
+<ul class="study-points"><li>Your course notes use the following theoretical <strong class="term-highlight">queueing</strong> formula. It is the <strong class="term-highlight">M/M/1</strong> mean waiting time before service (Poisson arrivals, exponential service times, one server and an infinite buffer). It can also be used as the specified model when the exam gives it. </li><li>It is not a universal law for fixed-length packets or arbitrary traffic. For an M/D/1 queue with Poisson arrivals and deterministic service, the corresponding mean waiting time is half this M/M/1 value. Use the model named in the question.</li></ul>
+<div id="CNF13-theory"><div class="cn-math" role="math">d̄<sub>queue</sub> = <span class="frac"><span>ρ</span><span>(1−ρ)</span></span> × <span class="frac"><span>L</span><span>R</span></span> = <span class="frac"><span>ρ L</span><span>(R(1−ρ))</span></span>,     0≤ρ&lt;1</div></div>
+<div id="CNF14-theory"><div class="cn-math" role="math">d̄<sub>queue+trans</sub> = <span class="frac"><span>L</span><span>(R(1−ρ))</span></span></div></div>
+<div class="box eg" id="CNEX05-theory"><p class="bt">Worked illustration · Average queueing from the course model</p><p>R = 1.9 Mbps, L = 4,700 bits and a = 77 packets/s. Offered rate = 4,700 × 77 = 361,900 bits/s. Traffic intensity = 361,900 / 1,900,000 = 0.19047. Serialization delay = 4,700 / 1,900,000 = 0.00247368 s. Mean queueing delay = (0.19047 / 0.80953) × 0.00247368 = 0.0005820 s = <strong>0.582 ms</strong>. Mean queueing plus transmission = 3.056 ms. If the arrival rate increases, the denominator 1−ρ decreases and delay rises nonlinearly.</p>
+</div>
+<h3>Finite buffers and packet loss</h3>
+<ul class="study-points"><li>A router cannot store an unlimited number of packets. A buffer can have a capacity measured in packets or bytes. A new packet may be discarded when the queue has no space. </li><li>A packet can also be lost for other reasons, such as transmission errors or <strong class="term-highlight">routing</strong> failures. <strong class="term-highlight">Packet loss</strong> does not necessarily mean that the application loses data permanently. A reliable transport protocol can retransmit the lost data. That retransmission consumes more bandwidth and adds delay.</li></ul>
+<figure class="cn-figure ascii"><pre> incoming → [P4][P3][P2] → [P1 in service] → outgoing link
+             queue full
+       P5 → X drop (tail drop, unless a space becomes available)</pre><figcaption>Concept diagram</figcaption></figure>
+<p>If four waiting places exist, do not automatically assume the packet in service occupies one of them. The question may define total system capacity, or waiting-buffer capacity. Read the definition. In a deterministic exercise, count arrivals and departures in time order. Specify how simultaneous arrival and departure are treated if the result depends on it.</p>
+<div id="CNF15-theory"><div class="cn-math" role="math"><span class="mathword">Loss percentage</span> = <span class="frac"><span>N<sub>lost&lt;</sub></span><span>sub&gt;/N<sub>arrived</sub></span></span> × 100%</div></div>
+<h3>End-to-end delay for a single packet</h3>
+<p>A path can contain different link rates and distances. With N links, there are N−1 intermediate routers between source and destination in a simple path. Sum transmission and propagation on every traversed link. Add processing and <strong class="term-highlight">queueing</strong> at the nodes specified in the question. Do not multiply a delay by the number of routers if it applies to the total path already.</p>
+<div id="CNF16-theory"><div class="cn-math" role="math">d<sub>end-to-end</sub> = Σ<sub>i=1</sub><sup>N</sup>(<span class="frac"><span>L</span><span>R<sub>i</sub></span></span>+<span class="frac"><span>d<sub>i&lt;</sub></span><span>sub&gt;/s<sub>i</sub></span></span>) + Σ<sub>j</sub>(d<sub>proc,j</sub>+d<sub>queue,j</sub>)</div></div>
+<p>For equal-rate, equal-distance links, and negligible node delays, the expression reduces to N(L/R + d/s). If the total path distance D is given and speed s is uniform, the total propagation is D/s, not ND/s.</p>
+<div class="box eg" id="CNEX06-theory"><p class="bt">Worked illustration · Heterogeneous path with all four delays</p><p>One 8,000-bit packet traverses three links. Rates are 100 Mbps, 1 Gbps and 10 Mbps. Distances are 3 km, 500 km and 3 km. Propagation speed is 3 × 10⁸ m/s. Each of two routers adds 10 μs processing and 50 μs queueing. Link 1: transmission 80 μs; propagation 10 μs. Link 2: transmission 8 μs; propagation 1,666.667 μs. Link 3: transmission 800 μs; propagation 10 μs. Sum transmission = 888 μs. Sum propagation = 1,686.667 μs. Node delays = 2 × (10 + 50) = 120 μs. Total = 2,694.667 μs = <strong>2.695 ms</strong>. The long second link dominates propagation; the slow third link dominates serialization.</p>
+</div>
+<h3>Multiple packets: pipeline timing</h3>
+<p>For P equal-size packets and N equal-rate links, a new packet can leave the pipeline every L/R seconds. Propagation delays shift the timeline but do not change the serialization interval if the links remain independent. With fixed propagation delays, <strong class="term-highlight">store-and-forward</strong>, no extra processing/<strong class="term-highlight">queueing</strong> and no competing traffic:</p>
+<div id="CNF17-theory"><div class="cn-math" role="math">d<sub>total</sub> = (N+P−1)<span class="frac"><span>L</span><span>R</span></span> + Σ<sub>i=1</sub><sup>N</sup><span class="frac"><span>d<sub>i&lt;</sub></span><span>sub&gt;/s<sub>i</sub></span></span></div></div>
+<p>For unequal link rates, the first packet takes the sum of all transmission intervals. In the ideal pipeline with equal packets, later packet completions are spaced by the largest transmission interval. This assumes unlimited buffering, no other traffic, and full independent link operation.</p>
+<div id="CNF18-theory"><div class="cn-math" role="math">d<sub>total</sub> = Σ<sub>i=1</sub><sup>N</sup><span class="frac"><span>L</span><span>R<sub>i</sub></span></span> + (P−1) max<sub>i</sub>(<span class="frac"><span>L</span><span>R<sub>i</sub></span></span>) + Σ<sub>i=1</sub><sup>N</sup><span class="frac"><span>d<sub>i&lt;</sub></span><span>sub&gt;/s<sub>i</sub></span></span></div></div>
+<p>For variable packet sizes or additional service stages, calculate a timeline instead of blindly applying this formula. Let C(i,j) be the time the last bit of packet j leaves transmitter i. Let t_i be serialization time for an equal-size packet and p_i be propagation time across link i. With unlimited buffers and negligible processing:</p>
+<div id="CNF19-theory"><div class="cn-math" role="math">C(i,j) = max(C(i,j−1), C(i−1,j)+p<sub>i−1</sub>) + t<sub>i</sub></div></div>
+<p>The source has all packets ready at time zero; use C(1,j)=C(1,j−1)+t₁ and C(1,0)=0. For the first packet on a downstream link, that link is initially idle. The destination receives the last bit at C(N,P)+p_N. The max operation represents two constraints: the previous packet must finish using the outgoing link, and the current packet must have completely arrived.</p>
+<div class="box eg" id="CNEX07-theory"><p class="bt">Worked illustration · Unequal-rate packet pipeline, complete dry run</p><p>Send three 1,000-bit packets through links of 1 Mbps, 500 kbps and 2 Mbps. Ignore propagation and node delays. Serialization times are 1 ms, 2 ms and 0.5 ms. Link 1 completion times: 1, 2, 3 ms. Link 2 cannot start P1 until 1 ms; P1 ends at 3 ms. P2 arrives at 2 ms but waits until 3 ms, ending at 5 ms. P3 arrives at 3 ms, waits until 5 ms and ends at 7 ms. Link 3 completes at 3.5, 5.5 and 7.5 ms. Formula check: 1+2+0.5+2×2=<strong>7.5 ms</strong>. The second link is the bottleneck.</p>
+</div>
+<figure class="cn-figure ascii"><pre> Link 1   P1 [0–1]     P2 [1–2]     P3 [2–3]
+ Link 2      P1 [1–3]       P2 [3–5]       P3 [5–7]
+ Link 3              P1 [3–3.5]     P2 [5–5.5]     P3 [7–7.5]
+                                                    completion ↑</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Message segmentation and overhead</h3>
+<ul class="study-points"><li>Dividing a file into packets allows <strong class="term-highlight">pipelining</strong>. But each packet needs headers. Let F be file payload bits, P the number of equal packets, 

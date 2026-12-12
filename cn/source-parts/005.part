@@ -1,0 +1,1741 @@
+  │
+       └─ IGMP ───┴─ Router R1 ══ multicast ══ Router R2
+                       routing between routers</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A router needs to know that a LAN has interested receivers, not necessarily send a separate copy for each host on that LAN. Link-layer multicast can deliver one frame to several local receivers. Switches may use membership-aware forwarding (IGMP snooping) to reduce flooding on the LAN. Membership tracking does not give application-level access control; it is not authentication or encryption.</p>
+<h3>Multicast distribution trees</h3>
+<p>A multicast distribution tree is a connected forwarding structure from a source or shared root toward receiver branches. Each router has a selected incoming interface (or expected upstream direction) and an outgoing interface list for relevant downstream links. The router forwards one copy of the packet on each required outgoing interface. Replication occurs at a branch point. This avoids repeated copies on the common trunk. If a branch has no receivers and is no longer needed, forwarding state can remove it.</p>
+<figure class="cn-figure ascii"><pre>                   S
+                   │ one copy
+                   R1
+                 ╱    ╲
+               R2      R3        copy made at R1
+              ╱  ╲       ╲
+             A    B       C      members of group G
+             │
+             no traffic on unrelated branch to D</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A <strong class="term-highlight">source-based tree</strong> is associated with a particular source and group, often represented as (S,G). A shortest-path source tree uses paths rooted at S toward receivers. It may provide shorter paths but requires separate state for multiple active sources. A <strong class="term-highlight">shared tree</strong> is rooted at a common point (for example a rendezvous point, RP) and can serve multiple sources for the same group. Shared state is often represented as (*,G). It can reduce per-source state but may create less direct paths via the shared root. A protocol can begin with shared-tree state and later switch to a source-specific shortest-path tree. The exact transition depends on protocol and policy.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Source-based tree</th>
+<th>Shared tree</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root</td>
+<td>Particular source S</td>
+<td>Shared root/RP</td>
+</tr>
+<tr>
+<td>State</td>
+<td>(S,G)</td>
+<td>(*,G), possibly additional source state</td>
+</tr>
+<tr>
+<td>Path</td>
+<td>Often source shortest-path tree</td>
+<td>Can detour through root</td>
+</tr>
+<tr>
+<td>Multiple sources</td>
+<td>Separate state per active source</td>
+<td>Can share some state</td>
+</tr>
+</tbody>
+</table></div>
+<p>A shortest-path tree is not necessarily the same as the minimum-total-cost Steiner tree that connects a set of receivers. Optimizing each source-to-receiver path and optimizing total distribution-link cost are different mathematical objectives. Multicast protocols choose practical structures based on available routing state and policy.</p>
+<h3>Reverse Path Forwarding (RPF)</h3>
+<p>Flooding a multicast packet along many links can create loops and duplicates. RPF provides a check based on the expected path toward the source (or shared tree root for the relevant state). When a multicast packet arrives, the router checks whether its incoming interface is the expected reverse-path interface. If not, it rejects the packet for that forwarding state. If the packet passes the check, the router can forward it on its selected downstream interfaces, not back toward the upstream direction. In simple teaching models the expected upstream interface comes from the unicast routing table toward the source. Actual protocols can use multicast-specific routing information and resolve equal-cost choices explicitly.</p>
+<figure class="cn-figure ascii"><pre>Unicast route toward S at R3: via R1
+
+<pre><code>      S
+      │
+      R1 ─────────► R3  arrival from R1: PASS RPF
+      │            ▲
+      R2 ──────────┘     arrival from R2: FAIL RPF at R3</code></pre>
+<p>R3 forwards accepted packets only on its selected outgoing branches.</p></pre><figcaption>Concept diagram</figcaption></figure>
+<p>RPF prevents many loops/duplicates by admitting traffic from the correct upstream direction. It is not the same as testing the destination's unicast shortest path. It does not validate that the source is trustworthy. On multiaccess networks and in complex topologies, protocols may require additional forwarding-state mechanisms to resolve competing forwarders.</p>
+<h3>Flood-and-prune versus explicit join</h3>
+<p>In a dense-mode approach, assume many network segments have group members. Start by distributing traffic along reverse-path-valid branches. Routers without interested downstream receivers prune those branches. If interest later appears, a branch can be grafted or restored using the applicable mechanism. Initial flooding wastes bandwidth in sparse groups.</p>
+<p>In a sparse-mode approach, assume receivers are not everywhere. Routers send explicit joins toward a suitable source tree or shared root. Traffic is delivered only where a forwarding path has been established. Protocol Independent Multicast (PIM) uses existing routing information instead of requiring one specific unicast routing protocol. PIM Dense Mode and PIM Sparse Mode embody the corresponding approaches. PIM-SM commonly uses a rendezvous point for any-source multicast; Source-Specific Multicast (SSM) can use source-specific joins for (S,G) without the traditional RP discovery path. PIM is an inter-router multicast protocol, whereas IGMP handles local IPv4 membership.</p>
+<figure class="cn-figure ascii"><pre>Dense model:  S → flood eligible branches → prune empty branches
+Sparse model: receiver joins → upstream state installed → data follows tree</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Worked multicast routing case study</h3>
+<p>We will use the following graph. Each line is a link with the listed positive routing cost. Source S attaches to R1. Receivers A, B and C attach to R3, R4 and R5 respectively. R6 has no receiver. Assume the unicast routing costs are symmetric, group membership has been learned, and a source-based shortest-path multicast tree is constructed. Use the unique shortest paths where indicated; if there is an equal-cost tie, a protocol must choose an upstream interface consistently.</p>
+<figure class="cn-figure ascii"><pre>                    R2
+                 1 /  \ 2
+                  /    \
+ S ── R1 ── 2 ── R3 ── 2 ── R5 ── C
+       \          │           │
+        \ 4       │1          │ 3
+         \        │           │
+           ────── R4 ── 2 ── R6 (no members)
+                  │
+                  B
+ R3 also has A as a local receiver.
+
+<p>Router links: R1-R2=1, R2-R3=2, R1-R3=2,
+R1-R4=4, R3-R4=1, R3-R5=2, R4-R6=2, R5-R6=3.</p></pre><figcaption>Concept diagram</figcaption></figure>
+<p>The shortest path from R1 to R3 costs 2 directly. Going through R2 costs 1+2=3, so R3 uses R1 as its upstream. R4 is reached via R3 with cost 2+1=3, less than direct cost 4. R5 is reached via R3 with cost 2+2=4. R6 can be reached via R4 at cost 3+2=5, but it has no group receivers downstream in this topology. R2 also has no group receiver downstream on the selected tree.</p>
+<div class="box eg" id="CN3EX52-theory"><p class="bt">Worked illustration · Construct the source tree and forwarding state</p><p>Use the graph above with receivers A at R3, B at R4 and C at R5. Find the source-based forwarding tree, RPF incoming interfaces, outgoing interfaces and pruned branches. Assume a 10 Mbit/s stream and count router-to-router links only when comparing unicast and multicast bandwidth.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Router</th>
+<th>Expected upstream</th>
+<th>Outgoing multicast interfaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>Local source S</td>
+<td>R3</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>R1</td>
+<td>Local LAN A, R4, R5</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>R3</td>
+<td>Local LAN B</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>R3</td>
+<td>Local LAN C</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>R1 in shortest-path tree</td>
+<td>No needed outgoing branch</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>R4 in shortest-path tree</td>
+<td>No needed outgoing branch</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Tree's router links: R1–R3, R3–R4, R3–R5. R1 sends one copy to R3. R3 delivers to A and replicates toward R4 and R5. Those routers deliver to B and C. R2 and R6 branches are not needed after pruning/explicit membership selection. A packet from R2 into R3 fails R3's RPF check, since the expected source-facing interface is R1.</p>
+<p>Unicast: S→A uses R1–R3 (1 link); S→B uses R1–R3 and R3–R4 (2); S→C uses R1–R3 and R3–R5 (2). Total link traffic=5×10=50 Mbit/s summed over directed router links. The shared trunk R1–R3 carries 30 Mbit/s. Multicast: three tree links each carry 10 Mbit/s, total=30 Mbit/s summed over links, trunk=10 Mbit/s. Savings across the counted router links=50−30=<strong class="term-highlight">20 Mbit/s</strong>, or 40%. Trunk saving is 20/30≈66.7%. Router-link aggregate is a measure of network work, not the application receiver's individual throughput. Each receiver still receives the 10 Mbit/s stream.</p>
+</div>
+<h3>General multicast bandwidth calculations</h3>
+<p>Let stream rate be R bit/s. Count the router/link traversals for each separate unicast path. If receiver i needs hᵢ counted link traversals, total unicast link work per second is R times the sum of hᵢ. If a multicast tree uses E distinct directed links for one copy of each packet, its link work per second is R×E. These formulas ignore headers, tree-control traffic and local link effects. They assume every receiver wants the same stream and the multicast tree carries one copy on each counted directed edge.</p>
+<div id="CN3F114-theory"><div class="cn-math" role="math">Work<sub>unicast</sub> = R × Σh<sub>i</sub></div></div>
+<div id="CN3F115-theory"><div class="cn-math" role="math">Work<sub>multicast</sub> = R × E<sub>tree</sub></div></div>
+<div id="CN3F116-theory"><div class="cn-math" role="math">Saving<sub>percent</sub> = <span class="frac"><span>(Work<sub>unicast</sub> − Work<sub>multicast</sub>)</span><span>Work<sub>unicast</sub></span></span> × 100%</div></div>
+<p>For a shared trunk that would otherwise carry N unicast copies, unicast traffic is NR and multicast traffic R. This does not mean the entire network saves the same fraction; downstream branches still carry their own copies.</p>
+<div class="box eg" id="CN3EX53-theory"><p class="bt">Worked illustration · Shared trunk capacity</p><p>A campus service sends a 6 Mbit/s live stream to 40 receivers. All paths share a 100 Mbit/s upstream link and branch later. Compare unicast versus ideal multicast on that link only. Ignore all other traffic and protocol overhead.</p>
+<p>Unicast requires 40×6=240 Mbit/s on the shared link, so a 100 Mbit/s link cannot support all full-rate streams. Ideal multicast carries one copy: <strong class="term-highlight">6 Mbit/s</strong>, leaving 94 Mbit/s for other traffic. Saved offered trunk traffic=234 Mbit/s, or 97.5% of the 240 Mbit/s unicast demand. The link did not actually deliver 240 Mbit/s; this is a comparison of required capacity. If a receiver wants personalized video data, the shared-stream assumption may fail.</p>
+</div>
+<h3>Practical limits and distinction from application-layer distribution</h3>
+<p>IP multicast requires support in the relevant network path and administrative domain. The general public Internet does not provide universal end-to-end multicast reachability. Many applications instead use CDNs, relays or application-level distribution trees. These can replicate at application nodes using unicast connections. They offer different reliability, personalization and deployment properties. IP multicast itself does not guarantee reliability or in-order delivery, and end-to-end congestion control for heterogeneous multicast receivers requires suitable application or transport mechanisms. A reliable one-to-many service is not automatically provided by TCP; ordinary TCP connections are point-to-point.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Unicast is one-to-one; multicast delivers to members of a group; broadcast reaches eligible nodes in a broadcast domain.</li>
+<li>IPv4 multicast range 224.0.0.0/4. Group destination identifies group, not a conventional unicast subnet host.</li>
+<li>IGMP manages local IPv4 group membership; PIM is inter-router multicast routing.</li>
+<li>Source trees use (S,G); shared trees use (*,G) and may use an RP.</li>
+<li>RPF checks the expected incoming source-facing (or relevant root-facing) interface, not the destination's unicast route.</li>
+<li>Flood-and-prune suits dense membership; explicit joins avoid flooding empty branches in sparse membership.</li>
+<li>Replicate at branches: count separate unicast path traversals versus distinct tree edges for aggregate link-work numericals.</li>
+<li>This detailed lesson and case study supplement the supplied syllabus because the standalone case study was not found in the source files.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN3REV19" href="#sure">Revision points →</a> <a data-jump="formulas:CN3FSEC19" href="#formulas">Formula sheet →</a></p></section><div class="unit-banner" data-label="Unit 4 · Network, link, physical &amp; WLAN" data-toc="u" id="CN4"><div class="side">Unit 4 · 18 lessons</div><h2>Network Layer, Link Layer, Physical Layer and WLAN</h2><p>DHCP, ICMP, IPv6, routing, error detection, shared media, ARP, switched Ethernet, VLAN, web-request synthesis, signaling and WLAN.</p></div><div class="box idea"><p class="bt">Sources and coverage · Unit 4</p><p>Based on the supplied Unit 4 syllabus, <b>UE25CS243A Merged Notes</b> Unit 4 Part 1 (PDF pages 195–242) and Part 2 (243–304), the corresponding lecture slides, and Kurose &amp; Ross, <i>Computer Networking: A Top-Down Approach</i>, 8th edition, relevant network-layer control, link-layer, physical-media and wireless sections. The supplied syllabus and course notes control the topic order and scope. The course routing and error-detection examples are adapted with independently calculated solutions. DHCP field and timer clarifications, the IPv6 Next Header correction, IPv6 source fragmentation, Hamming-distance bounds, classic Ethernet timing details, Nyquist/Shannon capacity, and additional WLAN access details are supporting explanations, not claims of verbatim slide coverage. The web-request addresses are illustrative historical course values, not current DNS records. All new examples are instructional, not official PYQs.</p></div><section class="lesson" data-label="U4.1 · DHCP — automatic network configuration" data-toc="s" id="CN4L01"><div class="track">Unit 4 · Lesson 01</div><h2>DHCP — automatic network configuration</h2><p>A newly connected host needs an IP address, a subnet mask, a default gateway and a DNS server. Without these values, it cannot communicate normally across networks. An administrator can set them manually. This becomes difficult when hundreds of devices move between networks. <strong class="term-highlight">Dynamic Host Configuration Protocol (DHCP)</strong> automates the configuration process.</p>
+<h3>Static configuration and leases</h3>
+<ul class="study-points">
+<li>Static configuration assigns settings manually. It is useful for devices that need predictable addresses. Incorrect masks and duplicate IP addresses cause failures.</li>
+<li>Dynamic configuration gives a host an address from a managed pool for a limited time called a <strong class="term-highlight">lease</strong>. The server can reuse an expired or released address. A host that disconnects without sending RELEASE does not immediately free its lease.</li>
+<li>The subnet mask identifies the network prefix. The default gateway is a local router interface. The DNS server can be local or remote. DHCP provides these settings; it does not perform DNS resolution or ordinary packet forwarding.</li>
+</ul>
+<figure class="cn-figure"><svg aria-label="Configuration after joining a network" role="img" viewbox="0 0 760 138"><defs><marker id="arrow-F2000" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F2000)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F2000)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F2000)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="52"><tspan dy="0" x="104.0">Unconfigured laptop</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="52"><tspan dy="0" x="288.0">Local switch or AP</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="52"><tspan dy="0" x="472.0">DHCP server</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="42"><tspan dy="0" x="656.0">IP address, mask,</tspan><tspan dy="19" x="656.0">gateway, DNS, lease</tspan></text></svg><figcaption>Configuration after joining a network</figcaption></figure>
+<h3>Why DHCP uses broadcasts</h3>
+<p>The client may not know its own IP address or the server's address. It already has a link-layer MAC address. It can send an IPv4 packet with source 0.0.0.0 and destination 255.255.255.255 inside an Ethernet broadcast frame. The server listens on <strong class="term-highlight">UDP port 67</strong>. The client listens on <strong class="term-highlight">UDP port 68</strong>. DHCP is an application protocol carried over UDP and IP, even though its purpose is network-layer configuration.</p>
+<h3>DORA: Discover, Offer, Request, ACK</h3>
+<figure class="cn-figure"><svg aria-label="Initial DHCP exchange (broadcast model)" role="img" viewbox="0 0 760 364"><defs><marker id="ar-S2000" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Client</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="349"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">DHCP server</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="349"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">DISCOVER — locate a server</text><line marker-end="url(#ar-S2000)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">OFFER — address and lease</text><line marker-end="url(#ar-S2000)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">REQUEST — select offer</text><line marker-end="url(#ar-S2000)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="277">ACK — confirm configuration</text><line marker-end="url(#ar-S2000)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="285" y2="285"></line></svg><figcaption>Initial DHCP exchange (broadcast model) · time flows down</figcaption></figure>
+<p>Consider subnet 223.1.2.0/24. The router is 223.1.2.9, the server is 223.1.2.5 and a laptop arrives.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Source IP:UDP port</th>
+<th>Destination IP:UDP port</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Discover</td>
+<td>0.0.0.0:68</td>
+<td>255.255.255.255:67</td>
+<td>Find servers</td>
+</tr>
+<tr>
+<td>Offer</td>
+<td>223.1.2.5:67</td>
+<td>Broadcast or client:68</td>
+<td>Propose 223.1.2.4</td>
+</tr>
+<tr>
+<td>Request</td>
+<td>0.0.0.0:68</td>
+<td>255.255.255.255:67</td>
+<td>Select the offered lease</td>
+</tr>
+<tr>
+<td>ACK</td>
+<td>223.1.2.5:67</td>
+<td>Broadcast or client:68</td>
+<td>Commit configuration</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>The client sends DISCOVER with a transaction identifier (xid), client identifier or hardware address and requested options. The Ethernet destination is FF:FF:FF:FF:FF:FF.</li>
+<li>The server chooses an available address for the client's subnet. OFFER carries the proposed IP in the <strong class="term-highlight">yiaddr</strong> (your IP address) field. It includes options such as lease duration and mask. The client matches the transaction identifier.</li>
+<li>The client may receive several offers. It broadcasts REQUEST with the requested IP address and selected server identifier options. Other servers see that their offers were not selected.</li>
+<li>The selected server validates and commits the lease. ACK provides the final settings. The client may check for an address conflict before using it.</li>
+<li>The client installs its connected-subnet route and default route. It can now use ARP to find the gateway MAC and DNS to resolve a server name.</li>
+</ol>
+<div class="box trap"><p class="bt">Source clarification</p><p>The course's simplified trace changes the transaction identifier and places the requested IP in yiaddr on REQUEST. In the ordinary initial DORA exchange, xid associates replies with the transaction; the selecting REQUEST uses requested-IP and server-identifier options and its yiaddr is zero. OFFER and ACK may be broadcast or unicast according to client state and flags. Do not assume every DHCP packet is always broadcast.</p>
+</div>
+<h3>Encapsulation and relay</h3>
+<figure class="cn-figure ascii"><pre>DHCP message: xid, client ID, options
+   ↓ UDP header: 68 → 67
+[ UDP | DHCP ]
+   ↓ IPv4 header: 0.0.0.0 → 255.255.255.255
+[ IP | UDP | DHCP ]
+   ↓ Ethernet header and FCS
+[ Broadcast MAC | Client MAC | Type | IP datagram | FCS ]
+   ↓ physical signals</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A switch floods the frame inside its VLAN. At the server, Ethernet checks the FCS and passes the IP datagram upward. IP identifies UDP. UDP delivers the payload to port 67. The reverse process delivers the response to port 68. A router does not ordinarily forward a limited broadcast. A <strong class="term-highlight">DHCP relay</strong> receives the local request and forwards it to a remote server. The server can select the proper pool using relay information such as giaddr. A centralized server can therefore serve many subnets.</p>
+<h3>Renewal, rebinding and expiry</h3>
+<p>The host keeps its address while the lease remains valid. It normally tries to renew before expiry. Unless the server specifies different values, T1 is 50% and T2 is 87.5% of the lease. At T1 it normally unicasts REQUEST to its leasing server. At T2, if renewal failed, it broadcasts a rebinding request. At expiry it must stop using the address if no valid lease exists. DHCPNAK rejects invalid configuration; DHCPDECLINE reports a conflict; DHCPRELEASE returns the lease; DHCPINFORM requests options for an already configured host.</p>
+<div id="CN4F01-theory"><div class="cn-math" role="math">T<sub>1</sub> = <span class="frac"><span>T<sub>lease</sub></span><span>2</span></span></div></div>
+<div id="CN4F02-theory"><div class="cn-math" role="math">T<sub>2</sub> = <span class="frac"><span>7T<sub>lease</sub></span><span>8</span></span></div></div>
+<div class="box eg" id="CN4EX01-theory"><p class="bt">Worked illustration · Lease timers</p><p>A host receives a 3600 s lease at 10:00:00. Assume default timers. Find T1, T2 and expiry if no reply arrives.</p>
+<ul>
+<li>T1 = 3600 × 0.5 = 1800 s = 30 min. Renewal begins at 10:30:00.</li>
+<li>T2 = 3600 × 0.875 = 3150 s = 52 min 30 s. Rebinding begins at 10:52:30.</li>
+<li>Expiry = 3600 s = one hour, at 11:00:00. A successful renewal changes the lease timeline.</li>
+</ul>
+<p><strong class="term-highlight">Answer:</strong> 10:30:00, 10:52:30 and 11:00:00.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC01" href="#formulas">Related formulas →</a></p></div>
+<div id="CN4F03-theory"><div class="cn-math" role="math">N<sub>free</sub> = N<sub>pool</sub> − N<sub>reserved</sub> − N<sub>active</sub></div></div>
+<div class="box eg" id="CN4EX02-theory"><p class="bt">Worked illustration · Lease pool</p><p>A pool covers 192.168.10.20 through 192.168.10.119 inclusive. Ten addresses are reserved and 64 dynamic leases are active. How many additional dynamic clients can receive an address?</p>
+<p>The inclusive count is 119 − 20 + 1 = 100. The dynamic pool has 100 − 10 = 90 addresses. Subtract 64 active leases to obtain 26 free addresses. Assume no pending offers or other exclusions.</p>
+<p><strong class="term-highlight">Answer:</strong> 26 additional clients.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC01" href="#formulas">Related formulas →</a></p></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>DHCP is a plug-and-play configuration protocol. It uses UDP 67 (server), 68 (client).</li>
+<li>DORA: Discover, Offer, Request, ACK. Initial source 0.0.0.0 and destination 255.255.255.255.</li>
+<li>ACK confirms the address, mask, gateway, DNS and lease. Relay enables remote servers.</li>
+<li>Default T1 = 50%, T2 = 87.5% of lease. An expired lease cannot be used.</li>
+<li>DHCP does not replace ARP, DNS or routing.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV01" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC01" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.2 · ICMP — network control, ping and traceroute" data-toc="s" id="CN4L02"><div class="track">Unit 4 · Lesson 02</div><h2>ICMP — network control, ping and traceroute</h2><p>IP provides best-effort delivery. A router may discard a packet because no route exists, its TTL expires, or its size exceeds a link MTU. Without feedback, the source cannot easily diagnose the failure. <strong class="term-highlight">Internet Control Message Protocol (ICMP)</strong> carries network-layer control and diagnostic information. It does not make IP reliable; an ICMP message itself can be lost.</p>
+<h3>ICMP encapsulation and format</h3>
+<figure class="cn-figure ascii"><pre>[ IPv4 header: Protocol = 1 ] [ ICMP header ] [ ICMP data ]
+                               ┌────────┬────────┬─────────────┐
+                               │ Type 8 │ Code 8 │ Checksum 16 │ bits
+                               └────────┴────────┴─────────────┘
+                         More fields depend on message type</pre><figcaption>Concept diagram</figcaption></figure>
+<p>ICMP is carried directly inside IP, not TCP or UDP. IPv4 Protocol = 1; IPv6 Next Header = 58 for ICMPv6. ICMP has type and code values, not port numbers. The first byte identifies the message family, the second identifies a subtype, and the checksum detects corruption. An IPv4 error report quotes the original IP header and at least the first eight payload bytes in the traditional model. Those bytes often include the transport ports, so the source can identify the affected socket. Echo messages include identifier, sequence number and data to match replies.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>Echo reply</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0</td>
+<td>Destination network unreachable</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>Destination host unreachable</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2</td>
+<td>Destination protocol unreachable</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>Destination port unreachable</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td>Fragmentation needed, DF set</td>
+</tr>
+<tr>
+<td>3</td>
+<td>6, 7</td>
+<td>Network unknown, host unknown (historical)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0</td>
+<td>Source quench (deprecated)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0–3</td>
+<td>Redirect variants</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0</td>
+<td>Echo request</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0</td>
+<td>Router advertisement</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0</td>
+<td>Router solicitation</td>
+</tr>
+<tr>
+<td>11</td>
+<td>0</td>
+<td>TTL expired in transit</td>
+</tr>
+<tr>
+<td>11</td>
+<td>1</td>
+<td>Fragment reassembly time exceeded</td>
+</tr>
+<tr>
+<td>12</td>
+<td>0</td>
+<td>Parameter problem (header pointer)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The sender of an error report can be an intermediate router or the final host. A redirect advises a host about a better local first hop under suitable conditions. Source quench historically asked senders to slow down; it is obsolete. TCP congestion control does not rely on it. ICMP error generation is restricted for some broadcast/multicast packets, noninitial fragments and other ICMP errors to avoid recursive errors and amplification.</p>
+<h3>Ping</h3>
+<p>Ping sends an Echo Request. The target returns an Echo Reply if its policy permits. The source matches replies and computes elapsed time. <strong class="term-highlight">Round-trip time (RTT)</strong> contains forward delay, remote processing and reverse delay. A failed ping is not proof that the destination is offline. Firewalls and rate limits can suppress replies while other traffic works.</p>
+<figure class="cn-figure"><svg aria-label="Ping" role="img" viewbox="0 0 760 234"><defs><marker id="ar-S2001" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Source</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="219"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Destination</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="219"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">ICMP Echo Request (8/0)</text><line marker-end="url(#ar-S2001)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">ICMP Echo Reply (0/0)</text><line marker-end="url(#ar-S2001)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line></svg><figcaption>Ping · time flows down</figcaption></figure>
+<div id="CN4F04-theory"><div class="cn-math" role="math">RTT = t<sub>receive</sub> − t<sub>send</sub></div></div>
+<div id="CN4F05-theory"><div class="cn-math" role="math">Loss<sub>percentage</sub> = <span class="frac"><span>(N<sub>sent</sub> − N<sub>received</sub>)</span><span>N<sub>sent</sub></span></span> × 100%</div></div>
+<div id="CN4F06-theory"><div class="cn-math" role="math">RTT<sub>mean</sub> = <span class="frac"><span>ΣRTT<sub>i</sub></span><span>N<sub>received</sub></span></span></div></div>
+<div class="box eg" id="CN4EX03-theory"><p class="bt">Worked illustration · Ping statistics</p><p>Five probes are sent. Four replies arrive with RTTs 12, 14, 18 and 20 ms. One times out. Find loss and mean RTT.</p>
+<p>Lost = 5 − 4 = 1. Loss = 1/5 × 100 = 20%. The successful samples sum to 64 ms. Divide by 4, not 5. A timed-out sample has no measured RTT; it is not a zero-delay sample.</p>
+<p><strong class="term-highlight">Answer:</strong> 20% observed loss; mean RTT = 16 ms; max RTT = 20 ms.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC02" href="#formulas">Related formulas →</a></p></div>
+<h3>Traceroute uses TTL</h3>
+<p>A forwarding router decreases IPv4 TTL. When the resulting value is zero, it discards the datagram and normally returns ICMP Time Exceeded. Traceroute sets an initial TTL of 1, then 2, then 3 and so on. Each group of probes can reveal a router farther along the path.</p>
+<figure class="cn-figure ascii"><pre>TTL 1: S ───► R1 ✕ ─── R2 ─── R3 ─── D
+               └── ICMP 11/0 to S
+TTL 2: S ───► R1 ───► R2 ✕ ── R3 ─── D
+                        └── ICMP 11/0
+TTL 3: S ───► R1 ───► R2 ───► R3 ✕ ── D
+                                 └── ICMP 11/0
+TTL 4: S ───► R1 ───► R2 ───► R3 ───► D
+                                         └─ ICMP 3/3</pre><figcaption>Concept diagram</figcaption></figure>
+<p>The textbook uses UDP probes sent to an unlikely destination port. At the destination, the port is closed, so the host sends ICMP Port Unreachable (3/3). Other traceroute implementations use ICMP Echo or TCP probes; their final replies differ. Asterisks indicate a timeout. A router may still forward traffic while declining to respond. ECMP and changes in routing can make probes follow different paths. Every displayed RTT is a separate round trip, not a one-way link delay.</p>
+<div class="box eg" id="CN4EX04-theory"><p class="bt">Worked illustration · Interpret a trace</p><p>A UDP traceroute gets R1: 5 ms at TTL 1, R2: 15 ms at TTL 2, R3: 13 ms at TTL 3 and D: 30 ms with ICMP 3/3 at TTL 4. How many routers are observed, and why can the third RTT be smaller than the second?</p>
+<p>TTL 1–3 expired at R1–R3 respectively. TTL 4 reached the destination. Three forwarding routers and four links are observed in this simple path. The probes encounter different queues, processing and possibly different return paths. RTT 13 ms does not imply negative link delay. Subtracting successive RTTs does not give exact link propagation times.</p>
+<p><strong class="term-highlight">Answer:</strong> Three observed routers; destination reached; 30 ms is the final probe RTT.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC02" href="#formulas">Related formulas →</a></p></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>ICMP is carried directly over IP. It has type/code, not transport ports.</li>
+<li>Echo request 8/0, reply 0/0; TTL expired 11/0; closed UDP port 3/3.</li>
+<li>Type 3 code 4 supports IPv4 path MTU discovery. Reassembly timeout is 11/1.</li>
+<li>Ping measures RTT. Traceroute varies TTL. A timeout does not prove a broken path.</li>
+<li>Source quench is deprecated; ICMP does not guarantee delivery.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV02" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC02" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.3 · IPv6 — addresses, notation, prefixes and address types" data-toc="s" id="CN4L03"><div class="track">Unit 4 · Lesson 03</div><h2>IPv6 — addresses, notation, prefixes and address types</h2><p>IPv4 has 32 address bits. Its theoretical space is limited, and allocation and growth made public addresses scarce. NAT conserves addresses but does not enlarge the address field. <strong class="term-highlight">IPv6</strong> uses 128 address bits. It also simplifies the base header and provides a mechanism for extension headers.</p>
+<div id="CN4F07-theory"><div class="cn-math" role="math">N<sub>IPv4</sub> = 2<sup>32</sup> = 4,294,967,296</div></div>
+<div id="CN4F08-theory"><div class="cn-math" role="math">N<sub>IPv6</sub> = 2<sup>128</sup> ≈ 3.40 × 10<sup>38</sup></div></div>
+<div id="CN4F09-theory"><div class="cn-math" role="math"><span class="frac"><span>N<sub>IPv6</sub></span><span>N<sub>IPv4</sub></span></span> = 2<sup>96</sup></div></div>
+<p>These theoretical counts include reserved addresses. They are not counts of publicly assignable interfaces.</p>
+<h3>Hexadecimal notation</h3>
+<p>Four binary bits form a hexadecimal digit. The digits 0–9 represent zero through nine; a–f represent ten through fifteen. An IPv6 address has 32 hexadecimal digits in eight 16-bit groups called hextets.</p>
+<figure class="cn-figure ascii"><pre>2001 : 0db8 : 0000 : 0000 : 0000 : 0000 : 00ab : 0007
+└──┘   └──┘                                               8 groups
+16 bits each                  8 × 16 = 128 bits</pre><figcaption>Concept diagram</figcaption></figure>
+<ul class="study-points">
+<li>Remove leading zeros in each hextet, but leave at least one digit. 00ab becomes ab; ab00 stays ab00.</li>
+<li>Replace one contiguous run of zero hextets with ::. A second :: would make the missing group count ambiguous.</li>
+<li>For canonical notation compress the longest run of at least two zero groups. If tied, use the leftmost run. Write lowercase hex. Other syntactically valid representations may denote the same address.</li>
+<li>To expand, count explicit groups, insert enough zero groups at :: to make eight, then pad each group to four digits.</li>
+</ul>
+<div class="box eg" id="CN4EX05-theory"><p class="bt">Worked illustration · Compress and expand</p><p>Compress FDEC:0000:0000:0000:0000:BBFF:0000:FFFF. Expand 2001:db8:7::a:2.</p>
+<p>First remove leading zeros: fdec:0:0:0:0:bbff:0:ffff. Four consecutive zero groups form the longest run, so replace them with ::. For the second address there are five explicit groups. Insert 8 − 5 = 3 zero groups at ::, then pad.</p>
+<p><strong class="term-highlight">Answers:</strong> fdec::bbff:0:ffff; 2001:0db8:0007:0000:0000:0000:000a:0002.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC03" href="#formulas">Related formulas →</a></p></div>
+<div class="box eg" id="CN4EX06-theory"><p class="bt">Worked illustration · Validate notation</p><p>Is 2001::ab::7 valid? Compress 2001:db8:0:0:3:0:0:4 canonically.</p>
+<p>The first address has two double colons, so the omitted groups cannot be uniquely located. It is invalid. The second has eight valid groups. Two runs of two zero groups tie, so compress the first run.</p>
+<p><strong class="term-highlight">Answer:</strong> Invalid; 2001:db8::3:0:0:4.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC03" href="#formulas">Related formulas →</a></p></div>
+<h3>Prefixes and address allocation</h3>
+<p>A /p prefix fixes p leading bits. The remaining 128 − p bits can vary. /64 is common for ordinary IPv6 LANs. Other prefix lengths exist, such as /127 point-to-point links and /128 host routes. IPv6 has no IPv4 broadcast address; do not subtract two automatically.</p>
+<div id="CN4F10-theory"><div class="cn-math" role="math">N<sub>addresses</sub> = 2<sup>128 − p</sup></div></div>
+<div id="CN4F11-theory"><div class="cn-math" role="math">N<sub>subnets</sub> = 2<sup>q − p</sup></div></div>
+<p>The second expression counts /q subprefixes within /p, with q ≥ p. Set all bits beyond the prefix to zero when writing the network prefix. A partial hextet can require a binary mask.</p>
+<div class="box eg" id="CN4EX07-theory"><p class="bt">Worked illustration · /48 to /64 subnet allocation</p><p>An organization receives 2001:db8:1234::/48. It allocates /64 LANs. Find their number and range.</p>
+<p>The first three hextets are fixed by /48. /64 fixes one more hextet. That field has 16 bits, so 2¹⁶ = 65,536 subnets. The fourth hextet runs from 0000 to ffff. First = 2001:db8:1234::/64. Last = 2001:db8:1234:ffff::/64. Each contains 2⁶⁴ theoretical addresses.</p>
+<p><strong class="term-highlight">Answer:</strong> 65,536 subnets, 2⁶⁴ addresses per subnet.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC03" href="#formulas">Related formulas →</a></p></div>
+<div class="box eg" id="CN4EX08-theory"><p class="bt">Worked illustration · Non-hextet prefix</p><p>Find the /60 network of 2001:db8:abcd:12f7::9, and the number of /64 subnets inside it.</p>
+<p>60 = 3 × 16 + 12. Keep the first three hextets and first three hex digits of the fourth. Clear the last hex digit of 12f7 to produce 12f0. Clear all later hextets. Four bits remain for the /64 subnet field, giving 2⁴ = 16 subnets (12f0 through 12ff).</p>
+<p><strong class="term-highlight">Answer:</strong> 2001:db8:abcd:12f0::/60; 16 subnets.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC03" href="#formulas">Related formulas →</a></p></div>
+<h3>Address types</h3>
+<figure class="cn-figure ascii"><pre>Unicast:     S ─────────► A
+Multicast:   S ──┬─────► A (group member)
+                 └─────► C (group member)
+Anycast:     S ─────────► B (one selected member)
+             A and C also advertise that address</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Unicast identifies an interface. Multicast identifies a group of interfaces. Anycast assigns the same address to several interfaces and routing delivers to one member, according to routing metrics, not necessarily geography. Anycast uses unicast address space. IPv6 does not have broadcast addresses; multicast replaces many broadcast functions.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Address or prefix</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>::/128</td>
+<td>Unspecified</td>
+</tr>
+<tr>
+<td>::1/128</td>
+<td>Loopback</td>
+</tr>
+<tr>
+<td>fe80::/10</td>
+<td>Link-local unicast; stays on local link</td>
+</tr>
+<tr>
+<td>2000::/3</td>
+<td>Common global unicast range</td>
+</tr>
+<tr>
+<td>fc00::/7</td>
+<td>Unique local (locally assigned typically fd00::/8)</td>
+</tr>
+<tr>
+<td>ff00::/8</td>
+<td>Multicast</td>
+</tr>
+<tr>
+<td>ff02::1</td>
+<td>All nodes on local link</td>
+</tr>
+<tr>
+<td>ff02::2</td>
+<td>All routers on local link</td>
+</tr>
+<tr>
+<td>2001:db8::/32</td>
+<td>Documentation</td>
+</tr>
+</tbody>
+</table></div>
+<p>An interface may have several IPv6 addresses. Link-local addresses support neighbor discovery before global configuration is complete. Router advertisements provide on-link prefixes and default router information. SLAAC and DHCPv6 are related configuration methods. IPv6 neighbor discovery replaces ARP. These are supporting protocol distinctions rather than a separate DHCPv6 syllabus module.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>IPv6 is 128 bits, eight 16-bit hextets; IPv4 is 32 bits.</li>
+<li>Remove leading zeros; use :: once only. Canonical form uses longest zero run, leftmost tie.</li>
+<li>/p contains 2^(128−p) addresses; /q subnets number 2^(q−p).</li>
+<li>Unicast = one interface; multicast = group; anycast = one selected member. No IPv6 broadcast.</li>
+<li>fe80::/10 link-local, ff00::/8 multicast, ::1 loopback, :: unspecified.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV03" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC03" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.4 · IPv6 packet format and IPv4-to-IPv6 transition" data-toc="s" id="CN4L04"><div class="track">Unit 4 · Lesson 04</div><h2>IPv6 packet format and IPv4-to-IPv6 transition</h2><p>A router must inspect a packet's header to forward it. IPv4 has a variable-length header and a checksum that changes when TTL changes. IPv6 reduces this per-hop work by using a fixed <strong class="term-highlight">40-byte base header</strong>. Optional information follows the base header in separate extension headers. A router does not fragment an IPv6 packet in transit.</p>
+<h3>Base header — read every field</h3>
+<figure class="cn-figure ascii"><pre> 0     4          12                          32 bits
+ ┌─────┬───────────┬───────────────────────────┐
+ │Ver 4│Traffic 8  │      Flow Label 20        │
+ ├─────────────────┬─────────────┬─────────────┤
+ │Payload Length 16│Next Header 8│Hop Limit 8  │
+ ├─────────────────────────────────────────────┤
+ │             Source address 128 bits         │
+ ├─────────────────────────────────────────────┤
+ │          Destination address 128 bits       │
+ └─────────────────────────────────────────────┘
+                40 bytes in total</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th style="text-align:right">Bits</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Version</td>
+<td style="text-align:right">4</td>
+<td>6 for IPv6 (0110)</td>
+</tr>
+<tr>
+<td>Traffic Class</td>
+<td style="text-align:right">8</td>
+<td>Differentiated services and ECN</td>
+</tr>
+<tr>
+<td>Flow Label</td>
+<td style="text-align:right">20</td>
+<td>Helps identify packets of a flow; does not guarantee QoS</td>
+</tr>
+<tr>
+<td>Payload Length</td>
+<td style="text-align:right">16</td>
+<td>Bytes after the 40-byte base header, including extension headers</td>
+</tr>
+<tr>
+<td>Next Header</td>
+<td style="text-align:right">8</td>
+<td>Identifies the immediately following header</td>
+</tr>
+<tr>
+<td>Hop Limit</td>
+<td style="text-align:right">8</td>
+<td>Router decrements before forwarding; discard if zero</td>
+</tr>
+<tr>
+<td>Source address</td>
+<td style="text-align:right">128</td>
+<td>Sender address</td>
+</tr>
+<tr>
+<td>Destination address</td>
+<td style="text-align:right">128</td>
+<td>Destination or routing-header-selected intermediate destination</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first two 32-bit words are 8 bytes. The addresses add 16 bytes each. Total = 8 + 16 + 16 = 40 bytes. The 16-bit payload length counts every byte following the base header. In an ordinary packet, the maximum is 65,535 bytes. Special jumbograms use different rules and are not part of the normal numerical model.</p>
+<div id="CN4F12-theory"><div class="cn-math" role="math">H<sub>base</sub> = <span class="frac"><span>320</span><span>8</span></span> = 40 bytes</div></div>
+<div id="CN4F13-theory"><div class="cn-math" role="math">L<sub>IPv6</sub> = 40 + L<sub>payload</sub></div></div>
+<div id="CN4F14-theory"><div class="cn-math" role="math">L<sub>payload</sub> = ΣH<sub>extensions</sub> + L<sub>upper</sub></div></div>
+<div id="CN4F15-theory"><div class="cn-math" role="math">L<sub>application</sub> = L<sub>IPv6</sub> − 40 − ΣH<sub>extensions</sub> − H<sub>transport</sub></div></div>
+<h3>Extension headers and Next Header chaining</h3>
+<figure class="cn-figure ascii"><pre>[ IPv6 base ] → [ Routing ext. ] → [ Fragment ext. ] → [ TCP ] → [ Data ]
+   NH = 43            NH = 44            NH = 6</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Each header identifies the next header. The receiver follows the chain until it reaches a transport protocol or No Next Header. Extension headers are not counted in the fixed 40 bytes. Hop-by-Hop Options may be examined by routers according to their configuration. Other extension headers are usually processed at designated destinations. The order is controlled by protocol rules, not arbitrary.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th style="text-align:right">Next Header</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td>Hop-by-Hop Options</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td>UDP</td>
+</tr>
+<tr>
+<td style="text-align:right">43</td>
+<td>Routing</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td>Fragment</td>
+</tr>
+<tr>
+<td style="text-align:right">50</td>
+<td>ESP</td>
+</tr>
+<tr>
+<td style="text-align:right">51</td>
+<td>AH</td>
+</tr>
+<tr>
+<td style="text-align:right">58</td>
+<td>ICMPv6</td>
+</tr>
+<tr>
+<td style="text-align:right">59</td>
+<td>No Next Header</td>
+</tr>
+<tr>
+<td style="text-align:right">60</td>
+<td>Destination Options</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box trap"><p class="bt">Header number correction</p><p>The notes' IPv6 Next Header table includes 2 for ICMP. For ICMPv6 use 58. IPv4 ICMP is protocol 1, and protocol number 2 is IGMP. Do not memorize the incorrect table entry. IPv6 can support IPsec through AH and ESP, but IPv6 traffic is not automatically encrypted.</p>
+</div>
+<div class="box eg" id="CN4EX09-theory"><p class="bt">Worked illustration · Decode an IPv6 header</p><p>The first 32 bits of an IPv6 packet are hexadecimal 6A512345. Payload Length = 1200, Next Header = 6, Hop Limit = 64. TCP header length is 20 bytes and there are no extension headers. Find the version, traffic class, flow label, total size and application payload.</p>
+<p>The first hex digit is version 6. The next two hex digits A5 form the 8-bit Traffic Class (165 decimal). The remaining five hex digits 12345 form the 20-bit Flow Label (hex 0x12345 = 74565 decimal). Payload length excludes the base header: 40 + 1200 = 1240 bytes total. Next Header 6 means TCP. The TCP header consumes 20 payload bytes, leaving 1180 application bytes. After three routers forward successfully, Hop Limit is 64 − 3 = 61.</p>
+<p><strong class="term-highlight">Answer:</strong> Version 6; Traffic Class 0xA5; Flow Label 0x12345; total 1240 B; application payload 1180 B; Hop Limit 61.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC04" href="#formulas">Related formulas →</a></p></div>
+<h3>IPv4 versus IPv6</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>IPv4</th>
+<th>IPv6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Address</td>
+<td>32 bits</td>
+<td>128 bits</td>
+</tr>
+<tr>
+<td>Base header</td>
+<td>20–60 bytes with options</td>
+<td>40 bytes</td>
+</tr>
+<tr>
+<td>Length</td>
+<td>Total Length includes header</td>
+<td>Payload Length excludes base header</td>
+</tr>
+<tr>
+<td>Checksum</td>
+<td>Header checksum</td>
+<td>No base header checksum</td>
+</tr>
+<tr>
+<td>Lifetime</td>
+<td>TTL</td>
+<td>Hop Limit</td>
+</tr>
+<tr>
+<td>Upper protocol</td>
+<td>Protocol field</td>
+<td>Next Header chain</td>
+</tr>
+<tr>
+<td>Fragmentation</td>
+<td>Source and, if allowed, routers</td>
+<td>Source only, Fragment extension</td>
+</tr>
+<tr>
+<td>Broadcast</td>
+<td>Supported</td>
+<td>No broadcast; multicast instead</td>
+</tr>
+<tr>
+<td>Address resolution</td>
+<td>ARP</td>
+<td>ICMPv6 Neighbor Discovery</td>
+</tr>
+</tbody>
+</table></div>
+<h3>IPv6 path MTU and fragmentation</h3>
+<p>An IPv6 router cannot cut a large datagram into fragments. If the outgoing link MTU is smaller than the packet, it discards the packet and sends ICMPv6 Packet Too Big (type 2) with the MTU. The sender can reduce its packet size or fragment at the source. Every IPv6 link must support an MTU of at least 1280 bytes at the IPv6 layer (or provide lower-layer adaptation). The receiver reassembles source fragments.</p>
+<p>The Fragment header is 8 bytes. It includes Next Header, reserved fields, a 13-bit fragment offset in units of 8 bytes, M (more fragments) and a 32-bit identification. For a simplified packet with only the base header and Fragment header, the nonfinal fragmentable portion must be divisible by eight.</p>
+<div id="CN4F16-theory"><div class="cn-math" role="math">P<sub>max</sub> = 8 × ⌊<span class="frac"><span>(MTU − 40 − 8)</span><span>8</span></span>⌋</div></div>
+<div id="CN4F17-theory"><div class="cn-math" role="math">Offset<sub>i</sub> = <span class="frac"><span>B<sub>before i</sub></span><span>8</span></span></div></div>
+<div class="box eg" id="CN4EX10-theory"><p class="bt">Worked illustration · Source fragmentation</p><p>A source must send 3000 bytes of fragmentable data over a path MTU of 1280 bytes. Assume a 40-byte base header and an 8-byte Fragment header in every fragment, no other headers, and maximum-sized nonfinal fragments. Find all fragment sizes, offsets and M flags.</p>
+<p>Available fragmentable data per packet = 1280 − 40 − 8 = 1232 B. It is already divisible by 8. Use 1232 + 1232 + 536 = 3000 B. Offset counts previous fragmentable bytes, not whole packet bytes. First offset = 0; second = 1232/8 = 154; third = 2464/8 = 308.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Fragment</th>
+<th style="text-align:right">Fragmentable bytes</th>
+<th style="text-align:right">Payload Length</th>
+<th style="text-align:right">Total size</th>
+<th style="text-align:right">Offset</th>
+<th style="text-align:right">M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align:right">1232</td>
+<td style="text-align:right">1240</td>
+<td style="text-align:right">1280</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align:right">1232</td>
+<td style="text-align:right">1240</td>
+<td style="text-align:right">1280</td>
+<td style="text-align:right">154</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align:right">536</td>
+<td style="text-align:right">544</td>
+<td style="text-align:right">584</td>
+<td style="text-align:right">308</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div></div>
+<p><strong class="term-highlight">Answer:</strong> Three fragments, offsets 0, 154, 308; flags 1, 1, 0. All use the same identification. This is a supporting calculation, not router fragmentation.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC04" href="#formulas">Related formulas →</a></p></div>
+<h3>Transition from IPv4 to IPv6</h3>
+<p>Replacing the Internet at one moment is impossible because networks belong to independent organizations. Old and new equipment must interoperate during the transition. <strong class="term-highlight">Dual stack</strong> allows a device to run IPv4 and IPv6. It selects the appropriate address family for communication. <strong class="term-highlight">Tunneling</strong> carries an IPv6 packet through an IPv4-only region by treating the whole IPv6 packet as the payload of an IPv4 packet. <strong class="term-highlight">Translation</strong> changes the network-layer format between address families; unlike tunneling, it does not merely wrap the original packet. NAT64/DNS64 are supporting examples of translation.</p>
+<figure class="cn-figure ascii"><pre>IPv6 host ──► Dual-stack B ══ IPv4-only routers ══► Dual-stack E ──► IPv6 host
+                  │                                      │
+                  └ add outer IPv4 header                └ remove outer header
+       [IPv6][data] → [IPv4 B→E][IPv6][data] → [IPv6][data]</pre><figcaption>Concept diagram</figcaption></figure>
+<ol>
+<li>The ingress receives the inner IPv6 packet. It uses a configured tunnel endpoint and adds an outer IPv4 header. For simple IPv6-in-IPv4 encapsulation the outer protocol is 41.</li>
+<li>IPv4-only routers inspect the outer IPv4 header. They forward toward E without parsing the inner IPv6 packet. The outer TTL changes on the IPv4 path.</li>
+<li>The egress removes the outer header. It resumes forwarding the inner IPv6 datagram.</li>
+<li>The outer header consumes extra MTU space. If the tunnel does not account for overhead, large packets can be lost or fragmented according to the outer IPv4 rules.</li>
+</ol>
+<div id="CN4F18-theory"><div class="cn-math" role="math">L<sub>outer</sub> = H<sub>outer</sub> + L<sub>inner</sub></div></div>
+<div id="CN4F19-theory"><div class="cn-math" role="math">MTU<sub>inner</sub> = MTU<sub>outer</sub> − H<sub>outer</sub></div></div>
+<div class="box eg" id="CN4EX11-theory"><p class="bt">Worked illustration · Tunnel overhead</p><p>A simple IPv6-in-IPv4 tunnel uses a 20-byte IPv4 header and crosses a path MTU of 1500 bytes. There are no extra tunnel headers. What is the maximum inner IPv6 packet size and its maximum TCP application data with no IPv6 extensions and a 20-byte TCP header?</p>
+<p>Inner MTU = 1500 − 20 = 1480 B. The IPv6 header uses 40 B and the TCP header uses 20 B. Application data = 1480 − 40 − 20 = 1420 B. Check: 20 + 40 + 20 + 1420 = 1500 B.</p>
+<p><strong class="term-highlight">Answer:</strong> Inner MTU 1480 B; TCP payload 1420 B.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC04" href="#formulas">Related formulas →</a></p></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>IPv6 base header is 40 bytes; Payload Length excludes it.</li>
+<li>Traffic Class 8, Flow Label 20, Payload Length 16, Next Header 8, Hop Limit 8; addresses 128 each.</li>
+<li>No header checksum, inline options or router fragmentation. Extension headers are chained.</li>
+<li>ICMPv6 Next Header 58; Packet Too Big supports path MTU discovery.</li>
+<li>Dual stack runs both protocols; tunneling encapsulates; translation changes protocol format.</li>
+<li>A tunnel reduces effective inner MTU by outer overhead.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV04" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC04" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.5 · Routing algorithms — link state and distance vector foundations" data-toc="s" id="CN4L05"><div class="track">Unit 4 · Lesson 05</div><h2>Routing algorithms — link state and distance vector foundations</h2><p>Forwarding moves one packet from an input interface to an output interface. Routing determines which output should be used for a destination. A network needs routing because its topology and costs can change. Manually configuring every route becomes impractical in a large network.</p>
+<h3>Represent the network as a graph</h3>
+<p>A graph G = (N,E) consists of nodes N (routers) and edges E (links). An edge has a cost c(x,y). The cost can represent hop count, a configured administrative metric or another measure. If the problem gives costs, use those costs. Do not replace them with physical distances or link speeds. A missing direct link has cost ∞. For an undirected graph, c(x,y) = c(y,x). Directed links need not have equal costs in both directions.</p>
+<figure class="cn-figure ascii"><pre>       2          4
+   A ───── B ───── C
+   │       │       │
+  1│      2│      1│
+   │       │       │
+   D ───── E ───── F
+       1          2</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A path is an ordered sequence of adjacent nodes. Path cost is the sum of edge costs. Least-cost does not necessarily mean fewest hops. The example above has A→B→C cost 6, while A→D→E→F→C cost 1+1+2+1 = 5, even though the second path has more links.</p>
+<div id="CN4F20-theory"><div class="cn-math" role="math">Cost(P) = Σc(v<sub>i</sub>, v<sub>i+1</sub>)</div></div>
+<h3>Classify routing algorithms</h3>
+<ul class="study-points">
+<li><strong class="term-highlight">Global (link state):</strong> Each router obtains a graph of the network and its link costs. It computes shortest paths locally. Dijkstra is the common algorithm.</li>
+<li><strong class="term-highlight">Decentralized (distance vector):</strong> Each router initially knows local link costs and receives distance estimates from neighbors. It computes new estimates using the Bellman-Ford recurrence.</li>
+<li><strong class="term-highlight">Static:</strong> Routes change rarely, often by manual configuration. A static route does not adapt automatically to a failed link unless other mechanisms handle the failure.</li>
+<li><strong class="term-highlight">Dynamic:</strong> A routing protocol adapts to topology changes or metric changes. Routing messages consume bandwidth and processing. Convergence takes time.</li>
+<li><strong class="term-highlight">Load-sensitive:</strong> Costs reflect current load. Such a choice can cause oscillation when traffic moves to a cheap path, increases its cost and then shifts back. Practical protocols often use relatively stable metrics.</li>
+</ul>
+<figure class="cn-figure"><svg aria-label="Control-plane to data-plane workflow" role="img" viewbox="0 0 760 254"><defs><marker id="arrow-F2001" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F2001)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F2001)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F2001)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M656.0 86 L656.0 128" fill="none" marker-end="url(#arrow-F2001)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="42"><tspan dy="0" x="104.0">Discover neighbors and</tspan><tspan dy="19" x="104.0">link costs</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="42"><tspan dy="0" x="288.0">Exchange routing</tspan><tspan dy="19" x="288.0">information</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="52"><tspan dy="0" x="472.0">Compute best paths</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="42"><tspan dy="0" x="656.0">Install forwarding</tspan><tspan dy="19" x="656.0">entries</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="168"><tspan dy="0" x="656.0">Forward packets</tspan></text></svg><figcaption>Control-plane to data-plane workflow</figcaption></figure>
+<p>Link-state information is flooded throughout a routing area. Each router builds a link-state database, runs Dijkstra rooted at itself and installs next hops. The phrase global knowledge does not require a centralized physical controller. Every router can compute independently using its copy of the graph. Distance-vector routers exchange vectors with directly connected neighbors rather than the whole graph. The Bellman-Ford calculation combines the cost to a neighbor with that neighbor's reported cost to the destination.</p>
+<h3>Routing table versus forwarding table</h3>
+<p>A routing information base may keep multiple routes, metrics and protocol attributes. The forwarding information base contains the selected information used in the data plane. To find a next hop, trace the computed shortest path from the current source and take the first adjacent node. The predecessor of the destination may be many hops away; it is not necessarily the next hop.</p>
+<div class="box eg" id="CN4EX12-theory"><p class="bt">Worked illustration · Least-cost versus minimum-hop route</p><p>Given A–B=2, B–C=4, A–D=1, D–E=1, E–F=2 and F–C=1, compare A→B→C and A→D→E→F→C. Give their path costs, hop counts and the next hop of the less expensive path.</p>
+<p>A→B→C costs 2+4=6 over two links. A→D→E→F→C costs 1+1+2+1=5 over four links. The cheaper path starts at D. A router using the given metrics selects D, even though the path uses more hops.</p>
+<p><strong class="term-highlight">Answer:</strong> Costs 6 and 5; hop counts 2 and 4; next hop D for the cheaper path.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC05" href="#formulas">Related formulas →</a></p></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>A graph contains routers, links and costs. Missing direct link = ∞; self cost = 0.</li>
+<li>Path cost is additive in the course model. Least cost is not necessarily fewest hops.</li>
+<li>Link state distributes topology; distance vector distributes estimates to neighbors.</li>
+<li>Dynamic routing adapts after a convergence interval.</li>
+<li>A forwarding entry gives the first hop, not the final predecessor.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV05" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC05" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.6 · Link-state routing — Dijkstra's algorithm" data-toc="s" id="CN4L06"><div class="track">Unit 4 · Lesson 06</div><h2>Link-state routing — Dijkstra's algorithm</h2><p>Dijkstra solves the single-source shortest-path problem for a graph with nonnegative edge costs. The input is the whole topology. The output is the least cost from a chosen source to every reachable node and one shortest-path tree. A link-state router can use that tree to construct forwarding entries.</p>
+<h3>The invariant that makes Dijkstra work</h3>
+<p>Suppose the router has already finalized several nodes. For every other node it keeps the cheapest known route through the finalized region. It selects the unfinalized node with the smallest tentative distance. Because all link costs are nonnegative, a route that reaches another unfinalized node first cannot later reduce the selected distance below that value. The selected node's distance is final. The router then checks whether passing through that node improves its neighbors' tentative routes. This operation is called <strong class="term-highlight">relaxation</strong>.</p>
+<ul class="study-points">
+<li>N′: set of finalized nodes, initially containing the source u.</li>
+<li>D(v): current tentative least-cost estimate from u to v.</li>
+<li>p(v): predecessor on the current best path, not necessarily the first hop.</li>
+<li>c(w,v): direct edge cost. Missing edge cost is ∞.</li>
+</ul>
+<div id="CN4F21-theory"><div class="cn-math" role="math">D(v) ← min(D(v), D(w) + c(w,v))</div></div>
+<p>If the second term is strictly smaller, set p(v) = w. If equal, a deterministic tie rule may retain the old path or choose another equal-cost predecessor. In an exam specify the tie rule. The final distances do not depend on which equal minimum is selected first, though the tree can differ.</p>
+<h3>Procedure</h3>
+<ol>
+<li>Set D(u)=0. Set D(v)=c(u,v) for neighbors and ∞ otherwise. Set predecessor u for direct neighbors. Put u into N′.</li>
+<li>Select the unfinalized node w with smallest finite D(w). If none exists, the remaining nodes are unreachable. Stop.</li>
+<li>Add w to N′. Relax each unfinalized neighbor of w using the formula.</li>
+<li>Repeat until all reachable nodes have been finalized.</li>
+<li>Recover paths by following predecessors backwards. Reverse the sequence to get source-to-destination path. Take its first hop for forwarding.</li>
+</ol>
+<figure class="cn-figure"><svg aria-label="One Dijkstra iteration" role="img" viewbox="0 0 760 254"><defs><marker id="arrow-F2002" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F2002)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F2002)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F2002)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M656.0 86 L656.0 128" fill="none" marker-end="url(#arrow-F2002)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="42"><tspan dy="0" x="104.0">Select smallest</tspan><tspan dy="19" x="104.0">tentative cost</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="52"><tspan dy="0" x="288.0">Add node to N′</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="42"><tspan dy="0" x="472.0">Relax remaining</tspan><tspan dy="19" x="472.0">neighbors</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="42"><tspan dy="0" x="656.0">Record updated</tspan><tspan dy="19" x="656.0">predecessors</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="168"><tspan dy="0" x="656.0">Repeat</tspan></text></svg><figcaption>One Dijkstra iteration</figcaption></figure>
+<div class="box eg" id="CN4EX13-theory"><p class="bt">Worked illustration · Full six-node trace (adapted from course notes)</p><p>Given undirected link costs u–v=2, u–x=1, u–w=5, v–x=2, v–w=3, x–w=3, x–y=1, w–y=1, w–z=5, y–z=2. Run Dijkstra from u. Choose y before v on the cost-2 tie. Find the final forwarding table.</p>
+<p>Use columns containing distance, predecessor. ∞ means there is no known path. Start by inspecting all direct edges from u.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th style="text-align:right">Step</th>
+<th>N′</th>
+<th>v</th>
+<th>w</th>
+<th>x</th>
+<th>y</th>
+<th>z</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td>u</td>
+<td>2,u</td>
+<td>5,u</td>
+<td>1,u</td>
+<td>∞</td>
+<td>∞</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td>ux</td>
+<td>2,u</td>
+<td>4,x</td>
+<td>1,u</td>
+<td>2,x</td>
+<td>∞</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>uxy</td>
+<td>2,u</td>
+<td>3,y</td>
+<td>1,u</td>
+<td>2,x</td>
+<td>4,y</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>uxyv</td>
+<td>2,u</td>
+<td>3,y</td>
+<td>1,u</td>
+<td>2,x</td>
+<td>4,y</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>uxyvw</td>
+<td>2,u</td>
+<td>3,y</td>
+<td>1,u</td>
+<td>2,x</td>
+<td>4,y</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>uxyvwz</td>
+<td>2,u</td>
+<td>3,y</td>
+<td>1,u</td>
+<td>2,x</td>
+<td>4,y</td>
+</tr>
+</tbody>
+</table></div></div>
+<p><strong class="term-highlight">Step 1 — choose x (1):</strong> Relax v: min(2,1+2)=2; w: min(5,1+3)=4 via x; y: min(∞,1+1)=2 via x. z has no direct edge to x.</p>
+<p><strong class="term-highlight">Step 2 — choose y (2):</strong> Relax w: min(4,2+1)=3 via y; z: min(∞,2+2)=4 via y. v remains 2.</p>
+<p><strong class="term-highlight">Step 3 — choose v (2):</strong> w candidate 2+3=5 is worse than 3. No change.</p>
+<p><strong class="term-highlight">Step 4 — choose w (3):</strong> z candidate 3+5=8 is worse than 4. No change.</p>
+<p><strong class="term-highlight">Step 5 — choose z (4):</strong> All nodes finalized. Trace predecessors backwards from each destination. The resulting routes are:</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Destination</th>
+<th>Path</th>
+<th style="text-align:right">Cost</th>
+<th>Next hop from u</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v</td>
+<td>u→v</td>
+<td style="text-align:right">2</td>
+<td>v</td>
+</tr>
+<tr>
+<td>x</td>
+<td>u→x</td>
+<td style="text-align:right">1</td>
+<td>x</td>
+</tr>
+<tr>
+<td>y</td>
+<td>u→x→y</td>
+<td style="text-align:right">2</td>
+<td>x</td>
+</tr>
+<tr>
+<td>w</td>
+<td>u→x→y→w</td>
+<td style="text-align:right">3</td>
+<td>x</td>
+</tr>
+<tr>
+<td>z</td>
+<td>u→x→y→z</td>
+<td style="text-align:right">4</td>
+<td>x</td>
+</tr>
+</tbody>
+</table></div></div>
+<p><strong class="term-highlight">Answer:</strong> Final costs (v,w,x,y,z) = (2,3,1,2,4). All destinations except v use x as the first hop.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC06" href="#formulas">Related formulas →</a></p></div>
+<figure class="cn-figure ascii"><pre>Shortest-path tree rooted at u
+         u
+        / \
+      2/   \1
+      v     x
+            │1
+            y
+           / \
+         1/   \2
+         w     z</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="box eg" id="CN4EX14-theory"><p class="bt">Worked illustration · Second six-node trace</p><p>Given u–v=7, u–w=3, u–x=5, v–w=3, w–x=4, v–y=4, w–y=8, x–y=7, x–z=9, y–z=2. Compute shortest paths from u.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th style="text-align:right">Step</th>
+<th>N′</th>
+<th>v</th>
+<th>w</th>
+<th>x</th>
+<th>y</th>
+<th>z</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td>u</td>
+<td>7,u</td>
+<td>3,u</td>
+<td>5,u</td>
+<td>∞</td>
+<td>∞</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td>uw</td>
+<td>6,w</td>
+<td>3,u</td>
+<td>5,u</td>
+<td>11,w</td>
+<td>∞</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>uwx</td>
+<td>6,w</td>
+<td>3,u</td>
+<td>5,u</td>
+<td>11,w</td>
+<td>14,x</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>uwxv</td>
+<td>6,w</td>
+<td>3,u</td>
+<td>5,u</td>
+<td>10,v</td>
+<td>14,x</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>uwxvy</td>
+<td>6,w</td>
+<td>3,u</td>
+<td>5,u</td>
+<td>10,v</td>
+<td>12,y</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>uwxvyz</td>
+<td>6,w</td>
+<td>3,u</td>
+<td>5,u</td>
+<td>10,v</td>
+<td>12,y</td>
+</tr>
+</tbody>
+</table></div></div>
+<ul>
+<li>Choose w at cost 3. v improves from 7 to 3+3=6. x candidate 3+4=7 is worse than 5. y becomes 3+8=11.</li>
+<li>Choose x at cost 5. y candidate 5+7=12 is worse than 11. z becomes 5+9=14.</li>
+<li>Choose v at cost 6. y improves to 6+4=10.</li>
+<li>Choose y at cost 10. z improves to 10+2=12. Choose z last.</li>
+<li>Trace back: v via w; w directly; x directly; y via v,w; z via y,v,w.</li>
+</ul>
+<p><strong class="term-highlight">Answer:</strong> Costs v=6, w=3, x=5, y=10, z=12. Next hops: w for v,w,y,z and x for x.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC06" href="#formulas">Related formulas →</a></p></div>
+<h3>Complexity and failure behavior</h3>
+<p>A straightforward implementation scans all unfinalized nodes for the minimum each round and checks edges in an adjacency matrix. Its time complexity is O(n²). With adjacency lists and a binary heap, the usual bound is O((n+e) log n). Complexity describes computation, not the network cost of distributing link-state advertisements. Link-state flooding needs sequence numbers and aging to avoid processing stale or duplicate advertisements. Each router recomputes after topology changes; transient loops can occur while databases or forwarding tables differ. A negative edge breaks the nonnegative-cost assumption of Dijkstra. A disconnected node retains ∞ and has no next hop.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Dijkstra uses global topology and nonnegative link costs.</li>
+<li>Initialize N′={source}; choose smallest tentative distance; relax neighbors.</li>
+<li>Relaxation: D(v)=min(D(v),D(w)+c(w,v)). Update predecessor on improvement.</li>
+<li>Equal costs can yield different trees, but identical shortest distances.</li>
+<li>Backtrack predecessor pointers; first hop determines forwarding.</li>
+<li>Basic implementation O(n²); unreachable nodes remain ∞.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV06" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC06" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.7 · Distance vector routing — Bellman-Ford and convergence" data-toc="s" id="CN4L07"><div class="track">Unit 4 · Lesson 07</div><h2>Distance vector routing — Bellman-Ford and convergence</h2><p>Link-state routing gives every router a map. Distance-vector routing instead asks each neighbor: how far is a destination from you? A router does not need to know the entire path that its neighbor uses. It adds the direct cost to that neighbor to the neighbor's reported distance. It chooses the smallest candidate. Repeated exchange spreads routing information through the network.</p>
+<h3>Derive the Bellman-Ford equation</h3>
+<p>Any path from x to destination y begins with a neighbor v. The cost of that path is the cost c(x,v) of the first edge plus the least cost from v to y. Minimize over all neighbors of x.</p>
+<div id="CN4F22-theory"><div class="cn-math" role="math">D<sub>x</sub>(y) = min<sub>v</sub> { c(x,v) + D<sub>v</sub>(y) }</div></div>
+<p>The minimum is over directly connected neighbors. D_x(x)=0. If no route exists, use ∞. The minimizing neighbor becomes the next hop. This is a distributed recurrence, not a shortest path computation requiring an entire graph at each node.</p>
+<figure class="cn-figure ascii"><pre>                   Dₐ(y)
+             a ──────────────► y
+          c(x,a)╱
+         x ───── b ──────────► y
+         │ c(x,b)    Dᵦ(y)
+         └────── c ──────────► y
+          c(x,c)    D꜀(y)
+Choose the minimum total cost, not the smallest reported D alone.</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Distributed, iterative and asynchronous operation</h3>
+<p>At startup a router knows itself at cost 0, direct neighbors at their link costs and other destinations at ∞. It stores the latest vector from each neighbor. When a local cost changes or a vector arrives, it recomputes its vector using all candidate neighbors. If its vector changes, it advertises the change to its neighbors. The algorithm is self-stopping in the ideal event-driven model; real protocols can also send periodic refreshes. Actual routers do not need global synchronized rounds. Exam tables often specify synchronous rounds so every node uses vectors from the previous row.</p>
+<div id="CN4F23-theory"><div class="cn-math" role="math">D<sub>x</sub><sup>new</sup>(y) = min<sub>v</sub> (c(x,v) + D<sub>v</sub><sup>old</sup>(y))</div></div>
+<div class="box eg" id="CN4EX15-theory"><p class="bt">Worked illustration · Choose a next hop from advertisements</p><p>Node u has links to v, x and w with costs 2, 1 and 5. Their advertised distances to z are 5, 3 and 3. Find the cost and next hop.</p>
+<p>Via v = 2+5=7. Via x = 1+3=4. Via w = 5+3=8. Choose the minimum of 7,4,8. Although x and w advertise the same destination cost, their local edge costs differ.</p>
+<p><strong class="term-highlight">Answer:</strong> Dᵤ(z)=4 via x.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC07" href="#formulas">Related formulas →</a></p></div>
+<div class="box eg" id="CN4EX16-theory"><p class="bt">Worked illustration · Complete synchronous triangle trace</p><p>Three routers x, y, z have undirected link costs x–y=2, y–z=1, x–z=7. Initialize direct costs and execute synchronous distance-vector updates. Give the final vectors and next hops.</p>
+<p>At round 0, vectors are ordered (x,y,z). x=(0,2,7); y=(2,0,1); z=(7,1,0). Every router uses only these vectors for the first update.</p>
+<p>For x to z: via y=2+1=3; via z=7+0=7. Choose y at 3. For x to y: direct=2; via z=7+1=8. Keep 2. For y to x: direct=2; via z=1+7=8. Keep 2. For y to z: direct=1; via x=2+7=9. Keep 1. For z to x: via y=1+2=3; direct=7. Choose y. For z to y: direct=1; via x=7+2=9. Keep 1.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th style="text-align:right">Round</th>
+<th>Vector x</th>
+<th>Vector y</th>
+<th>Vector z</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td>(0,2,7)</td>
+<td>(2,0,1)</td>
+<td>(7,1,0)</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td>(0,2,3)</td>
+<td>(2,0,1)</td>
+<td>(3,1,0)</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>(0,2,3)</td>
+<td>(2,0,1)</td>
+<td>(3,1,0)</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Round 2 uses round-1 values; x via z to y costs 7+1=8, z via x to y costs 7+2=9, and y via either alternative remains worse. No vector changes. The algorithm has converged.</p>
+<p><strong class="term-highlight">Answer:</strong> x→z via y, cost 3; z→x via y, cost 3; all other routes direct.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC07" href="#formulas">Related formulas →</a></p></div>
+<h3>State information diffusion: the nine-node grid</h3>
+<p>The course notes use a grid with edge a–b of cost 8 and the other drawn edges cost 1. There is no link between c and f. This creates an important case: a longer route in hop count can improve a direct but expensive route.</p>
+<figure class="cn-figure ascii"><pre> a ──8── b ──1── c
+ │       │
+ 1       1
+ │       │
+ d ──1── e ──1── f
+ │       │       │
+ 1       1       1
+ │       │       │
+ g ──1── h ──1── i</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="box eg" id="CN4EX17-theory"><p class="bt">Worked illustration · Compute a's distance vector over four rounds</p><p>For a 3×3 grid a,b,c / d,e,f / g,h,i, all horizontal and vertical adjacent pairs are connected with cost 1 except a–b costs 8 and c–f has no link. All edges are undirected. Initialize each vector from direct neighbors and perform synchronous updates. Compute a's vector after each round in order a,b,c,d,e,f,g,h,i.</p>
+<p>| Round | a | b | c | d | e | f | g | h | i |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 8 | ∞ | 1 | ∞ | ∞ | ∞ | ∞ | ∞ |
+| 1 | 0 | 8 | 9 | 1 | 2 | ∞ | 2 | ∞ | ∞ |
+| 2 | 0 | 3 | 9 | 1 | 2 | 3 | 2 | 3 | ∞ |
+| 3 | 0 | 3 | 4 | 1 | 2 | 3 | 2 | 3 | 4 |
+| 4 | 0 | 3 | 4 | 1 | 2 | 3 | 2 | 3 | 4 |</p>
+<p>At round 1, a knows two-hop routes: a→b→c cost 8+1=9, a→d→e cost 1+1=2 and a→d→g cost 2. At round 2, a learns a→d→e→b cost 3, which improves direct cost 8. It learns f and h at 3. At round 3, a discovers c via a→d→e→b→c (cost 4), and i via a→d→e→f→i (cost 4). At round 4 no new improvement occurs. Starting with direct costs at t=0, synchronous round k can incorporate paths of at most k+1 links. This is a statement about the ideal round model, not real clock time.</p>
+<p><strong class="term-highlight">Answer:</strong> Final vector (0,3,4,1,2,3,2,3,4).</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC07" href="#formulas">Related formulas →</a></p></div>
+<h3>Count to infinity: why bad news travels slowly</h3>
+<p>Distance-vector advertisements contain costs, not complete paths. A neighbor may report a route that actually goes back through the receiving router. After a cost increase, the receiving router can mistakenly use that neighbor as an alternative. Both routers then advertise larger and larger costs to each other. This causes a temporary routing loop.</p>
+<figure class="cn-figure ascii"><pre>Before: x ──4── y ──1── z      x ──50── z
+        y reaches x at 4; z reaches x through y at 5
+After:  x ──60─ y ◄──► z      x ──50── z
+        y believes z has cost 5; z believes y has cost 6</pre><figcaption>Concept diagram</figcaption></figure>
+<div class="box eg" id="CN4EX18-theory"><p class="bt">Worked illustration · Good news and bad news</p><p>In a triangle x–y=4, y–z=1, x–z=50. Initially Dᵧ(x)=4, D_z(x)=5 via y. First consider a decrease x–y to 1. Then independently consider an increase x–y to 60 from the original state. Trace updates and give final costs.</p>
+<p><strong class="term-highlight">Decrease:</strong> y computes min(1,1+5)=1 and sends it to z. z computes min(50,1+1)=2. y retains min(1,1+2)=1. The improvement converges quickly.</p>
+<p><strong class="term-highlight">Increase:</strong> y computes min(60,1+5)=6 via z. z computes min(50,1+6)=7 via y. y receives 7 and advertises 8. z receives 8 and advertises 9. Costs alternate 6,7,8,9,… . When y advertises 50, z's candidate through y is 51, greater than direct 50. z switches to the direct x link and advertises 50. y updates to min(60,1+50)=51 via z. The direct z–x link caps the count in this example. If no alternative exists, the loop can continue until the protocol's defined infinity is reached.</p>
+<p><strong class="term-highlight">Answer:</strong> Decrease: y=1, z=2. Increase: y=51 via z, z=50 direct. The exact number of messages depends on update timing and tie handling.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC07" href="#formulas">Related formulas →</a></p></div>
+<h3>Mitigations</h3>
+<ul class="study-points">
+<li><strong class="term-highlight">Split horizon:</strong> Do not advertise a route on the interface from which it was learned.</li>
+<li><strong class="term-highlight">Poisoned reverse:</strong> Advertise that route back to its next hop with cost ∞. This prevents the neighbor from mistaking it for an independent path. Two-router loops are mitigated; loops involving three or more routers can still occur.</li>
+<li><strong class="term-highlight">Route poisoning:</strong> Mark a failed route unreachable when a failure is detected. This is related to, but distinct from, poisoned reverse.</li>
+<li><strong class="term-highlight">Triggered updates:</strong> Advertise changes promptly instead of waiting for the periodic timer.</li>
+<li><strong class="term-highlight">Hold-down timer:</strong> Temporarily reject certain inconsistent updates after a failure. It trades faster acceptance of legitimate routes for reduced instability.</li>
+<li><strong class="term-highlight">Small infinity:</strong> RIP uses metric 16 as unreachable; usable hop-count routes are at most 15. This caps count-to-infinity at the expense of network diameter.</li>
+</ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Link state</th>
+<th>Distance vector</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Knowledge</td>
+<td>Full topology of area</td>
+<td>Local costs and neighbor vectors</td>
+</tr>
+<tr>
+<td>Algorithm</td>
+<td>Dijkstra</td>
+<td>Bellman-Ford</td>
+</tr>
+<tr>
+<td>Exchange</td>
+<td>Flood link-state information</td>
+<td>Send estimates to neighbors</td>
+</tr>
+<tr>
+<td>Computation</td>
+<td>Local graph calculation</td>
+<td>Iterative neighbor updates</td>
+</tr>
+<tr>
+<td>Main problems</td>
+<td>Flooding overhead, transient inconsistency, oscillation</td>
+<td>Slow bad-news convergence, loops, count to infinity</td>
+</tr>
+<tr>
+<td>Example protocol</td>
+<td>OSPF, IS-IS</td>
+<td>RIP</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Dₓ(y)=min over neighbors v of c(x,v)+Dᵥ(y); choose minimizing neighbor.</li>
+<li>Initial vectors contain self zero, direct costs, other destinations ∞.</li>
+<li>Synchronous rounds use previous vectors; asynchronous real routers update on events.</li>
+<li>Good news propagates quickly; stale vectors can cause count to infinity after cost increases.</li>
+<li>Split horizon, poisoned reverse, route poisoning, triggered updates, hold-down and small infinity mitigate loops.</li>
+<li>Link state exchanges topology; DV exchanges distances. Both compute least-cost routes in stable conditions.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV07" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC07" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.8 · Link-layer services, frames and NIC architecture" data-toc="s" id="CN4L08"><div class="track">Unit 4 · Lesson 08</div><h2>Link-layer services, frames and NIC architecture</h2><p>The network layer sends a datagram along a route. But a route consists of individual links. To cross each link, the datagram must travel between two adjacent interfaces. The <strong class="term-highlight">data link layer</strong> provides this one-hop transfer. Its packet is a <strong class="term-highlight">frame</strong>. The physical layer sends the bits of the frame as signals.</p>
+<h3>Hop-by-hop versus end-to-end</h3>
+<figure class="cn-figure ascii"><pre>Host A ── Ethernet ── Router R1 ── other link ── Router R2 ── Wi-Fi ── Host B
+      [Frame 1: IP datagram]     [Frame 2: IP datagram]      [Frame 3: IP datagram]
+      &lt;──── one hop ────&gt;        &lt;──── one hop ────&gt;         &lt;── one hop ──&gt;
+      &lt;──────────────────── IP delivery across route ───────────────────&gt;</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Nodes are devices that run link-layer protocols. A link is a channel connecting adjacent nodes. A wired switched path can contain several switches inside one logical IP subnet. A router terminates the incoming link-layer frame, processes the IP header and builds a new frame for the outgoing link. Link protocols may differ on successive hops. A link-layer protocol does not decide the entire end-to-end route.</p>
+<h3>Services provided by the link layer</h3>
+<ul class="study-points">
+<li><strong class="term-highlight">Framing:</strong> Place the network-layer datagram into a frame. Add header information such as MAC addresses and a trailer such as an FCS. The receiver identifies frame boundaries and extracts the datagram.</li>
+<li><strong class="term-highlight">Medium access control (MAC):</strong> Decide when a node may transmit on a shared medium. A point-to-point full-duplex link does not need collision arbitration in the same way as a shared channel.</li>
+<li><strong class="term-highlight">Reliable delivery:</strong> Some protocols use local ACKs and retransmissions across a link. Wi-Fi uses local retransmission for many unicast frames because wireless errors can occur frequently. Ethernet generally does not acknowledge each frame. TCP can still supply end-to-end reliability above an unreliable link protocol.</li>
+<li><strong class="term-highlight">Flow control:</strong> Regulate transfer between adjacent nodes where supported. This is different from TCP end-to-end flow control.</li>
+<li><strong class="term-highlight">Error detection:</strong> Identify a damaged frame so the receiver does not deliver it as valid data. Error detection does not necessarily identify which bit changed.</li>
+<li><strong class="term-highlight">Error correction:</strong> Use redundant bits to locate or reconstruct some corrupted data without retransmission. Forward error correction (FEC) avoids waiting for a retransmission but increases overhead.</li>
+<li><strong class="term-highlight">Duplex:</strong> Half duplex permits transmission in only one direction at a time; full duplex permits simultaneous transmission in both directions. Simplex permits only one direction.</li>
+</ul>
+<h3>Where is the link layer implemented?</h3>
+<figure class="cn-figure ascii"><pre>Application / OS network stack
+              │ datagram in system memory
+              ▼
+      Device driver ───── host bus (e.g. PCIe)
+              │ DMA descriptors / buffers
+              ▼
+      NIC controller (MAC, framing, FCS, queues)
+              │ bit/symbol interface
+              ▼
+      PHY / transceiver ───── copper, fiber, radio</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A <strong class="term-highlight">network interface card (NIC)</strong> includes link-layer control and physical-layer circuitry. The controller obtains outgoing data from host memory, builds frames, handles access rules and sends data to the PHY. The PHY converts data to electrical, optical or radio signals. On reception the PHY recovers bits. The MAC checks and removes the frame fields, then delivers data to the host through the driver. Modern NICs can use direct memory access (DMA), queues and hardware offload. The operating system controls configuration and supplies buffers. Link and physical functions are therefore implemented in both hardware and software/firmware, not only one layer of software.</p>
+<h3>Error model and redundancy</h3>
+<p>A link carries physical signals through a medium. Noise, attenuation, interference or sampling mistakes can change bits. Let D denote the protected data, and EDC the check bits. The sender computes EDC from D. It sends both. The receiver obtains D′ and EDC′. It checks whether their relationship is valid. If the check fails, it detects an error. If the check succeeds, the received word may be correct, or corruption may have transformed it into another valid codeword.</p>
+<figure class="cn-figure"><svg aria-label="Error detection and correction model" role="img" viewbox="0 0 760 254"><defs><marker id="arrow-F2003" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F2003)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F2003)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F2003)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M656.0 86 L656.0 128" fill="none" marker-end="url(#arrow-F2003)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="52"><tspan dy="0" x="104.0">D original data</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="52"><tspan dy="0" x="288.0">Compute redundant EDC</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="52"><tspan dy="0" x="472.0">Transmit D and EDC</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="52"><tspan dy="0" x="656.0">Possible bit errors</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="158"><tspan dy="0" x="656.0">Receiver validates</tspan><tspan dy="19" x="656.0">codeword</tspan></text></svg><figcaption>Error detection and correction model</figcaption></figure>
+<div id="CN4F24-theory"><div class="cn-math" role="math">L<sub>codeword</sub> = d + r</div></div>
+<div id="CN4F25-theory"><div class="cn-math" role="math">η<sub>data</sub> = <span class="frac"><span>d</span><span>d+r</span></span> × 100%</div></div>
+<p>The first formula assumes r check bits and no other overhead. More redundancy can improve protection, but it reduces the fraction of transmitted bits that carry data. The exact guarantees depend on the code, not just the number of check bits.</p>
+<div class="box eg" id="CN4EX19-theory"><p class="bt">Worked illustration · Redundancy overhead</p><p>A link protects 1000 data bits with 32 check bits. Ignore other overhead. Find total bits, data efficiency and check bits as a percentage of transmitted bits.</p>
+<p>Total = 1000+32=1032 bits. Data efficiency = 1000/1032 × 100 = 96.899%. Redundancy fraction = 32/1032 × 100 = 3.101%. If the question asks for overhead relative to original data instead, use 32/1000 × 100 = 3.2%.</p>
+<p><strong class="term-highlight">Answer:</strong> 1032 bits; 96.90% data efficiency; 3.10% transmitted-bit overhead (3.2% relative to data).</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC08" href="#formulas">Related formulas →</a></p></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>The link layer transfers a frame between adjacent nodes; the network layer handles a route.</li>
+<li>Every routed hop can use different frame headers and physical media.</li>
+<li>Link services include framing, MAC, optional reliability and flow control, detection and correction.</li>
+<li>NIC controller implements MAC/framing; PHY implements signaling.</li>
+<li>Detection does not guarantee correctness; FEC uses redundancy to correct certain errors.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV08" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC08" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.9 · Parity checks and two-dimensional error correction" data-toc="s" id="CN4L09"><div class="track">Unit 4 · Lesson 09</div><h2>Parity checks and two-dimensional error correction</h2><p>Parity is the simplest method for detecting changed bits. It constrains the number of ones in a protected word. A bit flip changes the parity. The receiver checks the constraint rather than comparing the received word with a copy of the original, which it does not have.</p>
+<h3>Single-bit parity</h3>
+<p>For <strong class="term-highlight">even parity</strong>, append a bit such that the total count of ones is even. For <strong class="term-highlight">odd parity</strong>, append a bit such that the total count is odd. XOR is addition modulo 2. XOR of all bits is 0 for an even count and 1 for an odd count.</p>
+<div id="CN4F26-theory"><div class="cn-math" role="math">p<sub>even</sub> = d<sub>1</sub> ⊕ d<sub>2</sub> ⊕ … ⊕ d<sub>n</sub></div></div>
+<div id="CN4F27-theory"><div class="cn-math" role="math">p<sub>odd</sub> = 1 ⊕ p<sub>even</sub></div></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ones in data</th>
+<th style="text-align:right">Even parity bit</th>
+<th style="text-align:right">Odd parity bit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Even</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Odd</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The receiver includes the parity bit when counting ones. In even parity a valid codeword has XOR zero. A single flip anywhere, including the check bit, changes XOR to one. Every odd number of bit flips changes parity; every even number leaves it unchanged. Parity cannot locate the changed bit. It cannot correct a single bit by itself because many positions could produce the same failed check.</p>
+<div class="box eg" id="CN4EX20-theory"><p class="bt">Worked illustration · Single-bit parity and two flips</p><p>Data is 10110110. Find the even and odd parity bits. What happens if the first and second bits of the even-parity codeword flip?</p>
+<p>There are five ones in the data. Even parity requires one additional 1; odd parity requires 0. Even codeword is 101101101. Flip the first bit from 1 to 0 and the second from 0 to 1: 011101101. The count is still six. The even parity check passes even though the data changed.</p>
+<p><strong class="term-highlight">Answer:</strong> Even bit 1, odd bit 0; two flips are not detected by single parity.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC09" href="#formulas">Related formulas →</a></p></div>
+<h3>Two-dimensional parity</h3>
+<p>Arrange d data bits in a matrix of i rows and j columns. Compute one parity bit per row and per column. Include a corner bit so the parity of the appended row and column is also valid. This makes an (i+1) by (j+1) codeword. When one bit flips, exactly one row check and one column check fail. Their intersection identifies the position, even when the changed bit is a parity bit.</p>
+<figure class="cn-figure ascii"><pre>          Data columns       Row parity
+          C1 C2 C3 C4
+Row 1      1  0  1  1          1
+Row 2      0  1  0  1          0
+Row 3      1  1  0  0          0
+Col parity 0  0  1  0          1  ← corner
+Every full row and column contains an even number of ones.</pre><figcaption>Concept diagram</figcaption></figure>
+<div id="CN4F28-theory"><div class="cn-math" role="math">d = i × j</div></div>
+<div id="CN4F29-theory"><div class="cn-math" role="math">r = i + j + 1</div></div>
+<div id="CN4F30-theory"><div class="cn-math" role="math">L<sub>total</sub> = (i+1)(j+1)</div></div>
+<div id="CN4F31-theory"><div class="cn-math" role="math">η<sub>data</sub> = <span class="frac"><span>ij</span><span>(i+1)(j+1)</span></span> × 100%</div></div>
+<p>These formulas assume a corner bit. If the question explicitly omits the corner bit, total redundancy is i+j and the guarantees for errors in parity bits differ.</p>
+<div class="box eg" id="CN4EX21-theory"><p class="bt">Worked illustration · Construct the course parity matrix</p><p>Four 7-bit data words are 1100111, 1011101, 0111001 and 0101001. Construct the full two-dimensional even parity codeword.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Data</th>
+<th style="text-align:right">Ones</th>
+<th style="text-align:right">Row parity</th>
+<th>Transmitted row</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1100111</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1</td>
+<td>11001111</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1011101</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1</td>
+<td>10111011</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0111001</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0</td>
+<td>01110010</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0101001</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">1</td>
+<td>01010011</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Count each data column: 2,3,2,3,2,1,4. For even parity the appended column-check bits are 0,1,0,1,0,1,0. The row-parity column has three ones, so its corner bit is 1. The appended parity row is 01010101. Check that this row has four ones.</p>
+<p>Original bits = 4×7=28. Redundant bits = 4+7+1=12. Total = 5×8=40. Data efficiency = 28/40×100=70%.</p>
+<p><strong class="term-highlight">Answer:</strong> 11001111 10111011 01110010 01010011 01010101; 40 transmitted bits.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC09" href="#formulas">Related formulas →</a></p></div>
+<div class="box eg" id="CN4EX22-theory"><p class="bt">Worked illustration · Locate and correct a single flip</p><p>The received matrix rows are 11001111, 10011011, 01110010, 01010011, 01010101. Assume exactly one bit flipped. Locate and correct it.</p>
+<p>Compare each row's parity. Row 2 has five ones (odd); the other rows are even. Column 3 has changed from two ones to one, so its parity is odd. All other columns remain even. The unique intersection is row 2, column 3. The received bit is 0. Invert it to 1. The corrected second row is 10111011. Recheck both the row and the column; both are now even.</p>
+<p><strong class="term-highlight">Answer:</strong> Correct row 2, column 3 from 0 to 1.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC09" href="#formulas">Related formulas →</a></p></div>
+<h3>Multiple-bit errors and Hamming distance (supporting theory)</h3>
+<p>With two flipped bits in the same row, that row still passes, but two columns fail. With two bits in the same column, two rows fail. With two bits in different rows and columns, two rows and two columns fail. The full two-dimensional parity code can detect every pattern of one, two or three flips. However, it cannot uniquely correct all two-bit errors. Three flips can imitate the syndrome of a single flip; blind correction can be wrong when the single-error assumption fails. Four flips at the corners of a rectangle can preserve every row and column parity.</p>
+<figure class="cn-figure ascii"><pre>Undetected four-corner pattern (× = flipped bit)
+       C1  C2  C3  C4
+R1      ×   .   ×   .      two flips → even
+R2      .   .   .   .
+R3      ×   .   ×   .      two flips → even
+Each affected column also contains two flips.</pre><figcaption>Concept diagram</figcaption></figure>
+<p>Hamming distance is the number of bit positions in which two equal-length words differ. The minimum distance d_min of a code is the smallest distance between distinct valid codewords. A code can guarantee detection of up to d_min−1 errors (when only detecting) or correction of up to floor((d_min−1)/2) errors (when decoding for correction). Single parity has minimum distance 2. Full rectangular parity with a corner bit has minimum distance 4. These guarantees are about all error patterns of bounded weight, not a probability of detection for arbitrary noise.</p>
+<div id="CN4F32-theory"><div class="cn-math" role="math">e<sub>detect</sub> = d<sub>min</sub> − 1</div></div>
+<div id="CN4F33-theory"><div class="cn-math" role="math">e<sub>correct</sub> = ⌊<span class="frac"><span>(d<sub>min</sub> − 1)</span><span>2</span></span>⌋</div></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Even parity makes total ones even; odd parity makes total ones odd.</li>
+<li>Single parity detects odd numbers of flips, misses even numbers, cannot locate an error.</li>
+<li>Two-dimensional parity: row and column syndrome intersect at a single erroneous bit.</li>
+<li>With corner bit, redundancy = i+j+1; total = (i+1)(j+1).</li>
+<li>Four rectangular corner flips can pass every check. Do not assume arbitrary multi-bit errors are correctable.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV09" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC09" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.10 · Internet checksum — one's complement arithmetic" data-toc="s" id="CN4L10"><div class="track">Unit 4 · Lesson 10</div><h2>Internet checksum — one's complement arithmetic</h2><p>The Internet checksum is a lightweight error-detection mechanism used in IPv4, TCP and UDP. Although Unit 4 reviews it as an error-checking technique, standard Ethernet uses CRC rather than the Internet checksum for its frame check sequence. The checksum treats protected data as a sequence of 16-bit words. It adds the words with end-around carry and then complements the result.</p>
+<h3>Why ordinary binary addition is not enough</h3>
+<p>A 16-bit sum can exceed 65535 (0xFFFF). Instead of discarding the carry, one's complement arithmetic adds it back to the least significant end. Repeat this folding if another carry remains. This creates an arithmetic sum modulo 65535 with two representations of zero. The sender complements every bit of the folded sum. Adding that checksum to the data should give all ones at the receiver.</p>
+<figure class="cn-figure ascii"><pre>     1111 1111 1111 0000  (FFF0)
+   + 0000 0000 0011 0000  (0030)
+   --------------------
+   1 0000 0000 0010 0000  (10020)
+     0000 0000 0010 0000
+   +                   1  (end-around carry)
+   --------------------
+     0000 0000 0010 0001  (0021)
+NOT  1111 1111 1101 1110  (FFDE)</pre><figcaption>Concept diagram</figcaption></figure>
+<div id="CN4F34-theory"><div class="cn-math" role="math">S = fold16(ΣW<sub>i</sub>)</div></div>
+<div id="CN4F35-theory"><div class="cn-math" role="math">C = NOT(S) = 65535 − S</div></div>
+<div id="CN4F36-theory"><div class="cn-math" role="math">fold16(ΣW<sub>i</sub> + C) = 65535</div></div>
+<p>fold16 means repeatedly add the high carry bits to the low 16 bits until no carry remains. The checksum field must be zero when generating the checksum of a header that already includes the field. Odd-length byte sequences are padded with a zero byte for computation, not necessarily transmitted. Use the protocol's specified coverage (IPv4 header only; TCP/UDP include a pseudo-header as discussed in Unit 2).</p>
+<div class="box eg" id="CN4EX23-theory"><p class="bt">Worked illustration · Three-word checksum (course example)</p><p>Compute the Internet checksum for 0110011001100110, 0101010101010101 and 0000111100001111. Verify at receiver.</p>
+<p>Convert into four-digit hex words: 0x6666, 0x5555, 0x0F0F. First add 0x6666 + 0x5555 = 0xBBBB. Add 0x0F0F = 0xCACA. No carry out. Complement every bit: 0x3535 = 0011010100110101. The receiver adds 0xCACA + 0x3535 = 0xFFFF. All bits are one, so the checksum passes.</p>
+<p><strong class="term-highlight">Answer:</strong> 0x3535 (0011010100110101).</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC10" href="#formulas">Related formulas →</a></p></div>
+<div class="box eg" id="CN4EX24-theory"><p class="bt">Worked illustration · Carry must wrap around repeatedly</p><p>The words are 0xFFFF, 0xFFFF and 0x0001. Find the checksum.</p>
+<p>Add in a wider register: 0xFFFF+0xFFFF+0x0001=0x1FFFF. Fold the high 1 into low 0xFFFF: 0x10000. A second carry remains, so fold again: 0x0000+1=0x0001. Complement gives 0xFFFE. Verify by adding the original sum plus 0xFFFE = 0x2FFFD; fold 0xFFFD+2=0xFFFF.</p>
+<p><strong class="term-highlight">Answer:</strong> 0xFFFE.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC10" href="#formulas">Related formulas →</a></p></div>
+<div class="box eg" id="CN4EX25-theory"><p class="bt">Worked illustration · Why a valid checksum can hide corruption</p><p>Two original 16-bit words are 0x1234 and 0x5678. Find their checksum. Then suppose they become 0x1235 and 0x5677, with unchanged checksum. Does the receiver detect the change?</p>
+<p>Original sum = 0x68AC. Checksum = 0x9753. Corrupted sum = 0x1235+0x5677=0x68AC, since one word increased and the other decreased by one. Add the unchanged checksum: 0x68AC+0x9753=0xFFFF. The check passes despite corruption. A swap of whole 16-bit words can also preserve the sum.</p>
+<p><strong class="term-highlight">Answer:</strong> 0x9753; the corruption is undetected.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC10" href="#formulas">Related formulas →</a></p></div>
+<h3>Distinguish parity, checksum and CRC</h3>
+<p>Parity checks only odd versus even weight. The Internet checksum uses one's complement addition and an inverted result. CRC uses polynomial division over GF(2), which uses XOR without carries. Do not mix these algorithms. A valid Internet checksum does not prove that no errors occurred, and it does not provide cryptographic integrity against malicious modification.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Split protected bytes into 16-bit words. Pad odd last byte with zero for calculation.</li>
+<li>Sum with end-around carry; repeat folding; invert final 16 bits.</li>
+<li>Receiver sum including checksum should be 0xFFFF (or complemented result zero).</li>
+<li>IPv4 checksum covers header only; TCP/UDP also use pseudo-headers.</li>
+<li>Checksum uses carries. CRC does not. Ethernet FCS uses CRC.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV10" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC10" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.11 · CRC — polynomial codes and modulo-2 division" data-toc="s" id="CN4L11"><div class="track">Unit 4 · Lesson 11</div><h2>CRC — polynomial codes and modulo-2 division</h2><p>A parity bit provides weak protection against bursts of errors. Link protocols need a stronger check that can be computed quickly in hardware. A <strong class="term-highlight">cyclic redundancy check (CRC)</strong> treats a bit string as a polynomial with binary coefficients. The sender appends a carefully selected remainder so the entire transmitted codeword is divisible by a shared generator polynomial. The receiver divides the received word by the same generator and checks the remainder.</p>
+<h3>Binary polynomials and XOR</h3>
+<p>For a bit string, the leftmost bit is the coefficient of the highest power of x. For example 11011011 represents x⁷+x⁶+x⁴+x³+x+1. Missing terms have coefficient zero. A polynomial x⁴+x+1 corresponds to 10011, not 111. Its degree is four and its bit representation contains five bits.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th style="text-align:right">a</th>
+<th style="text-align:right">b</th>
+<th style="text-align:right">a XOR b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>CRC arithmetic is over GF(2). Addition and subtraction are XOR. There are no carries or borrows. Multiplication by x shifts a bit string left by one position. Multiplication by xʳ appends r zero bits. The leading and constant coefficients of a normal generator are 1. Let D be the data polynomial, G the generator of degree r, and R the remainder of degree less than r.</p>
+<div id="CN4F37-theory"><div class="cn-math" role="math">r = length(G) − 1</div></div>
+<div id="CN4F38-theory"><div class="cn-math" role="math">R(x) = (D(x)x<sup>r</sup>) mod G(x)</div></div>
+<div id="CN4F39-theory"><div class="cn-math" role="math">T(x) = D(x)x<sup>r</sup> ⊕ R(x)</div></div>
+<div id="CN4F40-theory"><div class="cn-math" role="math">T(x) mod G(x) = 0</div></div>
+<p>Why does the construction work? Division gives D(x)xʳ = Q(x)G(x)+R(x). Adding R again cancels it because R⊕R=0. T(x)=Q(x)G(x), so the transmitted codeword is exactly divisible. In this simple exam model the remainder is appended as exactly r bits, including leading zeros. Practical CRC specifications may also use reflection, nonzero initialization and final XOR; use the specified algorithm if given.</p>
+<figure class="cn-figure"><svg aria-label="CRC sender and receiver" role="img" viewbox="0 0 760 254"><defs><marker id="arrow-F2004" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F2004)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F2004)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F2004)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M656.0 86 L656.0 128" fill="none" marker-end="url(#arrow-F2004)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="52"><tspan dy="0" x="104.0">Data D</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="52"><tspan dy="0" x="288.0">Append r zeros</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="52"><tspan dy="0" x="472.0">Divide by G using XOR</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="42"><tspan dy="0" x="656.0">Append r-bit remainder</tspan><tspan dy="19" x="656.0">to D</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="158"><tspan dy="0" x="656.0">Receiver divides T by</tspan><tspan dy="19" x="656.0">G</tspan></text></svg><figcaption>CRC sender and receiver</figcaption></figure>
+<h3>Long division algorithm</h3>
+<ol>
+<li>Write the generator and append r zeros to the data. Start at the leftmost bit of the dividend.</li>
+<li>Inspect a window of r+1 bits. If its leading bit is 1, XOR the window with G. If its leading bit is 0, XOR with all zeros (leave it unchanged).</li>
+<li>Shift the window right by one bit. Bring down the next bit. Repeat until every possible full window has been processed.</li>
+<li>The final r bits are the remainder. Append them to the original data, not to the zero-extended dividend again.</li>
+<li>At the receiver, divide the received codeword directly. Do not append r zeros for verification. A nonzero remainder indicates a detected error.</li>
+</ol>
+<div class="box eg" id="CN4EX26-theory"><p class="bt">Worked illustration · CRC calculation 1 (course example)</p><p>Data D=101110, generator G=1001. Find the transmitted codeword and verify it.</p>
+<p>Generator length is four, so r=3. Append three zeros to obtain 101110000. Each row below gives the current four-bit window before and after XOR. The leading bit determines the quotient bit.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th style="text-align:right">Position</th>
+<th>Window</th>
+<th>XOR with</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>1011</td>
+<td>1001</td>
+<td>0010</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>0101</td>
+<td>0000</td>
+<td>0101</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>1010</td>
+<td>1001</td>
+<td>0011</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>0110</td>
+<td>0000</td>
+<td>0110</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>1100</td>
+<td>1001</td>
+<td>0101</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>1010</td>
+<td>1001</td>
+<td>0011</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The last three bits are 011. Append to D: 101110011. To verify, divide this word by 1001. The quotient is unchanged because the remainder cancels; final division produces zero (shown by the identity T = QG). More explicitly, XOR generator shifted to positions 1,3,5,6 on the nine-bit codeword: 101110011 → 001010011 → 000011011 → 000001001 → 000000000.</p>
+<p><strong class="term-highlight">Answer:</strong> R=011; transmitted 101110011; receiver remainder 000.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC11" href="#formulas">Related formulas →</a></p></div>
+<div class="box eg" id="CN4EX27-theory"><p class="bt">Worked illustration · CRC calculation 2: generator polynomial</p><p>Data 1101011011 is sent with G(x)=x⁴+x+1. Find the exact transmitted bit string.</p>
+<p>G=10011, r=4, dividend=11010110110000. Process ten five-bit windows.</p>
+<div class="tw"><div class="tw"><table>
+<thead>
+<tr>
+<th style="text-align:right">Position</th>
+<th>Window</th>
+<th>XOR</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>11010</td>
+<td>10011</td>
+<td>01001</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>10011</td>
+<td>10011</td>
+<td>00000</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>00001</td>
+<td>00000</td>
+<td>00001</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>00010</td>
+<td>00000</td>
+<td>00010</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>00101</td>
+<td>00000</td>
+<td>00101</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>01011</td>
+<td>00000</td>
+<td>01011</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td>10110</td>
+<td>10011</td>
+<td>00101</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td>01010</td>
+<td>00000</td>
+<td>01010</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td>10100</td>
+<td>10011</td>
+<td>00111</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td>01110</td>
+<td>00000</td>
+<td>01110</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The remainder is 1110 (four bits). Data length is ten bits and codeword length is fourteen bits. Append 1110 to the original ten bits.</p>
+<p><strong class="term-highlight">Answer:</strong> 11010110111110.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC11" href="#formulas">Related formulas →</a></p></div>
+<div class="box eg" id="CN4EX28-theory"><p class="bt">Worked illustration · CRC calculation 3: receiver detects a bit flip</p><p>Data 10011101 uses G(x)=x³+1. Find the transmitted word. Then invert the third bit from the left and show receiver detection.</p>
+<p>G=1001, r=3, dividend=10011101000. The four-bit windows after conditional XOR are 0000,0001,0011,0110,0100,0001,0010,0100. The last three bits are 100. Send 10011101100. Inverting the third bit produces 10111101100.</p>
+<p>Divide the received 11-bit string directly by 1001. A convenient aligned XOR trace is:</p>
+<pre><code class="language-text">10111101100
+10010000000 XOR (position 1)
+-----------
+00101101100
+00100100000 XOR (position 3)
+-----------
+00001001100
+00001001000 XOR (position 5)
+-----------
+00000000100
+</code></pre>
+<p>The remaining 100 has degree less than 3, so division stops. A nonzero syndrome means corruption. The receiver cannot infer uniquely which bit flipped merely from this syndrome unless a separate bounded-error decoding rule is specified.</p>
+<p><strong class="term-highlight">Answer:</strong> codeword 10011101100; corrupted 10111101100; remainder 100; error detected.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC11" href="#formulas">Related formulas →</a></p></div>
+<h3>Error detection guarantees</h3>
+<p>Write the received polynomial as T′(x)=T(x)⊕E(x), where E describes the flipped positions. Since G divides T, the receiver syndrome equals E mod G. An error is undetected exactly when G divides the nonzero error polynomial. This gives several useful guarantees for a properly chosen generator.</p>
+<ul class="study-points">
+<li>All single-bit errors are detected if G has at least two nonzero terms and a nonzero constant term. A single-bit error is a monomial xᵏ, which such a generator cannot divide.</li>
+<li>If G contains the factor x+1, all odd-weight errors are detected. Evaluating E at x=1 gives one for an odd count, so it cannot have that factor.</li>
+<li>Every burst error of length at most r is detected for a degree-r generator with nonzero constant term. A burst of length b has first and last error bits separated by b−1 positions, so its non-shifted polynomial has degree b−1; for b≤r it is too short to be a nonzero multiple of G.</li>
+<li>Detection of arbitrary two-bit errors depends on generator and frame length. Not every generator catches all two-bit errors at arbitrary separation.</li>
+<li>For sufficiently random long error patterns, the usual approximate undetected probability is 2⁻ʳ. This is not a universal probability for every physical error distribution.</li>
+</ul>
+<div id="CN4F41-theory"><div class="cn-math" role="math">P<sub>undetected</sub> ≈ 2<sup>−r</sup></div></div>
+<div id="CN4F42-theory"><div class="cn-math" role="math">L<sub>transmitted</sub> = d + r</div></div>
+<div class="box eg" id="CN4EX29-theory"><p class="bt">Worked illustration · Overhead and ideal random syndrome probability</p><p>A 1500-byte data block uses a 32-bit CRC. Find the total transmitted bits ignoring other headers, the redundant-bit fraction, and the approximate undetected fraction under a uniform random syndrome model.</p>
+<p>Data = 1500×8 = 12000 bits. Total = 12032 bits. Redundant fraction = 32/12032 × 100 = 0.26596%. The uniform-syndrome model gives 2⁻³² = 1/4294967296 ≈ 2.328×10⁻¹⁰. This is conditional on the assumed error model, not the probability of any frame being damaged.</p>
+<p><strong class="term-highlight">Answer:</strong> 12032 bits, about 0.266% redundancy, approximate random syndrome collision probability 2.33×10⁻¹⁰.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC11" href="#formulas">Related formulas →</a></p></div>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Generator degree r = generator bit length − 1. Append r zero bits at sender only.</li>
+<li>Modulo-2 subtraction = XOR. No carry or borrow.</li>
+<li>R = remainder of D shifted left r bits divided by G. Transmit D followed by exactly r remainder bits.</li>
+<li>Receiver divides received codeword directly; nonzero remainder means detected error.</li>
+<li>All bursts of length ≤r detected for the usual generator; x+1 factor catches odd-weight errors.</li>
+<li>Zero remainder is not proof of no corruption. Undetectable errors are multiples of G.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV11" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC11" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.12 · Multiple access protocols and Ethernet CSMA/CD" data-toc="s" id="CN4L12"><div class="track">Unit 4 · Lesson 12</div><h2>Multiple access protocols and Ethernet CSMA/CD</h2><p>A point-to-point link connects two endpoints. A shared broadcast link connects multiple nodes to a common transmission medium. On a shared channel, simultaneous signals can interfere at the receiver. If the protocol does not coordinate access, two frames may collide and both may become unusable. A <strong class="term-highlight">multiple access protocol</strong> controls when nodes transmit.</p>
+<h3>Three families of multiple access protocols</h3>
+<p>The ideal distributed protocol would let one active node transmit at rate R, let M active nodes each obtain an average R/M, require no centralized master or global synchronization, and remain simple and inexpensive. Real protocols trade these goals against one another.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Mechanism</th>
+<th>Strength</th>
+<th>Limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Channel partitioning</td>
+<td>TDMA time slots, FDMA frequency bands, CDMA codes</td>
+<td>Predictable shares; avoids contention collisions under ideal allocation</td>
+<td>Unused allocated capacity may be wasted</td>
+</tr>
+<tr>
+<td>Random access</td>
+<td>ALOHA, CSMA, CSMA/CD, CSMA/CA</td>
+<td>A single active sender can use most of the channel</td>
+<td>Collisions/contention and recovery cost</td>
+</tr>
+<tr>
+<td>Taking turns</td>
+<td>Polling, token passing</td>
+<td>Nodes transmit in controlled order</td>
+<td>Polling or token overhead; coordinator/token failure</td>
+</tr>
+</tbody>
+</table></div>
+<p>TDMA divides time into repeated slots. FDMA divides frequency into bands. CDMA uses distinct codes to separate transmissions under suitable signal conditions. Polling requires a coordinator that invites nodes to send. Token passing grants access to whoever holds the token. The syllabus focuses on CSMA/CD; these other families establish the comparison.</p>
+<div id="CN4F43-theory"><div class="cn-math" role="math">R<sub>share</sub> = <span class="frac"><span>R</span><span>M</span></span></div></div>
+<h3>Carrier sensing and the propagation problem</h3>
+<p><strong class="term-highlight">Carrier Sense Multiple Access (CSMA)</strong> listens to the medium before transmitting. If the medium is busy, a node defers. If it appears idle, the node may transmit. This does not eliminate collisions. A signal takes time to travel. A distant node may start before the first signal reaches it, because its local medium still appears idle.</p>
+<figure class="cn-figure ascii"><pre>Time t=0     A starts ──────────►                            B idle
+Time t=τ−ε   A signal ────────────────────────►          ◄── B starts
+Next moment                         collision ✕
+Later        A detects ◄─────────────────────────────────── B detects</pre><figcaption>Concept diagram</figcaption></figure>
+<p>A node at the far end of a link of length d sees the first bit after propagation time τ=d/s. The worst case occurs when B starts just before A's first bit reaches B. The collision disturbance travels back to A. A may not detect the collision until almost 2τ after starting. A must still be transmitting at that time to recognize that its frame collided.</p>
+<div id="CN4F44-theory"><div class="cn-math" role="math">τ = <span class="frac"><span>d</span><span>s</span></span></div></div>
+<div id="CN4F45-theory"><div class="cn-math" role="math">T<sub>frame</sub> = <span class="frac"><span>L</span><span>R</span></span></div></div>
+<div id="CN4F46-theory"><div class="cn-math" role="math">T<sub>frame</sub> ≥ 2τ</div></div>
+<div id="CN4F47-theory"><div class="cn-math" role="math">L<sub>min</sub> = 2τR = <span class="frac"><span>2dR</span><span>s</span></span></div></div>
+<div id="CN4F48-theory"><div class="cn-math" role="math">d<sub>max</sub> = <span class="frac"><span>Ls</span><span>2R</span></span></div></div>
+<p>The equations use an ideal single shared collision domain and omit repeater/PHY delays. Real network standards include safety margins and other constraints. If L_min is not an integer, round up to whole bits; if frames must be byte-aligned, round up to a whole byte. A protocol-imposed minimum can be greater than the calculated physical minimum.</p>
+<div class="box eg" id="CN4EX30-theory"><p class="bt">Worked illustration · Minimum frame size from propagation</p><p>A 10 Mbps shared link spans 2500 m. Signal speed is 2×10⁸ m/s. Ignore repeater delays. Find the minimum frame length for collision detection and compare it with Ethernet's 64-byte minimum.</p>
+<p>One-way propagation = 2500/(2×10⁸)=12.5 μs. Round trip = 25 μs. A 10 Mbps transmitter sends 10×10⁶×25×10⁻⁶=250 bits in that time. Byte alignment requires ceil(250/8)=32 bytes, i.e. 256 bits. Standard classic Ethernet uses a 512-bit slot and 64-byte frame minimum, which exceeds this idealized requirement.</p>
+<p><strong class="term-highlight">Answer:</strong> 250 bits theoretical minimum, 32 bytes if byte-aligned; standard Ethernet minimum remains 64 bytes.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC12" href="#formulas">Related formulas →</a></p></div>
+<h3>CSMA/CD algorithm</h3>
+<p><strong class="term-highlight">Collision Detection (CD)</strong> reduces wasted time after a collision. The transmitter monitors the channel while it sends. If it detects a collision, it aborts the frame rather than sending the remaining bits. It transmits a jam signal to ensure collision indication. It then waits a random time before trying again.</p>
+<figure class="cn-figure"><svg aria-label="Classic shared Ethernet transmission" role="img" viewbox="0 0 760 254"><defs><marker id="arrow-F2005" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><path d="M184.0 52 L203.0 52" fill="none" marker-end="url(#arrow-F2005)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M368.0 52 L387.0 52" fill="none" marker-end="url(#arrow-F2005)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M552.0 52 L571.0 52" fill="none" marker-end="url(#arrow-F2005)" stroke="#4fd6c8" stroke-width="2.4"></path><path d="M656.0 86 L656.0 128" fill="none" marker-end="url(#arrow-F2005)" stroke="#4fd6c8" stroke-width="2.4"></path><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="24.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="104.0" y="52"><tspan dy="0" x="104.0">Frame ready</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="208.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="288.0" y="52"><tspan dy="0" x="288.0">Sense carrier</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="392.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="472.0" y="42"><tspan dy="0" x="472.0">Idle: transmit and</tspan><tspan dy="19" x="472.0">monitor</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="18"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="42"><tspan dy="0" x="656.0">Collision? Abort and</tspan><tspan dy="19" x="656.0">jam</tspan></text><rect fill="#241a3b" height="68" rx="12" stroke="#b9a2ff" stroke-opacity=".65" width="160" x="576.0" y="134"></rect><text fill="#f5ecda" font-size="14" text-anchor="middle" x="656.0" y="158"><tspan dy="0" x="656.0">Random backoff then</tspan><tspan dy="19" x="656.0">sense again</tspan></text></svg><figcaption>Classic shared Ethernet transmission</figcaption></figure>
+<ol>
+<li>Receive a datagram and create a frame.</li>
+<li>Sense the channel. If busy, defer; when idle and access conditions permit, start sending.</li>
+<li>If the entire frame finishes without detecting a collision, transmission is complete. Ethernet does not wait for a link-layer ACK.</li>
+<li>On collision, abort transmission and send a jam sequence. The course uses a 48-bit illustrative jam sequence; the classic MAC jam size is commonly specified as 32 bits. Follow the given jam size in a numerical.</li>
+<li>Apply truncated binary exponential backoff. Try again after waiting and sensing the channel.</li>
+</ol>
+<h3>Binary exponential backoff</h3>
+<p>After the nth collision of a frame, let m=min(n,10). Choose K uniformly from integers 0 through 2ᵐ−1. Wait K slot times. For classic 10/100 Mbps Ethernet, slot time is 512 bit times. At 10 Mbps that is 51.2 μs; at 100 Mbps it is 5.12 μs. The range doubles after collisions until m reaches 10. After 16 unsuccessful attempts the classic MAC reports failure rather than retrying forever. A new frame starts a new collision count. The half-duplex Gigabit Ethernet extension uses a different slot-time convention, so do not blindly apply 512 to that case.</p>
+<div id="CN4F49-theory"><div class="cn-math" role="math">m = min(n,10)</div></div>
+<div id="CN4F50-theory"><div class="cn-math" role="math">K ∈ {0,1,…,2<sup>m</sup>−1}</div></div>
+<div id="CN4F51-theory"><div class="cn-math" role="math">T<sub>slot</sub> = <span class="frac"><span>512</span><span>R</span></span></div></div>
+<div id="CN4F52-theory"><div class="cn-math" role="math">T<sub>backoff</sub> = KT<sub>slot</sub></div></div>
+<div id="CN4F53-theory"><div class="cn-math" role="math">E[K] = <span class="frac"><span>(2<sup>m</sup>−1)</span><span>2</span></span></div></div>
+<div id="CN4F54-theory"><div class="cn-math" role="math">P<sub>same</sub> = <span class="frac"><span>1</span><span>2<sup>m</sup></span></span></div></div>
+<p>The final probability assumes two nodes independently draw from the same uniform range. Different ranges require counting their overlap. Equal selected K does not necessarily imply a collision in every physical scenario; it is a simplified simultaneous-retry model.</p>
+<div class="box eg" id="CN4EX31-theory"><p class="bt">Worked illustration · Backoff after the third collision</p><p>On 10 Mbps Ethernet a NIC has collided three times. It chooses K=5. Find the range, wait time, maximum wait, expected wait and probability two such NICs select the same K.</p>
+<p>m=3, range 0–7. Slot time =512/(10×10⁶)=51.2 μs. Selected wait =5×51.2=256 μs. Maximum=7×51.2=358.4 μs. Mean K=(0+7)/2=3.5, mean wait=179.2 μs. Independent draws from eight values match with probability 8/64=1/8=12.5%.</p>
+<p><strong class="term-highlight">Answer:</strong> K∈{0,…,7}; wait 256 μs; maximum 358.4 μs; expected 179.2 μs; match probability 12.5%.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC12" href="#formulas">Related formulas →</a></p></div>
+<div class="box eg" id="CN4EX32-theory"><p class="bt">Worked illustration · Reverse maximum distance calculation</p><p>A 100 Mbps shared channel must detect a worst-case collision while a 512-bit frame is still being transmitted. Propagation speed =2×10⁸ m/s. Assume no other delays. Find maximum separation.</p>
+<p>T_frame=512/(100×10⁶)=5.12 μs. One-way time can be no greater than half: 2.56 μs. Multiply by propagation speed: 2.56×10⁻⁶×2×10⁸=512 m. This is a simplified bound, not the certified maximum cable length for 100BASE-TX.</p>
+<p><strong class="term-highlight">Answer:</strong> 512 m ideal theoretical separation.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC12" href="#formulas">Related formulas →</a></p></div>
+<h3>Efficiency and full-duplex distinction</h3>
+<p>The textbook-style approximation for saturated CSMA/CD efficiency is 1/(1+5τ/T_frame). It is an approximate model of contention, not an exact formula for all traffic. Long frames or short propagation times improve efficiency because successful transmission occupies more time relative to collision recovery.</p>
+<div id="CN4F55-theory"><div class="cn-math" role="math">η<sub>CSMA</sub>/CD ≈ <span class="frac"><span>1</span><span>1+5τ/T<sub>frame</sub></span></span></div></div>
+<div class="box eg" id="CN4EX33-theory"><p class="bt">Worked illustration · Approximate efficiency</p><p>Assume a 10 Mbps shared link, one-way propagation 10 μs and 1000-byte frames. Estimate efficiency under the approximation.</p>
+<p>L=8000 bits. T_frame=8000/10⁷=800 μs. τ/T_frame=10/800=0.0125. η≈1/(1+5×0.0125)=1/1.0625=0.94118. Effective rate ≈9.41 Mbps under the model.</p>
+<p><strong class="term-highlight">Answer:</strong> approximately 94.12% efficiency, 9.41 Mbps.</p>
+<p class="lesson-links"><a data-jump="formulas:CN4FSEC12" href="#formulas">Related formulas →</a></p></div>
+<p>Modern switched Ethernet typically uses separate point-to-point full-duplex links. There is no shared collision domain between host ports and no CSMA/CD contention on these full-duplex links. If A, B and C send simultaneously toward D, the switch can receive all frames; D's output link serializes them. A full output queue can cause loss. That is congestion, not a wire collision. A duplex mismatch can cause errors when one endpoint assumes half duplex and the other full duplex.</p>
+<div class="box key"><p class="bt">Revision points</p><ul>
+<li>Shared links need medium access control; full duplex point-to-point links do not have ordinary collisions.</li>
+<li>CSMA senses carrier; propagation delay means collisions remain possible.</li>
+<li>CSMA/CD aborts, jams and retries after random binary exponential backoff.</li>
+<li>Collision detection requires L/R ≥ 2τ in the ideal model.</li>
+<li>Classic slot = 512 bit times; m=min(n,10), K=0…2ᵐ−1.</li>
+<li>Ethernet collision recovery is not TCP retransmission. Modern switch output congestion is not a physical collision.</li>
+</ul>
+</div>
+<p class="lesson-links"><a data-jump="sure:CN4REV12" href="#sure">Revision points →</a> <a data-jump="formulas:CN4FSEC12" href="#formulas">Formula sheet →</a></p></section><section class="lesson" data-label="U4.13 · MAC addressing, ARP and cross-subnet forwarding" data-toc="s" id="CN4L13"><div class="track">Unit 4 · Lesson 13</div><h2>MAC addressing, ARP and cross-subnet forwarding</h2><p>An IP address identifies a network-layer destination. A link-layer frame must also identify the next interface that receives it on the local LAN. <strong class="term-highlight">Media Access Control (MAC) addresses</strong> identify link-layer interfaces. <strong class="term-highlight">Address Resolution Protocol (ARP)</strong> maps a known local IPv4 address to a MAC address. ARP is necessary because a host cannot derive an arbitrary MAC address from an IP address.</p>
+<h3>Compare addresses</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>IPv4 address</th>
+<th>Ethernet MAC address</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Length</td>
+<td>32 bits</td>
+<td>48 bits (6 bytes)</td>
+</tr>
+<tr>
+<td>Notation</td>
+<td>Dotted decimal</td>
+<td>Six hex octets, e.g. 1A:2F:BB:76:09:AD</td>
+</tr>
+<tr>
+<td>Layer</td>
+<td>Network (3)</td>
+<td>Link (2)</td>
+</tr>
+<tr>
+<td>Structure</td>
+<td>Hierarchical prefix and host part</td>
+<td>Flat identifier for link-layer forwarding</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Route across subnets</td>
+<td>Frame delivery within link/VLAN</td>
+</tr>
+<tr>
+<td>Portability</td>
+<td>Often changes with subnet</td>
+<td>Factory address can remain unchanged; software can override</td>
+</tr>
+</tbody>
+</table></div>
+<div id="CN4F56-theory"><div class="cn-math" role="math">N<sub>MAC</sub> = 2<sup>48</sup> = 281,474,976,710,656</div></div>
+<p>Traditional globally administered MAC addresses use an organizational prefix (commonly a 24-bit OUI in the course model) and interface-specific bits. The first octet contains an individual/group bit (least significant bit) and a universal/local bit (next least significant bit). An individual address targets one interface, a group address can target multiple. FF:FF:FF:FF:FF:FF is the all-ones broadcast MAC. The theoretical 2⁴⁸ patterns are not all ordinary globally assigned unicast addresses. Modern devices often use locally administered randomized MAC addresses on Wi-Fi to reduce tracking. An interface can use a stable private MAC per network; privacy behavior depends on configuration. A MAC address is not a permanent authentication credential.</p>
+<h3>ARP table versus switch table</h3>
+<p>An ARP cache at an IPv4 host/router maps <strong class="term-highlight">IP address → MAC address</strong> on a local link, often with expiry information. A switch forwarding table maps <strong class="term-highlight">MAC address → switch port</strong> within a VLAN. These tables answer different questions. ARP does not ask a switch to calculate a route. A switch learns from Ethernet source addresses; it can forward ARP frames without interpreting the ARP contents.</p>
+<h3>ARP message format</h3>
+<p>For Ethernet/IPv4, the ARP body is 28 bytes. It includes hardware type (2 bytes), protocol type (2), hardware address length (1), protocol address length (1), operation (2), sender hardware address (6), sender protocol address (4), target hardware address (6), target protocol address (4). Hardware type 1 = Ethernet, protocol type 0x0800 = IPv4, HLEN=6, PLEN=4; operation 1=request, 2=reply. Ethernet EtherType for ARP is 0x0806. ARP itself is not enclosed in IPv4 and has no TCP/UDP header.</p>
+<figure class="cn-figure ascii"><pre>Ethernet Type 0x0806
+[ Ethernet header ][ ARP message 28 B ][ Padding if needed ][ FCS ]
+                     HTYPE PTYPE HLEN PLEN OPER
+                     Sender MAC / Sender IP
+                     Target MAC / Target IP</pre><figcaption>Concept diagram</figcaption></figure>
+<h3>Same-subnet ARP dry run</h3>
+<p>Host A: 137.196.7.23, MAC A1. Host B: 137.196.7.14, MAC B1. Both have mask /24. A wants to send to B but its ARP cache is empty. A applies the mask to both addresses and sees that their prefixes are equal. It needs B's MAC, not the gateway's MAC.</p>
+<figure class="cn-figure"><svg aria-label="Local ARP resolution" role="img" viewbox="0 0 760 299"><defs><marker id="ar-S2002" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="6" refy="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="#4fd6c8"></path></marker></defs><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="14" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="110" y="37">Host A</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="110" x2="110" y1="54" y2="284"></line><rect fill="#241a3b" height="44" rx="10" stroke="#b9a2ff" width="192" x="554" y="10"></rect><text fill="#f5ecda" font-size="15" text-anchor="middle" x="650" y="37">Host B</text><line stroke="#9b8fb8" stroke-dasharray="5 6" x1="650" x2="650" y1="54" y2="284"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="82">Broadcast ARP: who has 137.196.7.14?</text><line marker-end="url(#ar-S2002)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="90" y2="90"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="147">Unicast ARP: 137.196.7.14 is at B1</text><line marker-end="url(#ar-S2002)" stroke="#4fd6c8" stroke-width="2" x1="650" x2="110" y1="155" y2="155"></line><text fill="#f5ecda" font-size="13.3" text-anchor="middle" x="380" y="212">Unicast Ethernet frame carrying IP datagram</text><line marker-end="url(#ar-S2002)" stroke="#4fd6c8" stroke-width="2" x1="110" x2="650" y1="220" y2="220"></line></svg><figcaption>Local ARP resolution · time flows down</figcaption></figure>
+<ol>
+<li>A broadcasts an ARP request with sender IP/MAC, target IP B and unknown target MAC (typically zeros). Ethernet destination FF:FF:FF:FF:FF:FF.</li>
+<li>The switch learns A's source MAC on the incoming port and floods within the VLAN. All other interfaces receive the broadcast. Only B (or an authorized proxy ARP device) answers for the target.</li>
+<li>B returns an ARP reply, normally unicast to A, giving its MAC. The switch learns B's source MAC. A installs the mapping for B.</li>
+<li>A sends its original IP packet inside an Ethernet frame addressed to B1. B strips the frame and passes the IP packet upward.</li>
+<li>The mapping is cached and can expire. Later packets may need no ARP exchange until the entry becomes stale. The ARP cache is soft state, not permanent truth. Unsolicited or spoofed replies can mislead hosts; switches and network policy can mitigate ARP spoofing.</li>
+</ol>
+<h3>Different-subnet ARP dry run</h3>
+<p>The destination IP is not on the source's subnet. A sends toward a router chosen by its forwarding table. It resolves the IP address of that <strong class="term-highlight">next hop</strong>, not the remote host's MAC. The remote host may be thousands of links away and its local MAC is irrelevant to the first LAN.</p>
+<figure class="cn-figure ascii"><pre>LAN 1: 111.111.111.0/24         LAN 2: 222.222.222.0/24
+A 111.111.111.111 ──► R-left | R-right ──► B 222.222.222.222
+MAC A1                R1     | R2            MAC B1
+IP 111.111.111.110           | 222.222.222.220 (router interfaces)
+
+<p>Frame on LAN 1:  A1 → R1   [IP A → B]
+Frame on LAN 2:  R2 → B1   [IP A → B]</p></pre><figcaption>Concept diagram</figcaption></figure>
+<p>A's subnet calculation identifies B as remote. It consults its route and selects 111.111.111.110. It ARPs for that local address. It sends a frame addressed to R1 with source A1. Inside that frame, the IP source is A's IP and IP destination is still B's IP. The router receives the frame, removes the header and FCS, checks the IP header, decrements TTL and selects the LAN 2 outgoing interface. It ARPs f
