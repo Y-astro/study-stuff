@@ -9,4 +9,5 @@ mkdirSync('public',{recursive:true});writeFileSync('public/index.html',html);
 console.log('Verified CN baseline: '+html.length+' bytes, SHA256 '+hash);
 await import('./audit/patch.mjs');
 await import('./audit/numericals/patch-unit1.mjs');
+await import('./audit/numericals/patch-unit2.mjs');
 await import('./reader/patch.mjs');
