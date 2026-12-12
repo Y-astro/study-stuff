@@ -49,7 +49,7 @@ switch:[4,14,'Learning switches','Learn source MAC→ingress port and timestamp.
 wifi:[4,18,'IEEE 802.11 WLAN','BSS stations and AP; ESS interconnects BSSs via distribution system, SSID identifies network, BSSID AP radio. Passive beacon scanning; active probe request/response; choose AP, authenticate/associate. CSMA/CA with random backoff, ACK, optional RTS/CTS and NAV mitigates hidden terminals; wireless frame includes up to four addresses, control/duration/sequence/FCS.'],
 web:[4,16,'Day in the life of web request','If configured but caches empty: ARP request broadcast for gateway MAC, gateway reply; DNS query/answer for server IP; TCP SYN, SYN-ACK, ACK; HTTP request/response. With no NAT end-to-end IP endpoints stay same, MAC endpoints change per hop. DHCP if not configured; TLS if HTTPS.']
 };
-paper('jul25-combined','July 2025 · combined set 1','UE23CS252B / UE22CS252B','1–6',\`
+paper('jul25-combined','July 2025 · combined set 1','UE23CS252B / UE22CS252B','1–6',`
 1.a§7§1§delay§20-car caravan, 5 s service per car, booths 500 km apart, speed 20 km/s; each booth waits for the entire caravan. Find per-car service, total caravan service, first and last car travel times, time from first departure to second-booth service, whether simultaneous service occurs, and whether both booths are idle after the first finishes.§5 s; 20×5=100 s; both travel 500/20=25 s. First leaves t=5, arrives 30; last leaves 100, arrives 125. First departure to next service=120 s. No simultaneous service; yes, both idle t=100–125 s.§caravan
 1.b§6§2§delay§Three store-and-forward links: 10 Mbps/1 km, 100 Mbps/500 km, 1000 Mbps/1 km. Packet length 12000 bits, propagation speed 3×10^8 m/s. Find end-to-end delay, round to two decimals after leading zeros.§TX=1.2+0.12+0.012=1.332 ms. Propagation=502000/(3×10^8)=1.673333 ms. Total=3.005333 ms ≈3.01 ms (0.00301 s).§path
 1.c§6§2§stack§Explain the Internet Protocol Stack, primary function and one protocol per layer; illustrate data flow when sending an email.
@@ -66,8 +66,8 @@ paper('jul25-combined','July 2025 · combined set 1','UE23CS252B / UE22CS252B','
 4.b§8§6§dijkstra§Write Dijkstra steps and compute least-cost paths from u to all nodes in the given graph.§Settle u(0), w(3), x(5), v(6), y(10), z(12). Paths u-w, u-x, u-w-v, u-w-v-y, u-w-v-y-z.§g1
 4.c§5§6§csma§Explain CSMA/CD operation and performance efficiency.
 4.d§5§6§wifi§Draw/explain IEEE 802.11 LAN architecture; differentiate active and passive scanning.
-\`);
-paper('jul25-legacy','July 2025 · legacy set 1','UE21CS252B / UE20CS253 / UE19CS253','7–12',\`
+`);
+paper('jul25-legacy','July 2025 · legacy set 1','UE21CS252B / UE20CS253 / UE19CS253','7–12',`
 1.a§5§7§edge§What is an edge device? Mention examples.
 1.b§7§7§dsl§With a neat diagram explain DSL access network operation.
 1.c§8§8§switching§150 Mbps shared link, each active user needs 10 Mbps, active 30% of time. Find max circuit users; can 29 packet users be supported by circuits? Probability one specified user alone transmits; probability any one of 29 alone transmits; fraction of link used by one active user.§15 users; no (29×10>150). P(specified)=0.3×0.7^28≈0.0000137996; P(any)=29×that≈0.000400188; fraction=1/15≈6.667%.
@@ -83,8 +83,8 @@ paper('jul25-legacy','July 2025 · legacy set 1','UE21CS252B / UE20CS253 / UE19C
 5.b§5§11§csma§CSMA/CD and why less relevant in modern Ethernet.
 5.c§6§12§arp§Role of ARP in link-layer addressing and switched LAN operation.
 5.d§4§12§wifi§Describe IEEE 802.11 WLAN architecture and key interacting components.
-\`);
-const commonMay=\`
+`);
+const commonMay=`
 1.a§5§13§switching§Under what conditions is circuit switching better than packet switching? Give an example.
 1.b§6§13§delay§Real-time voice at 64 kbps, 56-byte packets, 2 Mbps link, propagation 10 ms. Host sends as soon as packet gathered; receiver decodes entire packet. How long from bit creation to decoding?§448/64000=7 ms packetization (first bit); 448/2e6=0.224 ms transmission; 10 ms propagation. First-bit delay≈17.224 ms; later bits wait less (last ≈10.224 ms). Specify bit position.
 1.c§8§13§osi§Draw ISO-OSI reference model and explain functionality of each layer.
@@ -101,6 +101,6 @@ const commonMay=\`
 4.b§6§18§dv§For given six-node graph A–F, compute all distance vectors; C's next hop to E, E's next hop to B, justify from neighbors’ vectors.§Order A B C D E F. A=(0,2,2,3,7,6); B=(2,0,4,5,6,4); C=(2,4,0,1,5,7); D=(3,5,1,0,4,6); E=(7,6,5,4,0,2); F=(6,4,7,6,2,0). C→E via D:1+4=5; E→B via F:2+4=6.§g3
 4.c§8§19§web§Empty local caches, IP configured, Ethernet, single default gateway, remote DNS accessible through gateway, multiple routers, no middleboxes, HTTP/TCP. Fill endpoints/address types and order: A SYN+ACK, B SYN, C ACK, D HTTP request, E HTTP response, F DNS request, G ARP request, H ARP response, I DNS response.§Order G,H,F,I,B,A,C,D,E. G client broadcast asks gateway Ethernet/MAC for its known IP; H gateway→client. F client→resolver requests web server IP; I resolver→client provides server IP. B,C,D client→web server; A,E web server→client.
 4.d§6§20§switch§Six nodes A–F star-connected to empty learning switch. Events B→E, E→B, A→B, B→A. Show table before/after, egress links and explanation.§Before {}; B→E learn B, flood A,C,D,E,F. E→B learn E, forward B. A→B learn A, forward B. B→A refresh B, forward A. Final {B,E,A} mapped to respective ports.§star
-\`;
+`;
 paper('may25-set1','May 2025 · set 1','UE23CS252B','13–20',commonMay);
 paper('may24-set1','Jan–May 2024 · paper A','UE22CS252B','49–56',commonMay.trim().split('\n').map(l=>{const a=l.split('§');a[2]=String(+a[2]+36);if(a[0]==='3.d')a[2]='52';return a.join('§')}).join('\n'));
