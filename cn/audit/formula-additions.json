@@ -1,0 +1,200 @@
+[
+  [
+    "FSEC07",
+    "Effective throughput from link efficiency",
+    "T<sub>actual</sub> = η × T<sub>ideal</sub>",
+    "η is a fraction; ideal throughput is the bottleneck rate. Merged Notes, throughput worksheet Q1."
+  ],
+  [
+    "FSEC07",
+    "Finite file: maximum bits in flight",
+    "B<sub>in-flight,max</sub> = min(F, R × d<sub>prop</sub>)",
+    "F in bits; uninterrupted transmission on one link. Merged Notes, bandwidth-delay product exercise."
+  ],
+  [
+    "FSEC15",
+    "Cache request counts",
+    "N<sub>hit</sub> = hN, &nbsp; N<sub>miss</sub> = (1−h)N",
+    "Fixed hit fraction h. QB Unit I Q61, source reconciliation."
+  ],
+  [
+    "FSEC15",
+    "Origin data for equal-size objects",
+    "D<sub>origin</sub> = (1−h)NS",
+    "N requests of S bytes each, assuming each miss fetches the object. QB Unit I Q61."
+  ],
+  [
+    "CN2FSEC03",
+    "DNS transaction identifier capacity",
+    "N<sub>ID</sub> = 2<sup>16</sup> = 65,536",
+    "16-bit field. QB Unit II DNS/P2P MCQ 10; source reconciliation."
+  ],
+  [
+    "CN2FSEC03",
+    "Outstanding DNS requests",
+    "N<sub>outstanding</sub> ≈ λT",
+    "Steady request rate λ and mean resolution time T; the single-port ID tracking model in QB Unit II DNS/P2P MCQ 10."
+  ],
+  [
+    "CN3FSEC04",
+    "Additive increase per second",
+    "ΔW/Δt ≈ MSS/RTT",
+    "One MSS per RTT in congestion avoidance; N3.20. If W is measured in MSS, the rate is 1/RTT."
+  ],
+  [
+    "CN3FSEC04",
+    "Queue backlog estimated from RTT",
+    "Q<sub>bits</sub> ≈ R<sub>bottleneck</sub>(RTT<sub>current</sub>−RTT<sub>min</sub>)",
+    "Assume one dominant bottleneck queue and excess RTT due to queueing. N3.19."
+  ],
+  [
+    "CN3FSEC05",
+    "QUIC first response byte",
+    "T<sub>cold</sub> ≈ 2RTT, &nbsp; T<sub>resumed</sub> ≈ RTT",
+    "Accepted 0-RTT request on resumption; ignore transfer and processing delays. N3.16."
+  ],
+  [
+    "CN3FSEC08",
+    "FIFO input-queued switch HOL limit",
+    "ρ<sub>HOL</sub> ≈ 2 − √2 ≈ 0.586",
+    "Classic large-switch, uniform independent traffic model; Merged Notes, Unit III, head-of-line blocking."
+  ],
+  [
+    "CN3FSEC08",
+    "Time until buffer fills",
+    "t<sub>fill</sub> = (B−Q<sub>0</sub>)/(R<sub>arrival</sub>−R<sub>service</sub>)",
+    "Rates sustained, arrival > service, capacity and initial occupancy in bits. N3.25."
+  ],
+  [
+    "CN3FSEC10",
+    "Expected lost datagrams",
+    "E[N<sub>lost</sub>] = M[1−(1−p)<sup>n</sup>]",
+    "M original datagrams, n fragments each, independent fragment-loss probability p. N3.39."
+  ],
+  [
+    "CN3FSEC12",
+    "Legacy subnet count",
+    "N<sub>usable subnets</sub> = 2<sup>b</sup>−2",
+    "Only if the question explicitly excludes all-zero and all-one subnet numbers. N3.54."
+  ],
+  [
+    "CN3FSEC12",
+    "One-based child subnet start",
+    "A<sub>j</sub> = A<sub>parent</sub> + (j−1)B<sub>child</sub>",
+    "Equal-size aligned children; address values treated as integers. N3.52–58."
+  ],
+  [
+    "CN3FSEC13",
+    "Minimum public NAT addresses",
+    "N<sub>public,min</sub> = ⌈N<sub>mappings</sub>/N<sub>ports</sub>⌉",
+    "No public address/port pair reuse in the stated allocation model. N3.65."
+  ],
+  [
+    "CN3FSEC15",
+    "Mean packet size from counters",
+    "L̄<sub>bytes</sub> = (B<sub>2</sub>−B<sub>1</sub>)/(P<sub>2</sub>−P<sub>1</sub>)",
+    "Byte and packet deltas over the same interval, nonzero packet delta. N3.69."
+  ],
+  [
+    "CN3FSEC17",
+    "Equal-share server uplink rate",
+    "R<sub>server</sub> ≈ R<sub>up</sub>/N<sub>servers</sub>",
+    "Ideal equal sharing of rack external capacity; N3.72."
+  ],
+  [
+    "CN3FSEC18",
+    "Minimum even fat-tree radix",
+    "k<sub>min</sub> = 2⌈∛(4H)/2⌉",
+    "Canonical even-k fat-tree, H required hosts; rearrangement of Nhosts=k³/4 in N3.78."
+  ],
+  [
+    "CN4FSEC04",
+    "IPv6 hop limit after forwarding",
+    "HL<sub>received</sub> = HL<sub>initial</sub> − N<sub>forwarding routers</sub>",
+    "IPv6 forwarding hops only; tunnel outer IPv4 TTL is separate. N4.19–20."
+  ],
+  [
+    "CN4FSEC11",
+    "CRC check-bit fraction",
+    "η<sub>CRC overhead</sub> = r/(d+r) × 100%",
+    "d data bits, r CRC bits. N4.56."
+  ],
+  [
+    "CN4FSEC12",
+    "Mean and maximum Ethernet backoff",
+    "E[T<sub>backoff</sub>] = (2<sup>m</sup>−1)T<sub>slot</sub>/2; &nbsp; T<sub>max</sub> = (2<sup>m</sup>−1)T<sub>slot</sub>",
+    "Uniform integer K, m=min(n,10). N4.66."
+  ],
+  [
+    "CN4FSEC12",
+    "Backoff race probability",
+    "P(A wins) = #{(a,b):a&lt;b}/(M<sub>A</sub>M<sub>B</sub>)",
+    "Independent uniform integer choices from windows of sizes MA and MB; aligned timers. N4.67."
+  ],
+  [
+    "CN4FSEC12",
+    "Collision-detection budget with explicit jam term",
+    "L<sub>min</sub> = R(2τ + T<sub>jam</sub>) = 2τR + L<sub>jam</sub>",
+    "Only for the exercise model that explicitly adds jam time; QA Unit IV GATE Q15. Not the general Ethernet frame-size rule."
+  ],
+  [
+    "CN4FSEC13",
+    "Random unicast local MAC address space",
+    "M = 2<sup>46</sup>; &nbsp; P<sub>collision</sub> ≈ N(N−1)/(2M)",
+    "Two fixed U/L and I/G bits; independent uniform choices, low collision probability. Merged Notes, Unit IV MAC randomization."
+  ],
+  [
+    "CN4FSEC14",
+    "Host ports on a switch tree",
+    "H = nP−2(n−1); &nbsp; n<sub>min</sub> = max(1,⌈(H−2)/(P−2)⌉)",
+    "n connected switches, P ports per switch, P>2, no dedicated uplink ports. N4.75."
+  ],
+  [
+    "CN4FSEC14",
+    "Useful frame throughput",
+    "G = R × P/L<sub>medium</sub>",
+    "P useful payload bytes; medium interval expressed in equivalent bytes. N4.74."
+  ],
+  [
+    "CN4FSEC15",
+    "Decode VLAN tag fields",
+    "PCP = (TCI &gt;&gt; 13) &amp; 7; &nbsp; DEI = (TCI &gt;&gt; 12) &amp; 1; &nbsp; VID = TCI &amp; 0xFFF",
+    "TCI is a 16-bit value. N4.80."
+  ],
+  [
+    "CN4FSEC17",
+    "Center frequency",
+    "f<sub>center</sub> = (f<sub>high</sub>+f<sub>low</sub>)/2",
+    "Frequency bounds in the same units. N4.84."
+  ],
+  [
+    "CN4FSEC17",
+    "Power after gain or loss",
+    "P<sub>out</sub> = P<sub>in</sub> × 10<sup>G<sub>dB</sub>/10</sup>",
+    "Signed net power gain in dB (sum of gains minus losses). N4.88."
+  ],
+  [
+    "CN4FSEC17",
+    "Joint Nyquist and Shannon bound",
+    "R<sub>max</sub> ≤ min(2B log₂M, B log₂(1+SNR))",
+    "Ideal theoretical constraints, linear SNR. N4.95."
+  ],
+  [
+    "CN4FSEC18",
+    "Sequential channel scan time",
+    "T<sub>scan</sub> = N<sub>channels</sub> × T<sub>dwell</sub>",
+    "Ignore switching overhead and missed frames. N4.93."
+  ],
+  [
+    "CN4FSEC18",
+    "PHY efficiency and ideal equal sharing",
+    "G<sub>total</sub> = ηR<sub>PHY</sub>; &nbsp; G<sub>station</sub> = ηR<sub>PHY</sub>/N",
+    "η fraction, N equal-share stations. N4.94."
+  ],
+  [
+    "CN4FSEC18",
+    "Nominal channel separation",
+    "Δf = |f<sub>2</sub>−f<sub>1</sub>|; &nbsp; gap = Δf−B",
+    "Equal nominal channel widths B; positive gap means no overlap in rectangular model. N4.92."
+  ]
+]
