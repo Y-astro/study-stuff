@@ -30,3 +30,4 @@ await import('./lab/patch.mjs');
 }
 await import('./playground/patch.mjs');
 await import('./progress/patch.mjs');
+await import('./exam/patch.mjs');
