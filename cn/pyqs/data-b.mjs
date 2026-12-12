@@ -1,5 +1,5 @@
 import {paper} from './data-a.mjs';
-paper('may25-set2','May 2025 · set 2','UE23CS252B','21–29',\`
+paper('may25-set2','May 2025 · set 2','UE23CS252B','21–29',`
 1.a§4§21§throughput§500 GB file, 100,000 km dedicated link, 64-byte packets, transmission 8.192 Gbps, propagation 2×10^8 m/s. Find number of packets in link at any instant of saturated transmission.§dprop=0.5 s; BDP=4.096×10^9 bits; divide by 512 bits=8,000,000 packets. File large enough to fill link.
 1.b§6§21§delay§Server link R=5 Mbps, L=5000 bits. (1) Max segments/s (2) mean queue delay for arrival 600/s (3) measured delay 1.5 ms, 1200 requests in 1 s, infinite buffer: how many remain? (4) buffer 1000 segments: dropped? (5) true/false smaller segment increases capacity.§μ=1000/s; ρ=.6; M/M/1 Wq=ρ/(μ−λ)=1.5 ms. From empty with sustained service 1200−1000=200 remain at end of second. Drops depend on arrival pattern: simultaneous burst of 1200 into 1000-slot capacity drops 200 (199 if separate in-service slot); uniform arrivals over a second need only ≈200 waiting, no drops. True, for fixed link and smaller bits/segment.§§Question does not specify burst arrival or whether service slot counts in buffer. Do not equate mean delay to exact occupancy.
 1.c§5§22§throughput§Four server-client pairs share middle R=400 Mbps; each Rs=30 Mbps, Rc=50 Mbps. Find per-flow throughput, bottleneck and utilization of Rs, Rc, R (percent).§min(30,400/4,50)=30 Mbps, Rs bottleneck. Rs=100%, Rc=60%, R=4×30/400=30%.§share400
@@ -17,8 +17,8 @@ paper('may25-set2','May 2025 · set 2','UE23CS252B','21–29',\`
 4.b§6§28§switch§Explain switch self-learning, forwarding table population with example and properties.
 4.c§6§29§dijkstra§Compute shortest paths from u to all other nodes in supplied graph using Dijkstra.§u=0,w=4,x=6,v=9,y=12,z=13. Settle order u,w,x,v,y,z. Paths u-w, u-w-x, u-v, u-w-y (also u-v-y=13 not equal), u-w-x-z. u-w-x-y=12 is equal alternative for y.§g2
 4.d§8§29§wifi§Describe 802.11 wireless frame and compare traditional Ethernet (4); explain hidden terminal and collision avoidance (4).
-\`);
-paper('may25-legacy','May 2025 · legacy set 1','UE22CS252B / UE20CS253','30–34',\`
+`);
+paper('may25-legacy','May 2025 · legacy set 1','UE22CS252B / UE20CS253','30–34',`
 1.a§5§30§osi§Explain OSI vs TCP/IP Protocol Suite with a neat diagram.
 1.b§10§31§throughput§Four server-client pairs share R=100 Mbps; Rs=100 Mbps, Rc=80 Mbps. Find per-flow throughput, bottleneck (Rc, Rs, R), Rs, Rc and R utilization as decimals.§min(100,25,80)=25 Mbps; R bottleneck. Rs=.25, Rc=.3125, R=1.§share100
 1.c§10§32§http§Explain persistent and nonpersistent HTTP. Nonpersistent example: www.someSchool.edu/someDepartment/home.index (base HTML contains text, references 10 JPEG images).§11 objects; 11 independent TCP connections, 2 RTT each neglecting data time, 22 RTT serial. Persistent serial 12 RTT; pipelined 3 RTT. DNS and actual transfer times additional.
@@ -30,8 +30,8 @@ paper('may25-legacy','May 2025 · legacy set 1','UE22CS252B / UE20CS253','30–3
 4.a§10§34§tunnel§Explain tunneling and encapsulation for transition from IPv4 to IPv6.
 4.b§10§34§crc§Transmit 10011101 using CRC generator x^3+1. Find transmitted bit string; third bit from left inverted, how receiver detects error?§G=1001; remainder 100; transmit 10011101100. Invert bit3 →10111101100; receiver XOR remainder 100, nonzero → error detected.
 4.c§5§34§switch§Is a switch self-learning and plug-and-play? Justify.
-\`);
-paper('jul25-standalone','July 2025 · UE23 set 1','UE23CS252B','35–41',\`
+`);
+paper('jul25-standalone','July 2025 · UE23 set 1','UE23CS252B','35–41',`
 1.a§6§35§stack§Elucidate Internet Protocol stack and example protocols for each layer.
 1.b§6§35§delay§Define transmission, propagation, queueing, processing delay, packet loss and throughput.
 1.c§7§36§switching§Circuit ring A–B 14, B–C 16, C–D 20, D–A 17 circuits. (i) Maximum connections (ii) maximum two-consecutive-hop clockwise calls (iii) can 12 A→C and 15 B→D calls be routed through four links?§Single-hop maximum=67. Two-hop max=33 (min total floor(67/2), opposite-edge partitions 14+20=34, 16+17=33). Example AC=8, BD=8, CA=12, DB=5 uses AB13, BC16, CD20, DA17. For (iii) if clockwise only, 27 exceed BC16 → no. If either direction allowed, route AC clockwise 7/counterclockwise 5; BD clockwise 9/counterclockwise 6: AB13 BC16 CD14 DA11 → yes. State convention.§ring
@@ -48,8 +48,8 @@ paper('jul25-standalone','July 2025 · UE23 set 1','UE23CS252B','35–41',\`
 4.b§7§40§dijkstra§Apply Dijkstra with x as source and draw least-cost path tree for the graph.§Original page has no graph. Algorithm can be explained, but numeric distances and tree cannot be recovered without the missing topology.§§Missing graph in supplied merged PDF; do not substitute another exam's topology.
 4.c§6§41§switch§Distinguish switches and routers.
 4.d§6§41§crc§10011101, G=x^3+1. Actual transmitted bit string and detection if third bit from left inverted.§G=1001; CRC 100; codeword 10011101100. Received 10111101100, remainder 100, reject.
-\`);
-paper('dec25','December 2025 · combined set 1','UE23CS252B / UE22CS252B','42–48',\`
+`);
+paper('dec25','December 2025 · combined set 1','UE23CS252B / UE22CS252B','42–48',`
 1.a§10§42§osi§With neat diagram explain ISO-OSI reference model and roles/responsibilities of all layers.
 1.b§5§42§switching§Compare circuit switching and packet switching with four important differences.
 1.c§5§42§isp§What is network of networks? Explain ISP and IXP. Why peer at same hierarchy level? Name two fundamental switching approaches.
@@ -65,4 +65,4 @@ paper('dec25','December 2025 · combined set 1','UE23CS252B / UE22CS252B','42–
 4.a§10§47§dijkstra§Explain Dijkstra link-state routing algorithm with example.
 4.b§10§47§csma§What is collision? Explain with diagram how CSMA/CD handles collision.
 4.c§5§48§switch§What are filtering and forwarding functions in switch? Explain how self-learning algorithms accomplish learning.
-\`);
+`);
