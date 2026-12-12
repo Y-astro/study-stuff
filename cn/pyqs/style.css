@@ -1,0 +1,57 @@
+
+#v-pyqs{--pq-accent:#b9a2ff;--pq-secondary:#4fd6c8}html.cn-light #v-pyqs{--pq-accent:#6845a5;--pq-secondary:#197c71}
+#v-pyqs>.wrap{max-width:1500px;padding-inline:clamp(12px,2vw,28px)}
+#v-pyqs [hidden]{display:none!important}
+#v-pyqs .pq-shell{margin:22px 0 40px;min-width:0}
+#v-pyqs .pq-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:20px 0}
+#v-pyqs .pq-stats>div{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px;min-width:0}
+#v-pyqs .pq-stats strong{display:block;font:700 22px/1.3 var(--mono);color:var(--pq-accent);overflow-wrap:anywhere}
+#v-pyqs .pq-stats span,#v-pyqs .pq-kicker,#v-pyqs .pq-source,#v-pyqs .pq-note{font-size:12px;color:var(--ink3);overflow-wrap:anywhere}
+#v-pyqs .pq-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:14px 0}
+#v-pyqs .pq-controls label{display:flex;flex-direction:column;gap:5px;font-size:12px;min-width:0}
+#v-pyqs .pq-controls :is(select,input){width:100%;min-width:0;box-sizing:border-box;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+#v-pyqs .pq-search{grid-column:1/-1}
+#v-pyqs .pq-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0;font-size:12px}
+#v-pyqs .pq-actions a{color:var(--pq-accent);text-decoration:none;padding:5px 8px;border:1px solid var(--line);border-radius:7px}
+#v-pyqs .pq-actions label{display:inline-flex;align-items:center;gap:6px}
+#v-pyqs input[type=checkbox]{accent-color:var(--pq-accent)}
+#v-pyqs .pq-btn,#v-pyqs .pq-file{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:12px;cursor:pointer}
+#v-pyqs .pq-file input{max-width:100%;font-size:12px}
+#v-pyqs :is(button,input,select,a,summary):focus-visible{outline:2px solid var(--pq-accent);outline-offset:3px}
+#v-pyqs .pq-btn:hover,#v-pyqs .pq-actions a:hover{border-color:var(--pq-accent)}
+#v-pyqs .pq-import{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:12px 16px;margin:12px 0}
+#v-pyqs .pq-import summary,#v-pyqs .pq-answer summary{font-weight:650;color:var(--pq-accent);cursor:pointer}
+#v-pyqs .pq-import p{font-size:13px;line-height:1.6}
+#v-pyqs .pq-paper{margin:25px 0 40px;scroll-margin-top:90px}
+#v-pyqs .pq-paperhead{display:flex;gap:16px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:15px 0}
+#v-pyqs .pq-paperhead h2{font-size:clamp(22px,3vw,30px);margin:6px 0;line-height:1.2}
+#v-pyqs .pq-paperhead p{font-size:12px;color:var(--ink2);margin:4px 0}
+#v-pyqs .pq-paper-progress{font:600 12px var(--mono);white-space:nowrap;color:var(--pq-accent)}
+#v-pyqs .pq-question{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(13px,2vw,22px);margin:12px 0;scroll-margin-top:100px;overflow-wrap:anywhere}
+#v-pyqs .pq-question[data-done=true]{border-left:3px solid var(--pq-secondary)}
+#v-pyqs .pq-qhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#v-pyqs .pq-qhead>div{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#v-pyqs .pq-number{font:700 18px var(--mono);color:var(--pq-accent)}
+#v-pyqs .pq-topic{color:var(--ink2);font-size:12px}
+#v-pyqs .pq-marks{font:600 12px var(--mono);white-space:nowrap;color:var(--ink2)}
+#v-pyqs .pq-source{margin:6px 0 12px}
+#v-pyqs .pq-prompt{font-size:15px;line-height:1.7;white-space:pre-wrap}
+#v-pyqs .pq-warning{font-size:12px;line-height:1.6;padding:10px 12px;border-left:3px solid #b88740;background:color-mix(in srgb,var(--panel) 92%,#d8a14c);border-radius:0 7px 7px 0}
+#v-pyqs .pq-answer{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#v-pyqs .pq-answer p{white-space:pre-wrap;line-height:1.7;margin:12px 0}
+#v-pyqs .pq-fig{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);overflow-x:auto}
+#v-pyqs .pq-fig svg{display:block;width:100%;min-width:480px;height:auto;font:13px system-ui,sans-serif}
+#v-pyqs .pq-fig svg text{fill:var(--ink);stroke:none}
+#v-pyqs .pq-line{stroke:var(--ink3);stroke-width:1.7;fill:none}
+#v-pyqs .pq-main{stroke:var(--pq-accent);stroke-width:4}
+#v-pyqs .pq-grid{stroke:var(--line);stroke-dasharray:4 4}
+#v-pyqs .pq-node{fill:var(--panel);stroke:var(--pq-accent);stroke-width:1.5}
+#v-pyqs .pq-fig figcaption{font-size:12px;color:var(--ink3);line-height:1.6;margin-top:10px;text-align:left}
+#v-pyqs .pq-table-wrap{overflow:auto;max-width:100%;margin:10px 0}
+#v-pyqs .pq-table-wrap table{width:100%;border-collapse:collapse;font-size:12px}
+#v-pyqs .pq-table-wrap :is(th,td){border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+#v-pyqs .pq-table-wrap th{background:var(--panel);color:var(--ink2)}
+#v-pyqs .pq-original img{display:block;max-width:100%;height:auto;margin:10px auto;background:white;border-radius:5px}
+#v-pyqs .pq-original figure{border:1px solid var(--line);border-radius:8px;padding:10px;margin:12px 0;background:var(--panel2)}
+#v-pyqs .pq-original figcaption{font-size:12px;color:var(--ink3)}
+@media(max-width:520px){#v-pyqs .pq-controls{grid-template-columns:1fr 1fr;gap:8px;padding:10px}#v-pyqs .pq-paperhead{align-items:flex-start}#v-pyqs .pq-stats{grid-template-columns:1fr 1fr}#v-pyqs .pq-qhead{align-items:flex-start}#v-pyqs .pq-file{display:flex;flex-direction:column;max-width:100%}}
