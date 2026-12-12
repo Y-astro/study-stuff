@@ -22,3 +22,5 @@ await import('./audit/patch-formulas.mjs');
 await import('./playground/patch.mjs');
 
 await import('./pyqs/patch.mjs');
+
+await import('./exam/patch.mjs');
