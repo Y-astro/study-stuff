@@ -239,7 +239,7 @@
       "Data plane forwarding; control plane routing computes/distributes forwarding state."
     ],
     [
-      "119–122",
+      "119–122, 193",
       "Router internals, longest-prefix match",
       "A destination matches /8, /16 and /24 routes. Which wins?",
       "The /24 entry, assuming it is valid; longest prefix is selected before comparing other route preferences."
@@ -257,7 +257,7 @@
       "IHL counts 32-bit words; header=24 bytes, payload=976 bytes."
     ],
     [
-      "130–135",
+      "130–135, 194",
       "IPv4 fragmentation",
       "MTU=1500, header=20 bytes. What is the maximum nonfinal payload?",
       "8 × floor((1500−20)/8)=1480 bytes; fragment offset is measured in eight-byte units."
@@ -269,7 +269,7 @@
       "32−27=5, giving 32 addresses and normally 30 usable host addresses on a conventional subnet."
     ],
     [
-      "140–150, 177–179",
+      "140–150, 178–187",
       "CIDR, FLSM/VLSM, aggregation",
       "Can arbitrary contiguous prefixes be summarized as one exact CIDR block?",
       "Only when the size is a power of two and the starting address is aligned to that block; otherwise use multiple prefixes."
@@ -299,7 +299,7 @@
       "It programs which headers are parsed, match-action processing, and deparsing for a supported target; the controller supplies table entries."
     ],
     [
-      "167–176",
+      "167–177",
       "Data-center 3-tier vs leaf-spine, oversubscription and ECMP",
       "48 servers at 10 Gb/s share four 40 Gb/s uplinks. What is oversubscription?",
       "480:160=3:1 for traffic leaving the rack; local traffic need not use uplinks."
@@ -331,13 +331,13 @@
       "Time Exceeded type 11 code 0 when TTL reaches zero."
     ],
     [
-      "203–204, 206–219",
+      "192, 203–204, 206–219",
       "IPv6 addressing and notation",
       "Can :: occur twice in one IPv6 address?",
       "No, otherwise omitted zero groups would be ambiguous. Leading zeros in each hextet may be removed."
     ],
     [
-      "204–206, 219–223",
+      "188–191, 204–206, 219–223",
       "IPv6 format and transition",
       "Why does an IPv6 router not fragment an oversized packet?",
       "It sends ICMPv6 Packet Too Big; the sender can reduce size or perform source fragmentation using a Fragment header."
