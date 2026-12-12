@@ -8,3 +8,4 @@ if(html.length!==2046528||hash!=='3149f71be323db75adb8c11f22cf2870556b82bea6a559
 mkdirSync('public',{recursive:true});writeFileSync('public/index.html',html);
 console.log('Verified CN baseline: '+html.length+' bytes, SHA256 '+hash);
 await import('./audit/patch.mjs');
+await import('./audit/numericals/patch-unit1.mjs');

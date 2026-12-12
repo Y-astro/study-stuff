@@ -1,0 +1,1872 @@
+{
+  "001": [
+    "bar",
+    "Serialization time (μs)",
+    [
+      [
+        "10 MB/s",
+        50
+      ],
+      [
+        "10 Mb/s",
+        400
+      ]
+    ]
+  ],
+  "002": [
+    "time",
+    "Five consecutive packets · seconds",
+    [
+      [
+        "Link",
+        [
+          [
+            0,
+            0.08,
+            "P1"
+          ],
+          [
+            0.08,
+            0.16,
+            "P2"
+          ],
+          [
+            0.16,
+            0.24,
+            "P3"
+          ],
+          [
+            0.24,
+            0.32,
+            "P4"
+          ],
+          [
+            0.32,
+            0.4,
+            "P5"
+          ]
+        ]
+      ]
+    ],
+    0.4,
+    "s"
+  ],
+  "003": [
+    "bar",
+    "One-packet serialization (μs)",
+    [
+      [
+        "Link A",
+        100
+      ],
+      [
+        "Link B",
+        1200
+      ]
+    ]
+  ],
+  "004": [
+    "time",
+    "First and last bit · milliseconds",
+    [
+      [
+        "Sender",
+        [
+          [
+            0,
+            3,
+            "Serialize"
+          ]
+        ]
+      ],
+      [
+        "First bit",
+        [
+          [
+            0,
+            3,
+            "Travel"
+          ]
+        ]
+      ],
+      [
+        "Last bit",
+        [
+          [
+            3,
+            6,
+            "Travel"
+          ]
+        ]
+      ]
+    ],
+    6,
+    "ms"
+  ],
+  "005": [
+    "bar",
+    "Propagation time comparison (ns)",
+    [
+      [
+        "14 m radio",
+        46.67
+      ],
+      [
+        "8 m copper",
+        53.33
+      ]
+    ]
+  ],
+  "006": [
+    "flow",
+    "At the equal-delay boundary",
+    [
+      "Sender · last bit leaves at 1.2 ms",
+      "300 km link · speed 2.5×10⁸ m/s",
+      "Receiver · first bit arrives at 1.2 ms"
+    ]
+  ],
+  "007": [
+    "flow",
+    "Ratio model (not to scale)",
+    [
+      "Total 3 μs",
+      "1 part: transmission",
+      "1000 parts: propagation",
+      "Check physical speed"
+    ]
+  ],
+  "008": [
+    "time",
+    "40 μs nodal delay budget",
+    [
+      [
+        "Packet",
+        [
+          [
+            0,
+            26,
+            "Process"
+          ],
+          [
+            26,
+            27,
+            "Queue"
+          ],
+          [
+            27,
+            30,
+            "Transmit"
+          ],
+          [
+            30,
+            40,
+            "Travel"
+          ]
+        ]
+      ]
+    ],
+    40,
+    "μs"
+  ],
+  "009": [
+    "bar",
+    "Elapsed days",
+    [
+      [
+        "10 TB network",
+        9.2593
+      ],
+      [
+        "Courier",
+        1
+      ],
+      [
+        "100 TB network",
+        9.2593
+      ],
+      [
+        "Round trip",
+        0.5833333333333334
+      ]
+    ]
+  ],
+  "010": [
+    "flow",
+    "Caravan event sequence (not to scale)",
+    [
+      "Booth 1 · car 1 exits t=3 s",
+      "Car 8 exits t=24 s",
+      "Each travels 1800 s",
+      "First arrives 1803 s",
+      "Last arrives 1824 s · booth 2 starts"
+    ]
+  ],
+  "011": [
+    "time",
+    "10 ms deadline",
+    [
+      [
+        "Budget",
+        [
+          [
+            0,
+            0.4,
+            "Process"
+          ],
+          [
+            0.4,
+            2,
+            "Wait"
+          ],
+          [
+            2,
+            4,
+            "Transmit"
+          ],
+          [
+            4,
+            10,
+            "Travel"
+          ]
+        ]
+      ]
+    ],
+    10,
+    "ms"
+  ],
+  "012": [
+    "time",
+    "Five-packet burst and one-at-a-time service",
+    [
+      [
+        "Burst service",
+        [
+          [
+            0,
+            2,
+            "P1"
+          ],
+          [
+            2,
+            4,
+            "P2"
+          ],
+          [
+            4,
+            6,
+            "P3"
+          ],
+          [
+            6,
+            8,
+            "P4"
+          ],
+          [
+            8,
+            10,
+            "P5"
+          ]
+        ]
+      ],
+      [
+        "Periodic service",
+        [
+          [
+            0,
+            2,
+            "P1"
+          ],
+          [
+            2,
+            4,
+            "P2"
+          ],
+          [
+            4,
+            6,
+            "P3"
+          ],
+          [
+            6,
+            8,
+            "P4"
+          ],
+          [
+            8,
+            10,
+            "P5"
+          ]
+        ]
+      ]
+    ],
+    10,
+    "ms"
+  ],
+  "013": [
+    "bar",
+    "Mean waiting grows near saturation (ms)",
+    [
+      [
+        "300 packets/s",
+        7.5
+      ],
+      [
+        "350 packets/s",
+        17.5
+      ]
+    ]
+  ],
+  "014": [
+    "flow",
+    "Finite-buffer admission",
+    [
+      "522 packets arrive together",
+      "Capacity 500 incl. service",
+      "22 dropped",
+      "500 served within 0.2941 s",
+      "Empty by 1 s"
+    ]
+  ],
+  "015": [
+    "time",
+    "FIFO output service after the new arrival",
+    [
+      [
+        "Link",
+        [
+          [
+            0,
+            0.5,
+            "Residual"
+          ],
+          [
+            0.5,
+            2.5,
+            "Ahead 1"
+          ],
+          [
+            2.5,
+            4.5,
+            "Ahead 2"
+          ],
+          [
+            4.5,
+            6.5,
+            "Ahead 3"
+          ],
+          [
+            6.5,
+            9.5,
+            "New"
+          ]
+        ]
+      ]
+    ],
+    9.5,
+    "ms"
+  ],
+  "016": [
+    "bar",
+    "Offered arrival rate (packets/s)",
+    [
+      [
+        "Initial",
+        100
+      ],
+      [
+        "Critical capacity",
+        125
+      ]
+    ]
+  ],
+  "017": [
+    "queue"
+  ],
+  "018": [
+    "time",
+    "Mean residence at utilization bound",
+    [
+      [
+        "Packet",
+        [
+          [
+            0,
+            8,
+            "Wait"
+          ],
+          [
+            8,
+            10,
+            "Service"
+          ]
+        ]
+      ]
+    ],
+    10,
+    "ms"
+  ],
+  "019": [
+    "flow",
+    "Count each link and intermediate router once",
+    [
+      "Host",
+      "Link 1",
+      "Router 1",
+      "Link 2",
+      "Router 2",
+      "Link 3",
+      "Router 3",
+      "Link 4",
+      "Destination"
+    ]
+  ],
+  "020": [
+    "time",
+    "Delay comparison, components grouped (not hop order)",
+    [
+      [
+        "Initial",
+        [
+          [
+            0,
+            9.6,
+            "Tx"
+          ],
+          [
+            9.6,
+            14.6,
+            "Prop"
+          ],
+          [
+            14.6,
+            14.68,
+            "Proc"
+          ],
+          [
+            14.68,
+            16.68,
+            "Queue"
+          ]
+        ]
+      ],
+      [
+        "Congested",
+        [
+          [
+            0,
+            9.6,
+            "Tx"
+          ],
+          [
+            9.6,
+            14.6,
+            "Prop"
+          ],
+          [
+            14.6,
+            14.68,
+            "Proc"
+          ],
+          [
+            14.68,
+            34.68,
+            "Queue"
+          ]
+        ]
+      ]
+    ],
+    34.68,
+    "ms"
+  ],
+  "021": [
+    "time",
+    "First four packets show the pipeline filling",
+    [
+      [
+        "Link 1",
+        [
+          [
+            0,
+            3.2,
+            "P1"
+          ],
+          [
+            3.2,
+            6.4,
+            "P2"
+          ],
+          [
+            6.4,
+            9.6,
+            "P3"
+          ],
+          [
+            9.6,
+            12.8,
+            "P4"
+          ]
+        ]
+      ],
+      [
+        "Link 2",
+        [
+          [
+            3.2,
+            6.4,
+            "P1"
+          ],
+          [
+            6.4,
+            9.6,
+            "P2"
+          ],
+          [
+            9.6,
+            12.8,
+            "P3"
+          ],
+          [
+            12.8,
+            16,
+            "P4"
+          ]
+        ]
+      ],
+      [
+        "Link 3",
+        [
+          [
+            6.4,
+            9.6,
+            "P1"
+          ],
+          [
+            9.6,
+            12.8,
+            "P2"
+          ],
+          [
+            12.8,
+            16,
+            "P3"
+          ],
+          [
+            16,
+            19.2,
+            "P4"
+          ]
+        ]
+      ]
+    ],
+    19.2,
+    "ms"
+  ],
+  "022": [
+    "flow",
+    "Same two legs in either direction",
+    [
+      "A · 6400 km",
+      "Satellite · uplink 1 Mb/s; downlink 8 Mb/s",
+      "B · 8000 km"
+    ]
+  ],
+  "023": [
+    "bar",
+    "Path completion (ms)",
+    [
+      [
+        "Direct mesh",
+        56.2
+      ],
+      [
+        "Store-forward star",
+        11.632
+      ]
+    ]
+  ],
+  "024": [
+    "time",
+    "First arrival and second serialization finish at t=30 ms",
+    [
+      [
+        "Sender",
+        [
+          [
+            0,
+            10,
+            "P1"
+          ],
+          [
+            10,
+            20,
+            "Idle gap"
+          ],
+          [
+            20,
+            30,
+            "P2"
+          ]
+        ]
+      ],
+      [
+        "P1 last bit",
+        [
+          [
+            10,
+            30,
+            "Propagation"
+          ]
+        ]
+      ]
+    ],
+    30,
+    "ms"
+  ],
+  "025": [
+    "ring"
+  ],
+  "026": [
+    "time",
+    "The two serialization intervals",
+    [
+      [
+        "Path",
+        [
+          [
+            0,
+            2,
+            "Uplink"
+          ],
+          [
+            2,
+            3,
+            "Downlink"
+          ]
+        ]
+      ]
+    ],
+    3,
+    "ms"
+  ],
+  "027": [
+    "bar",
+    "End-to-end delay (ms)",
+    [
+      [
+        "No queueing",
+        6.6
+      ],
+      [
+        "Congested",
+        16.6
+      ]
+    ]
+  ],
+  "028": [
+    "time",
+    "Per-link serialization schedule (gaps include propagation/waiting)",
+    [
+      [
+        "Link 1",
+        [
+          [
+            0,
+            4,
+            "P1"
+          ],
+          [
+            4,
+            8,
+            "P2"
+          ],
+          [
+            8,
+            12,
+            "P3"
+          ],
+          [
+            12,
+            16,
+            "P4"
+          ]
+        ]
+      ],
+      [
+        "Link 2",
+        [
+          [
+            5,
+            7,
+            "P1"
+          ],
+          [
+            9,
+            11,
+            "P2"
+          ],
+          [
+            13,
+            15,
+            "P3"
+          ],
+          [
+            17,
+            19,
+            "P4"
+          ]
+        ]
+      ],
+      [
+        "Link 3",
+        [
+          [
+            9,
+            17,
+            "P1"
+          ],
+          [
+            17,
+            25,
+            "P2"
+          ],
+          [
+            25,
+            33,
+            "P3"
+          ],
+          [
+            33,
+            41,
+            "P4"
+          ]
+        ]
+      ],
+      [
+        "Last bits",
+        [
+          [
+            17,
+            20,
+            "P1"
+          ],
+          [
+            25,
+            28,
+            "P2"
+          ],
+          [
+            33,
+            36,
+            "P3"
+          ],
+          [
+            41,
+            44,
+            "P4"
+          ]
+        ]
+      ]
+    ],
+    44,
+    "ms"
+  ],
+  "029": [
+    "bar",
+    "Model-dependent completion time (ms)",
+    [
+      [
+        "Fixed pipeline",
+        101.2612
+      ],
+      [
+        "Worksheet",
+        201.2
+      ]
+    ]
+  ],
+  "030": [
+    "bar",
+    "Six-stage polar route (ms)",
+    [
+      [
+        "64 kbit",
+        135.4206
+      ],
+      [
+        "64 kB",
+        404.2206
+      ],
+      [
+        "Sheet convention",
+        148.2
+      ]
+    ]
+  ],
+  "031": [
+    "bar",
+    "Completion vs packet count (ms)",
+    [
+      [
+        "1",
+        288.96
+      ],
+      [
+        "10",
+        119.04
+      ],
+      [
+        "20",
+        112.64
+      ],
+      [
+        "40",
+        114.24
+      ],
+      [
+        "60",
+        119.04
+      ]
+    ]
+  ],
+  "032": [
+    "flow",
+    "Reserved versus expected load",
+    [
+      "2000 Mb/s backbone",
+      "2 Mb/s per active user",
+      "1000 simultaneous users fit",
+      "5% active → 20,000 connected at mean load"
+    ]
+  ],
+  "033": [
+    "flow",
+    "Overload region of the binomial count",
+    [
+      "0–9 active · spare capacity",
+      "10 active · exactly full",
+      "11 active · overloaded",
+      "12 active · overloaded"
+    ]
+  ],
+  "034": [
+    "time",
+    "One 12-slot TDM frame (highlighted circuit slot = C1)",
+    [
+      [
+        "Frame",
+        [
+          [
+            0,
+            1,
+            "C1"
+          ],
+          [
+            1,
+            2,
+            "C2"
+          ],
+          [
+            2,
+            3,
+            "C3"
+          ],
+          [
+            3,
+            4,
+            "C4"
+          ],
+          [
+            4,
+            5,
+            "C5"
+          ],
+          [
+            5,
+            6,
+            "C6"
+          ],
+          [
+            6,
+            7,
+            "C7"
+          ],
+          [
+            7,
+            8,
+            "C8"
+          ],
+          [
+            8,
+            9,
+            "C9"
+          ],
+          [
+            9,
+            10,
+            "C10"
+          ],
+          [
+            10,
+            11,
+            "C11"
+          ],
+          [
+            11,
+            12,
+            "C12"
+          ]
+        ]
+      ]
+    ],
+    12,
+    "slot"
+  ],
+  "035": [
+    "bar",
+    "At the crossing: elapsed time (ms)",
+    [
+      [
+        "23 · circuit",
+        529.44
+      ],
+      [
+        "23 · packet",
+        524.4
+      ],
+      [
+        "24 · circuit",
+        530.72
+      ],
+      [
+        "24 · packet",
+        547.2
+      ]
+    ]
+  ],
+  "036": [
+    "flow",
+    "Serial bottleneck",
+    [
+      "Source",
+      "80 Mb/s",
+      "25 Mb/s · bottleneck",
+      "50 → 200 Mb/s",
+      "Destination"
+    ]
+  ],
+  "037": [
+    "bar",
+    "Actual vs rated capacity (Mb/s)",
+    [
+      [
+        "Path A rated",
+        15
+      ],
+      [
+        "Path A actual",
+        12
+      ],
+      [
+        "Path B rated",
+        10
+      ],
+      [
+        "Path B actual",
+        5
+      ]
+    ]
+  ],
+  "038": [
+    "flow",
+    "Different capacity questions",
+    [
+      "10 Mb/s link",
+      "7 circuits · each 10/7 Mb/s",
+      "Aggregate reserved 10 Mb/s",
+      "5 users × 2 Mb/s offered = 10 Mb/s"
+    ]
+  ],
+  "039": [
+    "bar",
+    "Per-flow rate (Mb/s)",
+    [
+      [
+        "A initial",
+        80
+      ],
+      [
+        "B initial",
+        80
+      ],
+      [
+        "C initial",
+        60
+      ],
+      [
+        "C after upgrade",
+        80
+      ]
+    ]
+  ],
+  "040": [
+    "bar",
+    "Link utilization (%)",
+    [
+      [
+        "Server",
+        71.43
+      ],
+      [
+        "Shared",
+        100
+      ],
+      [
+        "Client",
+        55.56
+      ]
+    ]
+  ],
+  "041": [
+    "time",
+    "Both parallel transfers finish together",
+    [
+      [
+        "1 Gb/s",
+        [
+          [
+            0,
+            40,
+            "5 GB"
+          ]
+        ]
+      ],
+      [
+        "100 Mb/s",
+        [
+          [
+            0,
+            40,
+            "0.5 GB"
+          ]
+        ]
+      ]
+    ],
+    40,
+    "s"
+  ],
+  "042": [
+    "bar",
+    "Actual in-flight bits vs link BDP (bits)",
+    [
+      [
+        "5 Mb/s BDP",
+        400000
+      ],
+      [
+        "5 Mb/s actual",
+        400000
+      ],
+      [
+        "1 Gb/s BDP",
+        80000000
+      ],
+      [
+        "1 Gb/s actual",
+        800000
+      ]
+    ]
+  ],
+  "043": [
+    "flow",
+    "Bits emitted during one propagation interval",
+    [
+      "100,000 km path",
+      "0.5 s propagation",
+      "4.096 Gb in flight",
+      "Divide by 512 bits/packet",
+      "8 million packet equivalents"
+    ]
+  ],
+  "044": [
+    "time",
+    "Eight-packet pipeline, first three packets shown",
+    [
+      [
+        "L1",
+        [
+          [
+            0,
+            0.5,
+            "P1"
+          ],
+          [
+            0.5,
+            1,
+            "P2"
+          ],
+          [
+            1,
+            1.5,
+            "P3"
+          ]
+        ]
+      ],
+      [
+        "L2",
+        [
+          [
+            0.5,
+            1,
+            "P1"
+          ],
+          [
+            1,
+            1.5,
+            "P2"
+          ],
+          [
+            1.5,
+            2,
+            "P3"
+          ]
+        ]
+      ],
+      [
+        "L3",
+        [
+          [
+            1,
+            1.5,
+            "P1"
+          ],
+          [
+            1.5,
+            2,
+            "P2"
+          ],
+          [
+            2,
+            2.5,
+            "P3"
+          ]
+        ]
+      ]
+    ],
+    2.5,
+    "s"
+  ],
+  "045": [
+    "bar",
+    "One-way propagation floor vs target (ms)",
+    [
+      [
+        "Promise",
+        5
+      ],
+      [
+        "Physical minimum",
+        40
+      ]
+    ]
+  ],
+  "046": [
+    "time",
+    "Expected sequential delivery under repeated independent loss",
+    [
+      [
+        "Server",
+        [
+          [
+            0,
+            16,
+            "A attempts"
+          ],
+          [
+            16,
+            41,
+            "A travel"
+          ],
+          [
+            41,
+            55.2222,
+            "B attempts"
+          ],
+          [
+            55.2222,
+            80.2222,
+            "B travel"
+          ]
+        ]
+      ]
+    ],
+    80.2222,
+    "ms"
+  ],
+  "047": [
+    "bar",
+    "Expected serialization time (s)",
+    [
+      [
+        "Repeated loss",
+        1.28
+      ],
+      [
+        "Lossless",
+        1.28
+      ],
+      [
+        "Guaranteed retry",
+        0.96
+      ]
+    ]
+  ],
+  "048": [
+    "bar",
+    "Fair allocation after redistribution (Mb/s)",
+    [
+      [
+        "A",
+        15
+      ],
+      [
+        "B",
+        50
+      ],
+      [
+        "C",
+        55
+      ]
+    ]
+  ],
+  "049": [
+    "flow",
+    "Encapsulation (boxes not to scale)",
+    [
+      "Link header · 18 B",
+      "IP header · 20 B",
+      "Transport header · 20 B",
+      "Application · 2000 B",
+      "Trailer · 4 B"
+    ]
+  ],
+  "050": [
+    "flow",
+    "File packetization",
+    [
+      "684 full payloads × 1460 B",
+      "1 partial payload × 1360 B",
+      "685 headers × 58 B",
+      "Total 1,039,730 B"
+    ]
+  ],
+  "051": [
+    "time",
+    "Control RTTs (one segment per object or setup)",
+    [
+      [
+        "Nonpersistent",
+        [
+          [
+            0,
+            1,
+            "TCP"
+          ],
+          [
+            1,
+            2,
+            "GET"
+          ],
+          [
+            2,
+            3,
+            "TCP"
+          ],
+          [
+            3,
+            4,
+            "GET"
+          ],
+          [
+            4,
+            5,
+            "TCP"
+          ],
+          [
+            5,
+            6,
+            "GET"
+          ],
+          [
+            6,
+            7,
+            "TCP"
+          ],
+          [
+            7,
+            8,
+            "GET"
+          ],
+          [
+            8,
+            9,
+            "TCP"
+          ],
+          [
+            9,
+            10,
+            "GET"
+          ],
+          [
+            10,
+            11,
+            "TCP"
+          ],
+          [
+            11,
+            12,
+            "GET"
+          ]
+        ]
+      ],
+      [
+        "Persistent",
+        [
+          [
+            0,
+            1,
+            "TCP"
+          ],
+          [
+            1,
+            2,
+            "GET"
+          ],
+          [
+            2,
+            3,
+            "GET"
+          ],
+          [
+            3,
+            4,
+            "GET"
+          ],
+          [
+            4,
+            5,
+            "GET"
+          ],
+          [
+            5,
+            6,
+            "GET"
+          ],
+          [
+            6,
+            7,
+            "GET"
+          ]
+        ]
+      ],
+      [
+        "Pipelined",
+        [
+          [
+            0,
+            1,
+            "TCP"
+          ],
+          [
+            1,
+            2,
+            "HTML"
+          ],
+          [
+            2,
+            3,
+            "5 GETs"
+          ]
+        ]
+      ]
+    ],
+    12,
+    "RTT"
+  ],
+  "052": [
+    "bar",
+    "Complete serial page load (ms)",
+    [
+      [
+        "Nonpersistent",
+        746
+      ],
+      [
+        "Persistent",
+        426
+      ]
+    ]
+  ],
+  "053": [
+    "time",
+    "Parallel batch count vs persistence",
+    [
+      [
+        "Serial nonpersistent",
+        [
+          [
+            0,
+            2,
+            "HTML"
+          ],
+          [
+            2,
+            22,
+            "10 objects"
+          ]
+        ]
+      ],
+      [
+        "4 parallel",
+        [
+          [
+            0,
+            2,
+            "HTML"
+          ],
+          [
+            2,
+            4,
+            "4"
+          ],
+          [
+            4,
+            6,
+            "4"
+          ],
+          [
+            6,
+            8,
+            "2"
+          ]
+        ]
+      ],
+      [
+        "Persistent serial",
+        [
+          [
+            0,
+            2,
+            "HTML"
+          ],
+          [
+            2,
+            12,
+            "10 GETs"
+          ]
+        ]
+      ],
+      [
+        "Pipelined",
+        [
+          [
+            0,
+            2,
+            "HTML"
+          ],
+          [
+            2,
+            3,
+            "All"
+          ]
+        ]
+      ]
+    ],
+    22,
+    "RTT"
+  ],
+  "054": [
+    "time",
+    "Cold and warm request timeline",
+    [
+      [
+        "Cold",
+        [
+          [
+            0,
+            100,
+            "DNS"
+          ],
+          [
+            100,
+            150,
+            "TCP"
+          ],
+          [
+            150,
+            200,
+            "HTTP"
+          ],
+          [
+            200,
+            208,
+            "Data"
+          ]
+        ]
+      ],
+      [
+        "Warm DNS",
+        [
+          [
+            0,
+            50,
+            "TCP"
+          ],
+          [
+            50,
+            100,
+            "HTTP"
+          ],
+          [
+            100,
+            108,
+            "Data"
+          ]
+        ]
+      ],
+      [
+        "Reused TCP",
+        [
+          [
+            0,
+            50,
+            "HTTP"
+          ],
+          [
+            50,
+            58,
+            "Data"
+          ]
+        ]
+      ]
+    ],
+    208,
+    "ms"
+  ],
+  "055": [
+    "time",
+    "Equal data time, different control cost",
+    [
+      [
+        "Nonpersistent",
+        [
+          [
+            0,
+            700,
+            "Control"
+          ],
+          [
+            700,
+            1196,
+            "Data"
+          ]
+        ]
+      ],
+      [
+        "3 parallel",
+        [
+          [
+            0,
+            300,
+            "Control"
+          ],
+          [
+            300,
+            796,
+            "Data"
+          ]
+        ]
+      ],
+      [
+        "Persistent",
+        [
+          [
+            0,
+            400,
+            "Control"
+          ],
+          [
+            400,
+            896,
+            "Data"
+          ]
+        ]
+      ],
+      [
+        "Pipelined",
+        [
+          [
+            0,
+            150,
+            "Control"
+          ],
+          [
+            150,
+            646,
+            "Data"
+          ]
+        ]
+      ]
+    ],
+    1196,
+    "ms"
+  ],
+  "056": [
+    "bar",
+    "Control rounds in the two models",
+    [
+      [
+        "Nonpersistent",
+        12
+      ],
+      [
+        "Persistent",
+        7
+      ]
+    ]
+  ],
+  "057": [
+    "time",
+    "Base then independent origin paths",
+    [
+      [
+        "Base A",
+        [
+          [
+            0,
+            40,
+            "Control"
+          ],
+          [
+            40,
+            48,
+            "Data"
+          ]
+        ]
+      ],
+      [
+        "A objects",
+        [
+          [
+            48,
+            68,
+            "GET"
+          ],
+          [
+            68,
+            148,
+            "Data"
+          ]
+        ]
+      ],
+      [
+        "B objects",
+        [
+          [
+            48,
+            168,
+            "TCP + GET"
+          ],
+          [
+            168,
+            312,
+            "Data"
+          ]
+        ]
+      ]
+    ],
+    312,
+    "ms"
+  ],
+  "058": [
+    "flow",
+    "HTTP message layout (boxes not to scale)",
+    [
+      "Status line 17 B",
+      "Header lines 83 B",
+      "Blank CRLF 2 B",
+      "Body 1200 B"
+    ]
+  ],
+  "059": [
+    "time",
+    "TLS and HTTP timeline, without TCP",
+    [
+      [
+        "TLS 1.2",
+        [
+          [
+            0,
+            60,
+            "TLS 1"
+          ],
+          [
+            60,
+            120,
+            "TLS 2"
+          ],
+          [
+            120,
+            180,
+            "HTTP"
+          ],
+          [
+            180,
+            190,
+            "Data"
+          ]
+        ]
+      ],
+      [
+        "TLS 1.3",
+        [
+          [
+            0,
+            60,
+            "TLS"
+          ],
+          [
+            60,
+            120,
+            "HTTP"
+          ],
+          [
+            120,
+            130,
+            "Data"
+          ]
+        ]
+      ]
+    ],
+    190,
+    "ms"
+  ],
+  "060": [
+    "flow",
+    "Public shares exchanged; private exponents stay local",
+    [
+      "Client · private 6; public 8",
+      "Exchange only 8 and 19",
+      "Server · private 15; public 19",
+      "Client 19⁶ mod 23 = server 8¹⁵ mod 23 = 2"
+    ]
+  ],
+  "061": [
+    "flow",
+    "Cache hit/miss paths",
+    [
+      "10 requests/s",
+      "Cache · 5 hits/s return locally",
+      "5 misses/s → access link",
+      "Origin · 1.5 s RTT"
+    ]
+  ],
+  "062": [
+    "bar",
+    "Upstream response bytes by outcome (MB)",
+    [
+      [
+        "Fresh hit",
+        0
+      ],
+      [
+        "304 revalidation",
+        0.09
+      ],
+      [
+        "Full objects",
+        16
+      ]
+    ]
+  ],
+  "063": [
+    "bar",
+    "Mean response time (s)",
+    [
+      [
+        "Original",
+        4.5
+      ],
+      [
+        "Upgrade",
+        2.000656
+      ],
+      [
+        "Cache",
+        1.29375
+      ]
+    ]
+  ],
+  "064": [
+    "bar",
+    "Access load (Mb/s)",
+    [
+      [
+        "No cache",
+        18
+      ],
+      [
+        "Target maximum",
+        6
+      ],
+      [
+        "75% hits",
+        4.5
+      ]
+    ]
+  ],
+  "065": [
+    "bar",
+    "Mean response vs individual outcomes (ms)",
+    [
+      [
+        "Hit",
+        8
+      ],
+      [
+        "Miss",
+        220
+      ],
+      [
+        "Mean at 85%",
+        39.8
+      ],
+      [
+        "Target",
+        50
+      ]
+    ]
+  ],
+  "066": [
+    "bar",
+    "Traffic by object size (kB/s)",
+    [
+      [
+        "Small original",
+        200
+      ],
+      [
+        "Small misses",
+        20
+      ],
+      [
+        "Large original",
+        1000
+      ],
+      [
+        "Large misses",
+        750
+      ]
+    ]
+  ]
+}
