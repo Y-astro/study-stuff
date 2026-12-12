@@ -1,5 +1,5 @@
 import {paper} from './data-a.mjs';
-paper('may24-set2','Jan–May 2024 · paper B','UE22CS252B','57–61',\`
+paper('may24-set2','Jan–May 2024 · paper B','UE22CS252B','57–61',`
 1.a§6§57§isp§Discuss structure/components of Internet as network of networks and types of ISPs.
 1.b§6§57§cookie§Role of cookies maintaining session state over stateless HTTP; privacy concerns.
 1.c§7§57§tls§Explain TLS in HTTPS, handshake establishing secure connection and roles of public/private keys.
@@ -16,8 +16,8 @@ paper('may24-set2','Jan–May 2024 · paper B','UE22CS252B','57–61',\`
 4.b§6§60§csma§Ethernet collision detection, CSMA/CD operation and handling collisions.
 4.c§6§61§tunnel§IPv4-to-IPv6 transition and tunneling without simultaneous global upgrade.
 4.d§7§61§switch§Switch operation in Ethernet, learning, forwarding and filtering by MAC.
-\`);
-paper('may24-legacy','Jan–May 2024 · legacy','UE21CS252B','62–68',\`
+`);
+paper('may24-legacy','Jan–May 2024 · legacy','UE21CS252B','62–68',`
 1.a§4§62§delay§Alice and Bob connected via router, actual transmission 20 Mbps; packet size 1000 bits. How long to enter network?§1000/(20×10^6)=50 μs, assuming sender link rate 20 Mbps as intended. End-to-end throughput alone does not prove sender serialization rate.
 1.b§4§62§throughput§A,B direct link 5000 km, R=4 Mbps, propagation speed 2×10^8 m/s. Maximum bits in link?§dprop=5×10^6/(2×10^8)=.025 s. BDP=4×10^6×.025=100000 bits.
 1.c§6§62§stack§Explain all Internet Protocol Stack layers with neat diagram.
@@ -38,8 +38,8 @@ paper('may24-legacy','Jan–May 2024 · legacy','UE21CS252B','62–68',\`
 5.b§4§68§switch§Differentiate switch and router.
 5.c§6§68§arp§Given LAN A,B,C,D with IP and MAC table, explain how A sends to B using ARP; draw A's ARP table.§A broadcasts who has 137.196.7.14? B responds with 58-23-D7-FA-20-B0. A caches 137.196.7.14→58-23-D7-FA-20-B0; data frame source A 71-65-F7-2B-08-53, destination B. Other entries only if previously learned.§arplan
 5.d§6§68§wifi§Laptop at campus sees SSIDs BEBLOC11 and BEBLOC10. Explain two scanning methods and how it associates.
-\`);
-paper('dec24','December 2024 · set 1','UE22CS252B','69–73',\`
+`);
+paper('dec24','December 2024 · set 1','UE22CS252B','69–73',`
 1.a§6§69§layer§Why layering matters in TCP/IP; examples of simplified communication and troubleshooting.
 1.b§6§69§throughput§A→B file path R1=1 Mbps, R2=5 Mbps, R3=500 kbps. Find throughput and transfer time for 6 million bytes; repeat R2 reduced to 2 Mbps.§Both cases bottleneck R3=500 kbps; 6×10^6×8/(500×10^3)=96 s. Ignore startup and propagation.
 1.c§6§69§isp§Discuss Internet structure, network of networks and different types of ISPs.
@@ -55,4 +55,4 @@ paper('dec24','December 2024 · set 1','UE22CS252B','69–73',\`
 4.b§6§73§tunnel§IPv4-to-IPv6 transition including tunneling with neat diagram.
 4.c§7§73§switch§Ethernet switches: learning, forwarding and filtering.
 4.d§4§73§ipv6§Abbreviate 0000:0000:FFFF:0000:0000:0000:0000:0000; expand 0:1::.§0:0:ffff::; 0000:0001:0000:0000:0000:0000:0000:0000.
-\`);
+`);
