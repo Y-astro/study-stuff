@@ -1,0 +1,430 @@
+[
+  [
+    [
+      "1",
+      "Internet hardware view, service view, protocol",
+      "Why can independently built devices interoperate?",
+      "They agree on message syntax (format), semantics (meaning/actions) and timing/order, not on identical internal hardware."
+    ],
+    [
+      "2",
+      "Network edge, DSL, HFC, FTTH, enterprise and wireless access",
+      "What is shared in HFC versus DSL?",
+      "HFC users typically share neighborhood cable capacity; a DSL subscriber has an individual copper loop to the DSLAM, though upstream capacity is shared."
+    ],
+    [
+      "2–3, 8–9",
+      "Physical media and Layer-1 devices",
+      "Do switches eliminate broadcast domains?",
+      "No. A normal Layer-2 switch splits collision domains, but a VLAN or router is needed to separate broadcast domains."
+    ],
+    [
+      "3–4",
+      "Network core, packet switching, forwarding and routing",
+      "Why does packetization reduce completion time over serial links?",
+      "Packets can pipeline: once one moves to the next link, the preceding link starts the next packet."
+    ],
+    [
+      "3–4",
+      "Circuit switching, FDM/TDM, network of networks",
+      "What distinguishes statistical multiplexing from TDM?",
+      "Statistical multiplexing assigns capacity on demand, while circuit TDM reserves recurring time slots even if idle."
+    ],
+    [
+      "4–6, 10–24, 30–50",
+      "Nodal delay, traffic intensity, loss, end-to-end and pipeline delay",
+      "A 2 MB file crosses three 2 Mbps links. What changes if divided into many packets?",
+      "As one store-and-forward message it takes 24 s excluding other delays; with many small packets it approaches 8 s plus pipeline fill time."
+    ],
+    [
+      "7, 25–29, 30–50",
+      "Throughput, bottleneck, shared/parallel links, BDP",
+      "A 300 Mbps backbone shared equally by 10 flows has 50 and 90 Mbps access links per flow. What is throughput?",
+      "min(50,90,300/10)=30 Mbps per flow."
+    ],
+    [
+      "7–9",
+      "OSI, TCP/IP, services, protocol layers, encapsulation",
+      "Which addresses can change across each routed hop?",
+      "Link-layer source and destination addresses change per hop. IP addresses normally remain end-to-end unless NAT or another transformation intervenes."
+    ],
+    [
+      "51–52",
+      "Application architectures, process communication and sockets",
+      "Why is the destination port alone not a global process identifier?",
+      "Many hosts use the same port. Host IP, transport protocol and endpoint/connection identifiers establish the intended context."
+    ],
+    [
+      "52",
+      "Transport services available and provided by TCP/UDP",
+      "Which transport gives guaranteed throughput or delivery deadlines?",
+      "Neither TCP nor UDP by itself guarantees bandwidth or deadlines. TCP offers reliable ordered bytes and congestion/flow control."
+    ],
+    [
+      "53, 56",
+      "Web, HTTP, persistent/nonpersistent connections",
+      "For one HTML file plus five images, all serial, no transmission time, how many RTTs?",
+      "Nonpersistent: 12 RTTs. Persistent without pipelining: 7 RTTs. Ideal persistent pipelining: 3 RTTs."
+    ],
+    [
+      "53–54",
+      "HTTP message format and methods",
+      "What separates HTTP/1.x header fields from a message body?",
+      "A blank line (CRLF CRLF). Whether a body follows and how it ends depends on method/status and framing fields."
+    ],
+    [
+      "56–57",
+      "HTTPS and TLS 1.3",
+      "Why does a public server certificate not let an impostor authenticate?",
+      "The handshake also proves possession of the corresponding private key and binds the authentication to the transcript; the client verifies the trusted certificate chain and hostname."
+    ],
+    [
+      "54",
+      "Cookies and user-server interaction",
+      "What four elements support cookie-based state?",
+      "Set-Cookie response header, Cookie request header, browser cookie storage and server-side state/database (in the textbook model)."
+    ],
+    [
+      "55",
+      "Web cache, conditional GET and utilization",
+      "A cache hits 40% of requests. What happens to origin-link offered load?",
+      "With identical object sizes and request rates, it falls to 60% of the original; delay improvement depends on utilization and hit/miss latencies."
+    ]
+  ],
+  [
+    [
+      "58–60",
+      "DNS services, hierarchy and zones",
+      "Why are authoritative and recursive DNS servers different?",
+      "Authoritative servers publish zone data; recursive resolvers obtain and cache answers on behalf of clients."
+    ],
+    [
+      "59–64",
+      "Recursive/iterative resolution, caching, DNSSEC",
+      "Does lowering TTL immediately invalidate cached records?",
+      "No. Existing cached records retain their remaining TTL. Lower it sufficiently before the change."
+    ],
+    [
+      "61–64",
+      "DNS records and message structure",
+      "Which records delegate a zone and name its mail exchangers?",
+      "NS delegates/name servers; MX specifies mail exchangers with preference values."
+    ],
+    [
+      "64",
+      "P2P overview",
+      "What makes P2P self-scalable?",
+      "Joining peers add demand but may also contribute upload capacity. Availability and coordination still matter."
+    ],
+    [
+      "64–66",
+      "FTP, SMTP, SNMP, Telnet, SSH",
+      "Why does FTP have two types of connections?",
+      "TCP control commands/replies and separate data transfers; active mode commonly uses server port 20, passive mode uses a negotiated server port."
+    ],
+    [
+      "67",
+      "Transport/network relationship",
+      "Why can transport provide reliable delivery over unreliable IP?",
+      "Endpoints add sequence numbers, acknowledgments, timers and retransmission; IP remains best effort."
+    ],
+    [
+      "67–69",
+      "Multiplexing and demultiplexing",
+      "Can two TCP clients both connect to server port 80?",
+      "Yes. Each established connection is distinguished by its source/destination IPs and ports."
+    ],
+    [
+      "69–70",
+      "UDP socket programming",
+      "What does recvfrom return that is essential for replying?",
+      "The received bytes and source address/port. sendto can use that endpoint for the reply."
+    ],
+    [
+      "70–71",
+      "TCP socket programming",
+      "Why can a single recv call return less than one message?",
+      "TCP is a byte stream, not a record protocol. Use framing and loop until the full message arrives."
+    ],
+    [
+      "71–72",
+      "UDP segment and checksum",
+      "What does UDP Length count?",
+      "Eight header bytes plus UDP payload bytes, not the enclosing IP header."
+    ],
+    [
+      "72–73",
+      "RDT principles and versions 1.0–2.2",
+      "Why do rdt2.1 and rdt2.2 need sequence numbers?",
+      "A corrupted ACK can lead to retransmission. The receiver needs sequence numbers to distinguish duplicates from new packets."
+    ],
+    [
+      "73–74",
+      "rdt3.0, stop-and-wait and pipelining",
+      "What does a timeout establish?",
+      "It indicates no acceptable ACK arrived in time, not proof that the data packet was lost; retransmission must be duplicate-safe."
+    ],
+    [
+      "74–75",
+      "Go-Back-N",
+      "With a window of four, packet 1 lost and 2–4 received, what happens at timeout?",
+      "Classic GBN discards out-of-order data and retransmits outstanding packets from the oldest unacknowledged packet."
+    ],
+    [
+      "75",
+      "Selective Repeat",
+      "Why is the SR window at most half the sequence space?",
+      "Sender/receiver windows for old and new packets must not overlap ambiguously after sequence-number wraparound."
+    ],
+    [
+      "75–76",
+      "TCP properties, header and sequence numbers",
+      "A segment starts at sequence 200 and carries 120 bytes. Next expected sequence?",
+      "320 if all preceding bytes are present; SYN and FIN separately consume one sequence number each."
+    ],
+    [
+      "76–77",
+      "TCP ACKs, RTT and retransmission",
+      "Why not measure RTT from an ambiguously acknowledged retransmission?",
+      "The ACK might refer to the original transmission or the retransmission; Karn's rule avoids the ambiguous sample."
+    ],
+    [
+      "77–78",
+      "TCP flow control",
+      "Receiver advertises rwnd=6000 bytes, sender has 2500 bytes in flight, cwnd=4000. How many more bytes may it send?",
+      "min(6000,4000)−2500=1500 bytes, assuming the windows are measured from the same cumulative ACK."
+    ],
+    [
+      "78",
+      "TCP connection management",
+      "What are the three handshake sequence/ACK steps?",
+      "SYN(x), SYN+ACK(y, x+1), ACK(y+1); the last ACK confirms the server's sequence number."
+    ]
+  ],
+  [
+    [
+      "79–88",
+      "Congestion, costs and feedback",
+      "Why can more offered load yield less useful throughput?",
+      "Retransmissions and packets dropped downstream consume capacity without delivering new application data."
+    ],
+    [
+      "89–93",
+      "TCP cwnd, slow start, congestion avoidance",
+      "Why is slow start exponential by RTT?",
+      "With one ACK per MSS and an increment per ACK, each flight approximately doubles cwnd; congestion avoidance grows by roughly one MSS per RTT."
+    ],
+    [
+      "93–98",
+      "Tahoe, Reno, loss-event traces",
+      "At cwnd=16 MSS, how do classic Tahoe and Reno respond to triple duplicate ACKs?",
+      "Under the course's halving model, ssthresh=8. Tahoe resets cwnd=1; Reno enters fast recovery at 11, then deflates to 8 on a full recovery ACK."
+    ],
+    [
+      "86–88, 98–101",
+      "ECN, CUBIC, fairness",
+      "How does ECN differ from packet loss as a signal?",
+      "A capable router marks rather than necessarily dropping a packet, and endpoints convey/respond to the congestion indication."
+    ],
+    [
+      "102–113",
+      "QUIC and HTTP/3",
+      "Does QUIC eliminate all head-of-line blocking?",
+      "No. Ordered delivery within one stream can still stall; independent streams are not forced to wait for missing bytes in another stream."
+    ],
+    [
+      "114–119",
+      "Network layer, forwarding versus routing",
+      "Which plane chooses an output port for a particular arriving packet?",
+      "Data plane forwarding; control plane routing computes/distributes forwarding state."
+    ],
+    [
+      "119–122",
+      "Router internals, longest-prefix match",
+      "A destination matches /8, /16 and /24 routes. Which wins?",
+      "The /24 entry, assuming it is valid; longest prefix is selected before comparing other route preferences."
+    ],
+    [
+      "122–128",
+      "Switching fabrics, queueing and scheduling",
+      "Why can an input FIFO exhibit HOL blocking?",
+      "A frame waiting for a busy output blocks frames behind it even if their outputs are available."
+    ],
+    [
+      "128–130",
+      "IPv4 datagram format",
+      "IHL=6, Total Length=1000. What is payload size?",
+      "IHL counts 32-bit words; header=24 bytes, payload=976 bytes."
+    ],
+    [
+      "130–135",
+      "IPv4 fragmentation",
+      "MTU=1500, header=20 bytes. What is the maximum nonfinal payload?",
+      "8 × floor((1500−20)/8)=1480 bytes; fragment offset is measured in eight-byte units."
+    ],
+    [
+      "135–140",
+      "IPv4 interfaces, addressing, masks",
+      "How many host bits does /27 have?",
+      "32−27=5, giving 32 addresses and normally 30 usable host addresses on a conventional subnet."
+    ],
+    [
+      "140–150, 177–179",
+      "CIDR, FLSM/VLSM, aggregation",
+      "Can arbitrary contiguous prefixes be summarized as one exact CIDR block?",
+      "Only when the size is a power of two and the starting address is aligned to that block; otherwise use multiple prefixes."
+    ],
+    [
+      "150–153",
+      "NAT and translation",
+      "Why is a NAT port mapping needed for multiple internal clients?",
+      "It distinguishes flows sharing one public IPv4 address so return packets can be translated to the correct internal endpoint."
+    ],
+    [
+      "153–157",
+      "SDN components and architecture",
+      "What connects the controller to applications and to switches?",
+      "Northbound interfaces serve control applications; southbound interfaces communicate with forwarding devices."
+    ],
+    [
+      "157–162",
+      "OpenFlow",
+      "Two matching rules have different priorities. Which applies?",
+      "The applicable highest-priority matching flow entry in the relevant table; its instructions determine the subsequent actions."
+    ],
+    [
+      "163–167",
+      "P4, PISA and PSA",
+      "What does P4 specify that a traditional fixed parser cannot?",
+      "It programs which headers are parsed, match-action processing, and deparsing for a supported target; the controller supplies table entries."
+    ],
+    [
+      "167–176",
+      "Data-center 3-tier vs leaf-spine, oversubscription and ECMP",
+      "48 servers at 10 Gb/s share four 40 Gb/s uplinks. What is oversubscription?",
+      "480:160=3:1 for traffic leaving the rack; local traffic need not use uplinks."
+    ],
+    [
+      "168–172",
+      "Clos/fat-tree topologies",
+      "For canonical k=4 fat-tree, how many hosts and core switches?",
+      "Hosts=k³/4=16; core=k²/4=4. This is the canonical model, not every actual Clos topology."
+    ],
+    [
+      "Supplementary: syllabus + original case study; no dedicated course-note pages located",
+      "Multicast routing case study",
+      "Why does an RPF check reject a multicast packet from an unexpected interface?",
+      "It checks the incoming interface against the unicast path toward the source (or relevant tree root), helping avoid loops and duplicate forwarding."
+    ]
+  ],
+  [
+    [
+      "195–200",
+      "DHCP",
+      "What configuration besides an IPv4 address is returned?",
+      "Typically subnet mask, default gateway, DNS server and lease duration; other options are possible."
+    ],
+    [
+      "200–203",
+      "ICMP",
+      "What ICMPv4 message does traceroute commonly receive from an intermediate router?",
+      "Time Exceeded type 11 code 0 when TTL reaches zero."
+    ],
+    [
+      "203–204, 206–219",
+      "IPv6 addressing and notation",
+      "Can :: occur twice in one IPv6 address?",
+      "No, otherwise omitted zero groups would be ambiguous. Leading zeros in each hextet may be removed."
+    ],
+    [
+      "204–206, 219–223",
+      "IPv6 format and transition",
+      "Why does an IPv6 router not fragment an oversized packet?",
+      "It sends ICMPv6 Packet Too Big; the sender can reduce size or perform source fragmentation using a Fragment header."
+    ],
+    [
+      "223–225",
+      "Routing graph and classification",
+      "Is the shortest path always the fewest hops?",
+      "Only with equal positive link weights. Dijkstra minimizes total link cost."
+    ],
+    [
+      "225–230",
+      "Link-state Dijkstra",
+      "Why can a chosen minimum tentative distance become permanent?",
+      "With nonnegative link costs, no path through an unchosen node can subsequently improve that minimum."
+    ],
+    [
+      "230–242",
+      "Distance vector Bellman-Ford",
+      "What is count-to-infinity?",
+      "After a route fails, neighbors can repeatedly advertise stale paths via one another, gradually increasing estimates until an infinity limit or convergence."
+    ],
+    [
+      "243–247",
+      "Link-layer services and NIC",
+      "Is link-layer reliable delivery sufficient for end-to-end reliability?",
+      "No. It only covers an individual hop; end-to-end transport must handle failures elsewhere."
+    ],
+    [
+      "247–249",
+      "Parity checks and correction",
+      "How does two-dimensional parity locate a single flipped data bit?",
+      "The failing row and column intersect at the erroneous bit."
+    ],
+    [
+      "249–251",
+      "Internet checksum",
+      "Why use end-around carry?",
+      "One's-complement addition folds any carry above bit 16 into the low-order bits, then complements the sum."
+    ],
+    [
+      "251–258",
+      "CRC",
+      "If generator length is four bits, how many zeros are appended?",
+      "Three (degree 3), followed by the three-bit modulo-2 division remainder."
+    ],
+    [
+      "258–263",
+      "Multiple access and CSMA/CD",
+      "Why must classic Ethernet frame transmission last at least twice maximum propagation delay?",
+      "The sender must still transmit when a worst-case remote collision can propagate back."
+    ],
+    [
+      "263–271",
+      "MAC addressing and ARP",
+      "If destination IP is outside the subnet, whose MAC is resolved?",
+      "The next-hop/default gateway's MAC, not the remote destination's MAC."
+    ],
+    [
+      "271–280",
+      "Ethernet and self-learning switches",
+      "Which MAC address does a switch learn from a newly received frame?",
+      "The source MAC plus incoming port and VLAN; destination lookup determines forwarding."
+    ],
+    [
+      "280–287",
+      "VLAN and trunking",
+      "Do two ports in different VLANs communicate directly at Layer 2?",
+      "No. Inter-VLAN routing is needed; a trunk carries separately tagged VLAN traffic between switches."
+    ],
+    [
+      "288–290",
+      "Day in the life of a web request",
+      "What sequence is typical for a new IPv4 host opening an HTTP site?",
+      "DHCP → ARP for relevant next hop → DNS → TCP handshake → HTTP request/response (TLS before HTTP if HTTPS)."
+    ],
+    [
+      "290–296",
+      "Physical-layer purpose, signals, transmission media",
+      "How does modulation differ from line coding?",
+      "Line coding maps bits to baseband signal patterns; modulation maps data to changes in a carrier's amplitude, frequency or phase."
+    ],
+    [
+      "296–304",
+      "IEEE 802.11 architecture, scanning, contention",
+      "What distinguishes SSID and BSSID?",
+      "SSID is the network name; BSSID identifies the specific BSS, normally an AP radio's MAC-like identifier."
+    ]
+  ]
+]

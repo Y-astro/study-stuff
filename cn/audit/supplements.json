@@ -1,0 +1,30 @@
+{
+  "CN1L01": [
+    "Protocol vocabulary used in the question banks",
+    "<p>For a protocol answer, explicitly distinguish <b>syntax</b> (message structure/field representation), <b>semantics</b> (what each field means and the prescribed action) and <b>timing</b> (order, rate or timing constraints of exchanges). Example: HTTP's request line has a specified syntax; GET asks for a representation; the client sends a request and awaits a response. These are complementary, not three separate layers.</p>"
+  ],
+  "CN1L03": [
+    "Campus device comparison",
+    "<p>A wireless LAN controller (WLC) centralizes AP configuration, radio/channel planning, policy and roaming coordination; it is not simply a repeater or the wireless medium itself. A Layer-3 switch performs both MAC-based switching within a VLAN and IP-based forwarding between networks, typically using hardware forwarding. A conventional Layer-2 switch separates collision domains, not broadcast domains; a VLAN or routed boundary separates the latter.</p><p><b>Scenario:</b> if a campus LAN has many APs with inconsistent settings, a WLC is appropriate for centralized coordination. If two VLANs must exchange traffic, an L3 switch or router is needed; a WLC alone is not a substitute for inter-VLAN routing.</p>"
+  ],
+  "CN1L06": [
+    "Source-sheet ambiguity: distinguish rate, time and the model",
+    "<p>The standalone delay sheet Q4 has an arithmetic typo: 10 TB at 100 Mbps means 80×10<sup>12</sup> bits / 100×10<sup>6</sup> bit/s = 800,000 s ≈ 9.26 days, not 80,000 s. A one-day courier is faster under those assumptions. Q7 says propagation <em>time</em> is 1000 times transmission time: if total is 3 μs, transmission = 3/1001 μs ≈ 3.00 ns and propagation ≈ 2.997 μs. The printed 2 km distance would then imply an impossible propagation speed for ordinary links, so its givens are physically inconsistent; do not silently reinterpret time as speed.</p><p>Corrected end-to-end sheet Q3 gives 201.2 ms using an additive accounting convention. It is not a universal pipeline completion time: when processing, transmission and queue waits overlap across packets, a packet schedule is needed. State the assumed model before using either answer.</p>"
+  ],
+  "CN2L04": [
+    "Peer selection and incentives — textbook support",
+    "<p>In BitTorrent, peers request chunks from other peers. Rarest-first tries to keep uncommon chunks available. Tit-for-tat-style choking/unchoking favors peers providing useful upload throughput; periodic optimistic unchoking lets a peer try a new partner and lets newcomers obtain chunks. The tracker or distributed discovery mechanism locates peers, not necessarily the file data. Peers with complete files (seeders) can continue contributing capacity.</p>"
+  ],
+  "CN3L05": [
+    "Discovery, fallback and practical trade-offs",
+    "<p>A browser need not know in advance that a site supports HTTP/3. A server reached via HTTP/1.1 or HTTP/2 can advertise an alternative service using <code>Alt-Svc: h3=\":443\"</code> (HTTPS DNS records can also advertise HTTP/3 support). The browser may then try QUIC over UDP. If UDP is blocked or QUIC fails, the client can use HTTPS over TCP, commonly HTTP/2 or HTTP/1.1.</p><p>QUIC's user-space implementations enable independent protocol deployment but encryption, packet processing and timers can increase CPU work depending on implementation. Its benefits are workload-dependent. QPACK header compression can introduce dependencies of its own; independent stream delivery does not imply that every application dependency disappears.</p>"
+  ],
+  "CN4L02": [
+    "ICMP message classification",
+    "<p>For exam recall, classify messages as diagnostics (echo request/reply) and error/control reports (destination unreachable, time exceeded, parameter problem, redirect). IPv4 Source Quench (type 4) is historical/deprecated; do not describe it as current congestion control. Timestamp request/reply (types 13/14) are historical optional diagnostic messages. ICMP does not have TCP/UDP ports.</p>"
+  ],
+  "CN4L18": [
+    "Wireless network taxonomy, timing and rogue APs",
+    "<div class=\"tw\"><table><thead><tr><th>Infrastructure</th><th>Single hop</th><th>Multiple hops</th></tr></thead><tbody><tr><td>With infrastructure</td><td>Station reaches AP/base station directly (campus Wi-Fi)</td><td>Relays or mesh extend access toward a wired gateway</td></tr><tr><td>Without infrastructure</td><td>Direct peer-to-peer wireless/ad hoc network</td><td>Mobile ad hoc network (MANET) or vehicle-to-vehicle mesh; peers relay packets</td></tr></tbody></table></div><p>Hop count describes the wireless forwarding path; infrastructure describes whether base stations or gateways provide network attachment. These are independent dimensions. In legacy DCF, DIFS is the idle wait before contention, and SIFS is shorter, giving ACK/CTS responses priority over fresh contention. A simplified RTS/CTS exchange is RTS → SIFS → CTS → SIFS → DATA → SIFS → ACK; the duration fields set the NAV in stations that overhear them.</p><p><b>Discovery trap:</b> a rogue AP can advertise the same SSID as a trusted network. The name is not proof of identity. Verify enterprise authentication/certificates as appropriate; association is distinct from authentication and obtaining an IP address.</p>"
+  ]
+}

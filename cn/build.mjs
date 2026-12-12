@@ -7,3 +7,4 @@ const hash=createHash('sha256').update(html).digest('hex');
 if(html.length!==2046528||hash!=='3149f71be323db75adb8c11f22cf2870556b82bea6a559c0e499ec97952e1207')throw Error('CN baseline checksum mismatch: '+hash);
 mkdirSync('public',{recursive:true});writeFileSync('public/index.html',html);
 console.log('Verified CN baseline: '+html.length+' bytes, SHA256 '+hash);
+await import('./audit/patch.mjs');
