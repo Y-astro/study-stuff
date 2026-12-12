@@ -16,3 +16,5 @@ await import('./audit/patch-source-reconciliation.mjs');
 await import('./reader/patch.mjs');
 
 await import('./audit/patch-diagrams.mjs');
+
+await import('./audit/patch-formulas.mjs');
