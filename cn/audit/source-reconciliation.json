@@ -1,0 +1,652 @@
+[
+  [
+    "CN1L06",
+    "Delay worksheet Q5 · pp. 2–3",
+    "Ten-car caravan — exact worksheet values",
+    "10 cars, 5 s service per car, 500 km at 20 km/s. A booth must wait for the whole caravan. Find travel duration, first-car waiting and simultaneous service.",
+    [
+      "First car leaves t=5 s",
+      "First arrives t=30 s",
+      "Last leaves t=50 s",
+      "Last arrives t=75 s"
+    ],
+    [
+      [
+        "Travel",
+        "500/20=25 s per car"
+      ],
+      [
+        "First car leaves → starts next service",
+        "75−5=70 s"
+      ],
+      [
+        "First car waits at booth 2",
+        "75−30=45 s"
+      ],
+      [
+        "Both booths in service?",
+        "No; booth 2 starts at t=75 s, after booth 1 finishes at t=50 s"
+      ],
+      [
+        "Neither booth serving",
+        "t=50 to 75 s"
+      ]
+    ],
+    "The worksheet mixes absolute time and elapsed time. The final arrival is 75 s from the first service start, or 70 s from the first car leaving."
+  ],
+  [
+    "CN1L07",
+    "Merged Notes p. 21; updated Delay worksheet Q12",
+    "Maximum bits in a 5,000 km link",
+    "A 4 Mb/s direct link spans 5,000 km at propagation speed 2×10⁸ m/s. Find maximum bits in flight.",
+    [
+      "5,000 km",
+      "25 ms propagation",
+      "4 Mb/s × 25 ms"
+    ],
+    [
+      [
+        "Propagation",
+        "5,000,000/(2×10⁸)=0.025 s"
+      ],
+      [
+        "Bandwidth-delay product",
+        "4×10⁶×0.025=100,000 bits"
+      ]
+    ],
+    "A saturated link can contain 10⁵ bits, not 105 bits."
+  ],
+  [
+    "CN1L07",
+    "Merged Notes p. 43 · Q10 continuation",
+    "One-gigabit bandwidth-delay product",
+    "20,000 km link, speed 2.5×10⁸ m/s, rate 1 Gb/s, continuous file of 800,000 bits. Find BDP, maximum bits present and spatial bit width.",
+    [
+      "80 ms flight",
+      "80 million-bit pipe",
+      "0.8 million-bit file"
+    ],
+    [
+      [
+        "BDP",
+        "10⁹×0.08=80,000,000 bits"
+      ],
+      [
+        "Maximum actual bits",
+        "min(80,000,000,800,000)=800,000"
+      ],
+      [
+        "Bit width",
+        "2.5×10⁸/10⁹=0.25 m"
+      ]
+    ],
+    "The link capacity in bits and the actual bits from a finite file are different."
+  ],
+  [
+    "CN1L07",
+    "Merged Notes pp. 23–25; CN_Throughput_Problems_Updated.pdf p. 1",
+    "Throughput worksheet — bottleneck and entry time",
+    "Use the worksheet cases: a 1000-bit packet and 20 Mb/s transfer rate; a 10 Mb/s Wi-Fi link with 100 Mb/s server link; the corrected all-150 Mb/s path; three serial rates 10, 5 and 30 Mb/s.",
+    [
+      "Sender",
+      "Router / shared path",
+      "Receiver"
+    ],
+    [
+      [
+        "Q5 serialization at stated rate",
+        "1000/(20×10⁶)=50 μs"
+      ],
+      [
+        "Q6 Wi-Fi",
+        "min(10,100)=10 Mb/s"
+      ],
+      [
+        "Q7 corrected path",
+        "150 Mb/s, not the number of nodes times a link rate"
+      ],
+      [
+        "Q9 bottleneck",
+        "min(10,5,30)=5 Mb/s"
+      ]
+    ],
+    "Q7's corrected answer is a path-throughput bound. Aggregate throughput across independent disjoint paths needs a traffic model; Q5 assumes a sender link rate of 20 Mb/s, not merely an observed end-to-end throughput."
+  ],
+  [
+    "CN1L07",
+    "Merged QB Unit I Q7, Q16 · pp. 2–3",
+    "Exact bottleneck examples",
+    "Compare server/client rates (8,3) and (2,6) Mb/s. Then consider links 1000,250,100,500 Mb/s; upgrade only link 4 to 2000 Mb/s.",
+    [
+      "Path A: 8 → 3",
+      "Path B: 2 → 6",
+      "Four links: 1000 → 250 → 100 → 500"
+    ],
+    [
+      [
+        "Scenario A",
+        "3 Mb/s, client link"
+      ],
+      [
+        "Scenario B",
+        "2 Mb/s, server link"
+      ],
+      [
+        "Four-link path",
+        "100 Mb/s, link 3"
+      ],
+      [
+        "After upgrade",
+        "min(1000,250,100,2000)=100 Mb/s"
+      ]
+    ],
+    "Improving a non-bottleneck link does not improve the steady-state bound."
+  ],
+  [
+    "CN1L11",
+    "Merged QB Unit I Q58, Q60 · pp. 14–15",
+    "HTTP page-load timing — exact exam variants",
+    "Q58: 1 HTML + 6 images, RTT 80 ms. Q60: 1 HTML + 8 images + 2 CSS, RTT 40 ms, at most 4 parallel fresh connections. Neglect transfer time.",
+    [
+      "Base HTML",
+      "Embedded objects",
+      "Compare sequential and parallel"
+    ],
+    [
+      [
+        "Q58 nonpersistent serial",
+        "7×2×80=1120 ms"
+      ],
+      [
+        "Q58 persistent without pipelining",
+        "(1 TCP RTT+7 request RTTs)×80=640 ms"
+      ],
+      [
+        "Q60 nonpersistent 4 parallel",
+        "2 RTT base + 3 batches×2 RTT =8×40=320 ms"
+      ],
+      [
+        "Q60 persistent serial",
+        "(1+11)×40=480 ms"
+      ]
+    ],
+    "Parallel nonpersistent wins Q60 under the stated assumptions; persistent wins Q58. Do not treat persistent as synonymous with pipelined."
+  ],
+  [
+    "CN1L15",
+    "Merged QB Unit I Q61 · pp. 15–16",
+    "Cache hit rate — 600 requests",
+    "600 students request an 80 MB video; cache hit rate 75%. Calculate hit/miss counts and origin traffic if each miss fetches a full object.",
+    [
+      "600 requests",
+      "450 local hits",
+      "150 origin misses"
+    ],
+    [
+      [
+        "Hits",
+        "600×0.75=450"
+      ],
+      [
+        "Misses",
+        "600−450=150"
+      ],
+      [
+        "Origin data without caching",
+        "600×80=48,000 MB"
+      ],
+      [
+        "Origin data with cache",
+        "150×80=12,000 MB"
+      ],
+      [
+        "Avoided origin data",
+        "36,000 MB"
+      ]
+    ],
+    "Lower delay and lower origin-server load are additional benefits. Simultaneous cold requests may need request coalescing; Q64 assumes later requests see a valid populated cache."
+  ],
+  [
+    "CN2L03",
+    "Merged QB Unit II DNS/P2P MCQ 10 · p. 21",
+    "DNS transaction ID space",
+    "A 16-bit identifier allows 0–65535. At 100,000 requests/s and 1 s resolution time, compare concurrent outstanding requests to unique ID capacity under the single-port tracking model.",
+    [
+      "100,000 arrivals/s",
+      "1 s outstanding",
+      "65,536 ID patterns"
+    ],
+    [
+      [
+        "Concurrent demand",
+        "100,000×1=100,000"
+      ],
+      [
+        "ID capacity",
+        "2¹⁶=65,536"
+      ],
+      [
+        "Excess",
+        "100,000−65,536=34,464"
+      ]
+    ],
+    "The course MCQ assumes no port multiplexing. In real DNS an ID is not the only matching field; the tuple and question also matter."
+  ],
+  [
+    "CN2L17",
+    "Merged QB transport/TCP MCQs · p. 33",
+    "Exact receiver-window arithmetic",
+    "RcvBuffer=8192 B, LastByteRcvd=5000, LastByteRead=1000.",
+    [
+      "8192 B capacity",
+      "4000 B unread",
+      "4192 B free"
+    ],
+    [
+      [
+        "Occupied",
+        "5000−1000=4000 B"
+      ],
+      [
+        "Advertised window",
+        "8192−4000=4192 B"
+      ]
+    ],
+    "Use the actual buffer capacity, not a guessed socket default."
+  ],
+  [
+    "CN3L03",
+    "Merged QB transport/TCP MCQs · p. 33",
+    "Reno at 12 MSS — exact source values",
+    "A Reno sender has cwnd=12 MSS, assumed flight size 12 MSS. Three duplicate ACKs trigger fast recovery.",
+    [
+      "12 MSS",
+      "Threshold 6",
+      "Inflate to 9",
+      "Full ACK → 6"
+    ],
+    [
+      [
+        "ssthresh",
+        "12/2=6 MSS"
+      ],
+      [
+        "Immediately",
+        "6+3=9 MSS"
+      ],
+      [
+        "After full recovery ACK",
+        "6 MSS"
+      ]
+    ],
+    "The MCQ asks immediately after the event, not after recovery."
+  ],
+  [
+    "CN3L07",
+    "Merged Notes p. 193 · handwritten exercise",
+    "Eight-bit longest-prefix match",
+    "Rules 01→1, 00→2, 010→3, 000→4, 101→5, otherwise→6. Route 11111100, 01111010 and 00011011.",
+    [
+      "Compare leading bits",
+      "Keep every matching prefix",
+      "Choose longest"
+    ],
+    [
+      [
+        "11111100",
+        "No explicit match → 6"
+      ],
+      [
+        "01111010",
+        "01 only → 1"
+      ],
+      [
+        "00011011",
+        "00 and 000 → 4 (longer prefix)"
+      ]
+    ],
+    "This is the exact shorter binary exercise preceding the 32-bit example already in N3.23."
+  ],
+  [
+    "CN3L10",
+    "Merged Notes p. 194 · handwritten MTU example",
+    "1,440-byte datagram at MTU 576",
+    "Original IPv4 total length 1440 B, 20 B header, MTU 576 B. Find all fragment lengths, offsets and MF bits.",
+    [
+      "1420 B original data",
+      "552 B",
+      "552 B",
+      "316 B"
+    ],
+    [
+      [
+        "Payload budget",
+        "1440−20=1420 B"
+      ],
+      [
+        "Aligned non-final data",
+        "8×floor((576−20)/8)=552 B"
+      ],
+      [
+        "F1",
+        "552 data +20 header=572 B, offset 0, MF 1"
+      ],
+      [
+        "F2",
+        "552 data +20 header=572 B, offset 69, MF 1"
+      ],
+      [
+        "F3",
+        "316 data +20 header=336 B, offset 138, MF 0"
+      ],
+      [
+        "Total",
+        "572+572+336=1480 B; 40 B extra headers"
+      ]
+    ],
+    "The handwritten table calls the first two 552 B values total lengths. They are payload lengths; each fragment requires its own 20 B header."
+  ],
+  [
+    "CN3L12",
+    "Merged Notes pp. 186–187 · handwritten in-class exercise",
+    "VLSM with router interfaces and serial links",
+    "Parent 194.168.55.0/24. Three LANs N1=58 hosts, N2=23, N3=7, each needs one router interface. Two serial links need two endpoint addresses each. Reproduce the source allocation.",
+    [
+      "N1: 59 endpoints",
+      "N2: 24 endpoints",
+      "N3: 8 endpoints",
+      "Two point-to-point subnets"
+    ],
+    [
+      [
+        "N1",
+        "2⁶−2=62 ≥59; 194.168.55.64/26; usable .65–.126, broadcast .127"
+      ],
+      [
+        "N2",
+        "2⁵−2=30 ≥24; 194.168.55.128/27; usable .129–.158, broadcast .159"
+      ],
+      [
+        "N3",
+        "2⁴−2=14 ≥8; 194.168.55.160/28; usable .161–.174, broadcast .175"
+      ],
+      [
+        "Serial link 1",
+        "194.168.55.184/30; usable .185–.186, broadcast .187"
+      ],
+      [
+        "Serial link 2",
+        "194.168.55.180/30; usable .181–.182, broadcast .183"
+      ],
+      [
+        "Unallocated",
+        "256−64−32−16−4−4=136 addresses"
+      ]
+    ],
+    "Source allocation is valid, not unique. Include the router interface in every LAN host demand. The notes use /30 serial links; /31 is a separate convention."
+  ],
+  [
+    "CN4L03",
+    "Merged QA Unit IV Q37 · p. 128",
+    "Expand AAAA:A:AA::1234",
+    "Expand the IPv6 address into eight four-digit hexadecimal blocks.",
+    [
+      "AAAA",
+      "000A",
+      "00AA",
+      "Four zero groups",
+      "1234"
+    ],
+    [
+      [
+        "Explicit hextets",
+        "4"
+      ],
+      [
+        "Missing",
+        "8−4=4 zero hextets"
+      ],
+      [
+        "Full address",
+        "AAAA:000A:00AA:0000:0000:0000:0000:1234"
+      ]
+    ],
+    "Left-pad each hextet, and expand :: only once."
+  ],
+  [
+    "CN4L04",
+    "Merged Notes pp. 188–191 · interactive tunnel exercise",
+    "Trace actual IPv4 and IPv6 endpoint addresses",
+    "Path D → E → d → b → c → B. D and B are IPv6 endpoints of the illustrated path, E is tunnel entrance and B tunnel exit. Use the source's given inner and outer addresses.",
+    [
+      "D: IPv6",
+      "E: encapsulate",
+      "d → b → c: outer IPv4",
+      "B: decapsulate"
+    ],
+    [
+      [
+        "Inner source",
+        "6CED:EE97:997A:35F2:8EF9:5F8E:DDAF:7DD8"
+      ],
+      [
+        "Inner destination",
+        "7361:4A69:9553:D483:D2B6:97FC:E945:33CC"
+      ],
+      [
+        "D→E",
+        "IPv6 only; inner address pair"
+      ],
+      [
+        "E→d, d→b, b→c, c→B",
+        "IPv4 src 94.100.4.145, dst 130.73.216.43; unchanged inner IPv6 address pair"
+      ],
+      [
+        "B",
+        "Remove IPv4 wrapper; recover original IPv6 datagram"
+      ]
+    ],
+    "Do not substitute each intermediate IPv4 router's address for the tunnel endpoints."
+  ],
+  [
+    "CN4L04",
+    "Merged QB Unit IV Q40 · p. 72",
+    "NAT64 and DNS64 — IPv6-only client, IPv4-only server",
+    "Explain why dual stack and tunnelling alone do not solve this endpoint mismatch and trace a translation-based solution.",
+    [
+      "IPv6-only client",
+      "DNS64 synthesizes AAAA",
+      "NAT64 gateway",
+      "IPv4-only server"
+    ],
+    [
+      [
+        "DNS64",
+        "Uses server's A record to synthesize an IPv6 destination embedding the IPv4 address in the translation prefix"
+      ],
+      [
+        "Outbound",
+        "Client sends IPv6 to synthetic address; gateway converts IPv6 header to IPv4 and tracks translation as applicable"
+      ],
+      [
+        "Inbound",
+        "Gateway translates IPv4 reply back into IPv6"
+      ],
+      [
+        "Contrast",
+        "Tunnelling carries an intact packet inside another protocol; translation changes the header format"
+      ]
+    ],
+    "Neither endpoint needs both protocol stacks. This supplements the existing brief NAT64/DNS64 mention."
+  ],
+  [
+    "CN4L11",
+    "Merged QB Unit IV Q27 · p. 68",
+    "CRC source answer correction: 1101, G=101",
+    "Append two zeros to data 1101 and divide by generator 101. Verify transmitted codeword.",
+    [
+      "110100",
+      "011100 after first XOR",
+      "001000 after second XOR",
+      "000010 after third XOR"
+    ],
+    [
+      [
+        "Degree",
+        "2, so padded data 110100"
+      ],
+      [
+        "XOR at position 1",
+        "110 ⊕ 101 = 011"
+      ],
+      [
+        "XOR at position 2",
+        "111 ⊕ 101 = 010"
+      ],
+      [
+        "XOR at position 3",
+        "100 ⊕ 101 = 001"
+      ],
+      [
+        "Final window at position 4",
+        "010: leading 0, no XOR"
+      ],
+      [
+        "Remainder / codeword",
+        "10; 110110"
+      ],
+      [
+        "Verification",
+        "110110 mod 101 = 00"
+      ]
+    ],
+    "QB's stated remainder 00 and codeword 110100 are incorrect. N4.50 already has the correct answer; this explicitly links the discrepancy to its source."
+  ],
+  [
+    "CN4L11",
+    "Merged QA Unit IV GATE section Q6–7 · p. 133",
+    "Two exact GATE CRC bit streams",
+    "Compute codeword for D=11001001, G=1001 and D=01011011, G=1011.",
+    [
+      "Pad 3 zeros",
+      "Modulo-2 XOR division",
+      "Append fixed-width remainder"
+    ],
+    [
+      [
+        "Case 1 dividend",
+        "11001001000"
+      ],
+      [
+        "Case 1 remainder / codeword",
+        "011; 11001001011"
+      ],
+      [
+        "Case 2 dividend",
+        "01011011000"
+      ],
+      [
+        "Case 2 remainder / codeword",
+        "101; 01011011101"
+      ],
+      [
+        "Receiver check",
+        "Each codeword has zero remainder under its generator"
+      ]
+    ],
+    "The two generator polynomials are x³+1 and x³+x+1; use XOR, not integer division."
+  ],
+  [
+    "CN4L12",
+    "Merged QA Unit IV GATE section Q10–15 · pp. 134–135",
+    "Exact CSMA/CD timing variants",
+    "Compute the ideal minimum frame size, maximum cable length or implied speed for the six supplied GATE-style cases, including the separate jam term where requested.",
+    [
+      "Frame serialization",
+      "Cover round-trip propagation",
+      "Add jam only where specified"
+    ],
+    [
+      [
+        "Q10: 20 Mb/s, τ=40 μs",
+        "20×10⁶×80×10⁻⁶=1600 bits=200 B"
+      ],
+      [
+        "Q11: 1 Gb/s, 1 km, v=2×10⁸",
+        "τ=5 μs; minimum 10,000 bits"
+      ],
+      [
+        "Q12: 100 Mb/s, 1 km, 1250 B",
+        "Frame time 100 μs; v=2 km/100 μs=20,000 km/s"
+      ],
+      [
+        "Q13: 500 Mb/s, 10,000 bits, v=200,000 km/s",
+        "Frame time 20 μs; L=v×10 μs=2 km"
+      ],
+      [
+        "Q14: 2 km, 10 Mb/s, v=2×10⁸ m/s",
+        "RTT 20 μs; 200 bits=25 B (none of listed choices)"
+      ],
+      [
+        "Q15: RTT 46.4 μs, 48-bit jam, 10 Mb/s",
+        "46.4+4.8=51.2 μs; 512 bits"
+      ]
+    ],
+    "These are the question's idealized timing models, not general Ethernet compliance requirements."
+  ],
+  [
+    "CN4L12",
+    "Merged QA Unit IV GATE section Q16 · p. 136",
+    "Second backoff race after A wins",
+    "A won its first collision race and completed that frame; it now starts a new frame while B is still retrying its old frame. Both collide. Find probability A wins the second race.",
+    [
+      "A new frame: K=0,1",
+      "B old frame: K=0,1,2,3",
+      "Eight equally likely pairs"
+    ],
+    [
+      [
+        "A=0",
+        "Wins with B=1,2,3: 3 cases"
+      ],
+      [
+        "A=1",
+        "Wins with B=2,3: 2 cases"
+      ],
+      [
+        "A wins",
+        "5/8=62.5%"
+      ],
+      [
+        "Tie / B wins",
+        "2/8=25%; 1/8=12.5%"
+      ]
+    ],
+    "Collision counts are per frame; A's successful transmission reset its count."
+  ],
+  [
+    "CN4L14",
+    "Merged QA Unit IV GATE section Q18 · p. 136",
+    "15 hosts and 8-port switches",
+    "Connect 15 machines in one tree of 8-port Ethernet switches with no separate uplinks.",
+    [
+      "2 switches → 14 host ports",
+      "3 switches → 20 host ports"
+    ],
+    [
+      [
+        "Host ports for n switches",
+        "8n−2(n−1)=6n+2"
+      ],
+      [
+        "n=2",
+        "14 <15"
+      ],
+      [
+        "n=3",
+        "20 ≥15; minimum 3 switches"
+      ]
+    ],
+    "Every inter-switch link consumes two physical ports."
+  ]
+]
