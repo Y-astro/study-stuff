@@ -1,0 +1,1531 @@
+{
+  "001": {
+    "intro": "TTL is a countdown from the cache insertion time, not a fresh lease on every request.",
+    "flow": [
+      "t=0: cache A record",
+      "t=3600: expires",
+      "t=4000: query → miss"
+    ],
+    "rows": [
+      [
+        "Expiry",
+        "0+3600=3600 s"
+      ],
+      [
+        "Elapsed",
+        "4000 s"
+      ],
+      [
+        "Remaining",
+        "max(0,3600−4000)=0 s"
+      ]
+    ],
+    "end": "The resolver must obtain a fresh answer; still-valid delegation records can help."
+  },
+  "002": {
+    "intro": "A CNAME gives another hostname, not the destination address. Follow the alias to its A record.",
+    "flow": [
+      "Client → resolver",
+      "example.com → CNAME",
+      "cloud.com → A 45.98.17.10",
+      "Resolver → client"
+    ],
+    "rows": [
+      [
+        "External",
+        "2 exchanges × 2 messages = 4"
+      ],
+      [
+        "Local",
+        "1 exchange × 2 messages = 2"
+      ],
+      [
+        "Total",
+        "6 messages"
+      ]
+    ],
+    "end": "The authoritative servers are already known, so no root/TLD queries are added."
+  },
+  "003": {
+    "intro": "Both caches refer to the same original expiry. The second cache inherits only the remaining lifetime.",
+    "flow": [
+      "100 s: TTL 900",
+      "340 s: TTL 660",
+      "500 s: TTL 500",
+      "1000 s: expired"
+    ],
+    "rows": [
+      [
+        "Expiry",
+        "100+900=1000 s"
+      ],
+      [
+        "Second cache",
+        "1000−340=660 s"
+      ],
+      [
+        "Client reply",
+        "660−(500−340)=500 s"
+      ]
+    ],
+    "end": "A cached response does not reset TTL to 900 seconds."
+  },
+  "004": {
+    "intro": "The six fixed 16-bit header fields occupy 12 bytes; the four count fields describe the variable sections.",
+    "flow": [
+      "ID + flags: 4 B",
+      "QD=1, AN=2, NS=1, AR=3: 8 B",
+      "Variable sections: 152 B"
+    ],
+    "rows": [
+      [
+        "Question / answer",
+        "QDCOUNT=1, ANCOUNT=2"
+      ],
+      [
+        "Authority / additional",
+        "NSCOUNT=1, ARCOUNT=3"
+      ],
+      [
+        "Header",
+        "6×2=12 B"
+      ],
+      [
+        "Remaining",
+        "164−12=152 B"
+      ]
+    ],
+    "end": "Record counts do not determine each record's byte length."
+  },
+  "005": {
+    "intro": "Each sequential DNS exchange costs its own RTT. A cached referral removes a stage, while an A-record hit removes every external stage.",
+    "flow": [
+      "Cold: local 4 → root 18 → TLD 24 → authority 36",
+      "Referrals: local 4 → authority 36",
+      "Hit: local 4"
+    ],
+    "rows": [
+      [
+        "Cold",
+        "4+18+24+36=82 ms"
+      ],
+      [
+        "Cached referrals",
+        "4+36=40 ms"
+      ],
+      [
+        "Full hit",
+        "4 ms"
+      ]
+    ],
+    "end": "A full hit saves 78 ms versus the cold path."
+  },
+  "006": {
+    "intro": "Treat the hit and miss paths as mutually exclusive outcomes and weight each by its probability.",
+    "flow": [
+      "75% requests → 3 ms",
+      "25% requests → 83 ms",
+      "Weighted average → 23 ms"
+    ],
+    "rows": [
+      [
+        "Current mean",
+        "0.75×3+0.25×83=23 ms"
+      ],
+      [
+        "Target",
+        "3h+83(1−h)≤11"
+      ],
+      [
+        "Solve",
+        "80h≥72 → h≥0.90"
+      ]
+    ],
+    "end": "The target is met at a hit rate of at least 90%, not 75%."
+  },
+  "007": {
+    "intro": "The octet counter is cumulative, so subtract readings before dividing by elapsed time. Convert bytes to bits.",
+    "flow": [
+      "125,000,000 B",
+      "12 s interval: +30,000,000 B",
+      "155,000,000 B"
+    ],
+    "rows": [
+      [
+        "Delta",
+        "155,000,000−125,000,000=30,000,000 B"
+      ],
+      [
+        "Rate",
+        "30,000,000×8/12=20 Mb/s"
+      ],
+      [
+        "Utilization",
+        "20/100=20%"
+      ]
+    ],
+    "end": "This is an interval average, not an instantaneous rate."
+  },
+  "008": {
+    "intro": "A 32-bit counter rolls over at 2³². Count the remaining increments to zero, then the increments after zero.",
+    "flow": [
+      "4,294,967,000",
+      "296 increments → wrap to 0",
+      "704 increments → 704"
+    ],
+    "rows": [
+      [
+        "Modulus",
+        "2³²=4,294,967,296"
+      ],
+      [
+        "Delta",
+        "296+704=1000 B"
+      ],
+      [
+        "Rate",
+        "1000×8/2=4000 bit/s"
+      ]
+    ],
+    "end": "The single-wrap and no-reset assumptions are essential."
+  },
+  "009": {
+    "intro": "In client-server the server supplies every copy. In P2P the server must inject one copy, every peer must download one, and total upload must supply all copies.",
+    "flow": [
+      "Server 30 Mb/s → 10 copies",
+      "Peers: 10×5 Mb/s upload",
+      "P2P total upload 80 Mb/s"
+    ],
+    "rows": [
+      [
+        "CS upload",
+        "10×6000/30=2000 s"
+      ],
+      [
+        "Download",
+        "6000/20=300 s"
+      ],
+      [
+        "P2P injection",
+        "6000/30=200 s"
+      ],
+      [
+        "P2P aggregate",
+        "60000/80=750 s"
+      ],
+      [
+        "Bounds",
+        "max(2000,300)=2000; max(200,300,750)=750 s"
+      ]
+    ],
+    "end": "Ideal speedup is 2000/750≈2.67; the aggregate upload bound dominates P2P."
+  },
+  "010": {
+    "intro": "The slowest peer must still receive the entire file even if other peers contribute upload capacity.",
+    "flow": [
+      "Server: 100 Mb/s",
+      "Peer downloads: 10 / 30 / 40 / 50",
+      "Slowest: 10 Mb/s"
+    ],
+    "rows": [
+      [
+        "CS upload",
+        "4×4000/100=160 s"
+      ],
+      [
+        "Slow download",
+        "4000/10=400 s"
+      ],
+      [
+        "P2P injection",
+        "4000/100=40 s"
+      ],
+      [
+        "P2P aggregate",
+        "16000/(100+5+10+15+20)=106.67 s"
+      ]
+    ],
+    "end": "Both maxima are 400 s. Adding upload cannot fix this download bottleneck."
+  },
+  "011": {
+    "intro": "A 600-second deadline must satisfy all three P2P bounds. Check server and download capacity before solving for peer upload.",
+    "flow": [
+      "Server injection: 300 s",
+      "Peer download: 240 s",
+      "Combined upload must finish in 600 s"
+    ],
+    "rows": [
+      [
+        "Injection",
+        "12000/40=300 s"
+      ],
+      [
+        "Download",
+        "12000/50=240 s"
+      ],
+      [
+        "Required total upload",
+        "20×12000/600=400 Mb/s"
+      ],
+      [
+        "Peer rate",
+        "40+20u≥400 → u≥18 Mb/s"
+      ]
+    ],
+    "end": "At 18 Mb/s each, the aggregate bound equals 600 s; the other two are smaller."
+  },
+  "012": {
+    "intro": "UDP length includes the eight-byte UDP header, unlike an application payload length.",
+    "flow": [
+      "IPv4 header 20 B",
+      "UDP header 8 B",
+      "UDP payload 32 B"
+    ],
+    "rows": [
+      [
+        "Payload",
+        "40−8=32 B"
+      ],
+      [
+        "Overhead",
+        "8/40×100=20%"
+      ],
+      [
+        "IP total",
+        "20+40=60 B"
+      ]
+    ],
+    "end": "Ports identify endpoints but do not change header length."
+  },
+  "013": {
+    "intro": "TCP demultiplexes using both endpoint addresses and both endpoint ports. Repeated source ports on different IPs remain distinct.",
+    "flow": [
+      "192.0.2.1:50000 → server:443",
+      "192.0.2.1:50001 → server:443",
+      "192.0.2.2:50000 → server:443"
+    ],
+    "rows": [
+      [
+        "Connection 1",
+        "192.0.2.1:50000 ↔ 203.0.113.5:443"
+      ],
+      [
+        "Connection 2",
+        "192.0.2.1:50001 ↔ same server"
+      ],
+      [
+        "Connection 3",
+        "192.0.2.2:50000 ↔ same server"
+      ],
+      [
+        "Listener",
+        "203.0.113.5:443"
+      ]
+    ],
+    "end": "Three established sockets plus one listening socket; each connection has independent state."
+  },
+  "014": {
+    "intro": "With a fixed remote endpoint, the available local IP and port pairs bound the number of unique TCP tuples.",
+    "flow": [
+      "IP A: 49152–65535",
+      "IP B: 49152–65535",
+      "Fixed server endpoint"
+    ],
+    "rows": [
+      [
+        "Ports per IP",
+        "65535−49152+1=16384"
+      ],
+      [
+        "Two IPs",
+        "2×16384=32768"
+      ]
+    ],
+    "end": "Actual availability can be lower due to OS constraints and TIME_WAIT."
+  },
+  "015": {
+    "intro": "The MTU is the budget for the entire IP packet. Subtract the IP and UDP headers before allocating data.",
+    "flow": [
+      "IPv4: 20 + 8 + 1472 = 1500 B",
+      "IPv6: 40 + 8 + 1452 = 1500 B"
+    ],
+    "rows": [
+      [
+        "IPv4",
+        "1500−20−8=1472 B"
+      ],
+      [
+        "IPv6",
+        "1500−40−8=1452 B"
+      ]
+    ],
+    "end": "The IPv6 result assumes no extension headers; routers do not fragment IPv6 packets."
+  },
+  "016": {
+    "intro": "Each recvfrom consumes one datagram. A too-small receive buffer truncates that datagram under the stated API model.",
+    "flow": [
+      "20 B → 20 B delivered",
+      "50 B → 32 B delivered + 18 B discarded",
+      "10 B → 10 B delivered"
+    ],
+    "rows": [
+      [
+        "Call 1",
+        "min(20,32)=20 B"
+      ],
+      [
+        "Call 2",
+        "min(50,32)=32 B"
+      ],
+      [
+        "Call 3",
+        "min(10,32)=10 B"
+      ],
+      [
+        "Totals",
+        "62 delivered, 80−62=18 B discarded"
+      ]
+    ],
+    "end": "UDP preserves datagram boundaries; discarded bytes do not arrive on the next call."
+  },
+  "017": {
+    "intro": "Use 16-bit one's-complement arithmetic. Fold any carry back into the low word before complementing.",
+    "flow": [
+      "E666 + D555",
+      "1BBBB → BBBC",
+      "Complement → 4443",
+      "Receiver → FFFF"
+    ],
+    "rows": [
+      [
+        "Binary inputs",
+        "1110011001100110=E666; 1101010101010101=D555"
+      ],
+      [
+        "Wide sum",
+        "0x1BBBB"
+      ],
+      [
+        "Fold",
+        "BBBB+1=BBBC"
+      ],
+      [
+        "Checksum",
+        "FFFF−BBBC=4443 = 0100010001000011"
+      ],
+      [
+        "Verify",
+        "BBBC+4443=FFFF"
+      ]
+    ],
+    "end": "The supplied checksum passes; passing does not prove no corruption."
+  },
+  "018": {
+    "intro": "Add first, fold if necessary, then invert all sixteen bits.",
+    "flow": [
+      "1234 + 4321",
+      "5555 (no carry)",
+      "AAAA (complement)",
+      "FFFF at receiver"
+    ],
+    "rows": [
+      [
+        "Sum",
+        "0x1234+0x4321=0x5555"
+      ],
+      [
+        "Invert",
+        "0xFFFF−0x5555=0xAAAA"
+      ],
+      [
+        "Check",
+        "0x5555+0xAAAA=0xFFFF"
+      ]
+    ],
+    "end": "The resulting checksum is binary 1010101010101010."
+  },
+  "019": {
+    "intro": "A zero computed checksum is valid arithmetic, but a zero transmitted IPv4 UDP field means checking was disabled.",
+    "flow": [
+      "Folded sum FFFF",
+      "Computed complement 0000",
+      "Wire encoding FFFF"
+    ],
+    "rows": [
+      [
+        "Arithmetic",
+        "~0xFFFF=0x0000"
+      ],
+      [
+        "Wire rule",
+        "Transmit 0xFFFF for a computed zero"
+      ]
+    ],
+    "end": "The alternate one's-complement zero encoding preserves validation semantics."
+  },
+  "020": {
+    "intro": "One changed bit increases the sum by one. Keep the original checksum and fold any overflow after adding it.",
+    "flow": [
+      "E667 + D555",
+      "1BBBC → BBBD",
+      "+4443 → 10000",
+      "Fold → 0001"
+    ],
+    "rows": [
+      [
+        "Wide data sum",
+        "0x1BBBC"
+      ],
+      [
+        "Fold",
+        "BBBC+1=BBBD"
+      ],
+      [
+        "Add checksum",
+        "BBBD+4443=10000"
+      ],
+      [
+        "Final fold",
+        "0000+1=0001"
+      ]
+    ],
+    "end": "The folded sum is not FFFF, so corruption is detected; UDP does not itself retry."
+  },
+  "021": {
+    "intro": "A carry can itself produce another carry. Continue folding until the accumulator fits in 16 bits.",
+    "flow": [
+      "FFFF + FFFF + 0001",
+      "1FFFF → 10000",
+      "10000 → 0001",
+      "Complement FFFE"
+    ],
+    "rows": [
+      [
+        "Wide sum",
+        "0x1FFFF"
+      ],
+      [
+        "First fold",
+        "FFFF+1=10000"
+      ],
+      [
+        "Second fold",
+        "0000+1=0001"
+      ],
+      [
+        "Checksum",
+        "FFFF−0001=FFFE"
+      ]
+    ],
+    "end": "Receiver sum folds to FFFF. One fold alone is insufficient here."
+  },
+  "022": {
+    "intro": "The Internet checksum cannot detect all changes: a positive change in one word can cancel a negative change elsewhere.",
+    "flow": [
+      "Original 1000 + 2001 → 3001",
+      "Corrupted 1001 + 2000 → 3001",
+      "Same checksum CFFE"
+    ],
+    "rows": [
+      [
+        "Original sum",
+        "1000+2001=3001"
+      ],
+      [
+        "Checksum",
+        "FFFF−3001=CFFE"
+      ],
+      [
+        "Corrupted sum",
+        "1001+2000=3001"
+      ],
+      [
+        "Verify",
+        "3001+CFFE=FFFF"
+      ]
+    ],
+    "end": "Both words changed, yet the checksum test passes."
+  },
+  "023": {
+    "intro": "Build the checksum input from the pseudo-header, UDP header and payload. The odd last byte is paired with a zero only for arithmetic.",
+    "flow": [
+      "Pseudo-header: 12 B",
+      "UDP header: 8 B",
+      "Payload: 01 02 03",
+      "Arithmetic pad: 00"
+    ],
+    "rows": [
+      [
+        "UDP length",
+        "8+3=11 B (000B)"
+      ],
+      [
+        "Pseudo-header words",
+        "C000 0201 C633 6402 0011 000B"
+      ],
+      [
+        "UDP header words",
+        "03E8 07D0 000B 0000"
+      ],
+      [
+        "Payload words",
+        "0102 0300"
+      ],
+      [
+        "Wide sum",
+        "0x1FC17"
+      ],
+      [
+        "Fold and invert",
+        "FC17+1=FC18; FFFF−FC18=03E7"
+      ]
+    ],
+    "end": "The pad is not transmitted and is not counted in UDP length. Receiver sum with checksum folds to FFFF."
+  },
+  "024": {
+    "intro": "Stop-and-wait keeps the sender idle after one packet until its ACK returns. The useful sending interval is tiny compared with propagation.",
+    "flow": [
+      "Transmit 0.008 ms",
+      "Forward propagation 15 ms",
+      "ACK return 15 ms"
+    ],
+    "rows": [
+      [
+        "Serialize",
+        "8000/10⁹=8 μs=0.008 ms"
+      ],
+      [
+        "RTT",
+        "2×15=30 ms"
+      ],
+      [
+        "Cycle",
+        "30.008 ms"
+      ],
+      [
+        "Utilization",
+        "0.008/30.008×100≈0.02666%"
+      ],
+      [
+        "Throughput",
+        "8000/0.030008≈266.6 kb/s"
+      ]
+    ],
+    "end": "The link is idle for almost the entire cycle."
+  },
+  "025": {
+    "intro": "A window of three lets the sender serialize three packets before waiting. The first ACK still comes after the original one-packet cycle.",
+    "flow": [
+      "P1 0–0.008 ms",
+      "P2 0.008–0.016 ms",
+      "P3 0.016–0.024 ms",
+      "First ACK 30.008 ms"
+    ],
+    "rows": [
+      [
+        "Busy time",
+        "3×0.008=0.024 ms"
+      ],
+      [
+        "Utilization",
+        "0.024/30.008≈0.07998%"
+      ],
+      [
+        "Throughput",
+        "24000/0.030008≈799.8 kb/s"
+      ],
+      [
+        "Full window",
+        "ceil(30.008/0.008)=3751"
+      ]
+    ],
+    "end": "The three-packet window triples useful throughput, but remains far too small to fill this path."
+  },
+  "026": {
+    "intro": "First solve the utilization target for an integer window; then apply the stricter Selective Repeat sequence-space limit.",
+    "flow": [
+      "Frame: 8192 bits",
+      "Serialize: 5.4613 ms",
+      "Round trip: 100 ms",
+      "Window ≥12 → 5 bits"
+    ],
+    "rows": [
+      [
+        "Transmission",
+        "8192/1,500,000≈5.4613 ms"
+      ],
+      [
+        "Window",
+        "ceil(0.6×105.4613/5.4613)=12"
+      ],
+      [
+        "SR space",
+        "2N=24"
+      ],
+      [
+        "Width",
+        "2⁴=16<24≤32=2⁵"
+      ]
+    ],
+    "end": "Do not round the window down or use the GBN sequence-space inequality."
+  },
+  "027": {
+    "intro": "The satellite delay is long enough that a window must cover the entire first ACK cycle to avoid gaps.",
+    "flow": [
+      "Frame 64 ms",
+      "RTT 300 ms",
+      "First ACK 364 ms",
+      "6 frames occupy 384 ms"
+    ],
+    "rows": [
+      [
+        "Frame time",
+        "8192/128000=64 ms"
+      ],
+      [
+        "Minimum window",
+        "ceil(364/64)=6"
+      ],
+      [
+        "GBN space",
+        "2ᵏ−1≥6"
+      ],
+      [
+        "Bits",
+        "2²−1=3; 2³−1=7"
+      ]
+    ],
+    "end": "Six frames are sufficient; the sequence field needs three bits."
+  },
+  "028": {
+    "intro": "Measure everything in frame-transmission intervals. The first ACK returns after one serialization plus two one-way propagation delays.",
+    "flow": [
+      "Transmit: 1 slot",
+      "Forward: 100 slots",
+      "Return: 100 slots",
+      "Window: 201 slots"
+    ],
+    "rows": [
+      [
+        "Full window",
+        "1+2×100=201"
+      ],
+      [
+        "GBN",
+        "2⁷−1=127<201≤255 → 8 bits"
+      ],
+      [
+        "SR",
+        "2⁸=256<402≤512 → 9 bits"
+      ]
+    ],
+    "end": "Both protocols need the same no-loss window, but SR needs twice the sequence space."
+  },
+  "029": {
+    "intro": "Unlike the simplified model, the reverse ACK occupies measurable transmission time. Include both propagation legs and receiver processing.",
+    "flow": [
+      "Data 4 ms",
+      "Forward 8 ms",
+      "Process 0.4 ms",
+      "ACK 1.6 ms",
+      "Return 8 ms"
+    ],
+    "rows": [
+      [
+        "Data serialize",
+        "8000/2,000,000=4 ms"
+      ],
+      [
+        "ACK serialize",
+        "320/200000=1.6 ms"
+      ],
+      [
+        "Cycle",
+        "4+8+0.4+1.6+8=22 ms"
+      ],
+      [
+        "Utilization",
+        "4/22=18.18%"
+      ],
+      [
+        "Throughput",
+        "8000/0.022≈363.6 kb/s"
+      ]
+    ],
+    "end": "Only the forward data serialization counts as forward-link busy time."
+  },
+  "030": {
+    "intro": "Independent retries form a geometric distribution. One eventual success is guaranteed in expectation; failures consume their longer timeout intervals.",
+    "flow": [
+      "Attempt → success 0.8 (20 ms)",
+      "Failure 0.2 (50 ms) → retry"
+    ],
+    "rows": [
+      [
+        "Attempts",
+        "1/0.8=1.25"
+      ],
+      [
+        "Failures",
+        "1.25−1=0.25"
+      ],
+      [
+        "Expected time",
+        "20+0.25×50=32.5 ms"
+      ],
+      [
+        "Goodput",
+        "8000/0.0325≈246.15 kb/s"
+      ]
+    ],
+    "end": "Use useful payload per confirmed delivery, not the number of transmitted copies."
+  },
+  "031": {
+    "intro": "Confirmation needs both successful data arrival and successful ACK arrival. A lost ACK can force a duplicate transmission.",
+    "flow": [
+      "Data success 0.9",
+      "ACK success 0.8",
+      "Both succeed 0.72",
+      "Failure → timeout and retry"
+    ],
+    "rows": [
+      [
+        "Success probability",
+        "0.9×0.8=0.72"
+      ],
+      [
+        "Expected failures",
+        "0.28/0.72=0.388889"
+      ],
+      [
+        "Expected cycle",
+        "12+0.388889×30=23.6667 ms"
+      ],
+      [
+        "Goodput",
+        "4800/0.0236667≈202.8 kb/s"
+      ]
+    ],
+    "end": "Duplicate suppression prevents retries from increasing useful delivered bytes."
+  },
+  "032": {
+    "intro": "GBN accepts only the next expected packet. A later packet cannot bridge a gap, so the sender must retry the unacknowledged suffix.",
+    "flow": [
+      "0 ✓",
+      "1 ✓",
+      "2 lost",
+      "3 discarded",
+      "Timeout → 2 ✓, 3 ✓"
+    ],
+    "rows": [
+      [
+        "Arrival 0",
+        "ACK0, base 1"
+      ],
+      [
+        "Arrival 1",
+        "ACK1, base 2"
+      ],
+      [
+        "Arrival 3",
+        "Duplicate ACK1, discard"
+      ],
+      [
+        "Timeout",
+        "Retransmit 2,3"
+      ],
+      [
+        "Retry arrivals",
+        "ACK2, ACK3"
+      ],
+      [
+        "Total",
+        "4+2=6 data transmissions"
+      ]
+    ],
+    "end": "No new packets enter the window before timeout, as stipulated."
+  },
+  "033": {
+    "intro": "SR acknowledges packets individually and buffers in-window data after a gap. Only the missing packet needs retry.",
+    "flow": [
+      "0 ✓",
+      "1 ✓",
+      "2 lost",
+      "3,4 buffered",
+      "Retry 2 → deliver 2,3,4"
+    ],
+    "rows": [
+      [
+        "0,1",
+        "Deliver; ACK0,ACK1; base 2"
+      ],
+      [
+        "3",
+        "ACK3; buffer {3}"
+      ],
+      [
+        "4",
+        "ACK4; buffer {3,4}"
+      ],
+      [
+        "Retry 2",
+        "ACK2; deliver 2,3,4; base 5"
+      ],
+      [
+        "Total",
+        "5+1=6"
+      ]
+    ],
+    "end": "The receive base cannot advance past 2 until that packet arrives."
+  },
+  "034": {
+    "intro": "A cumulative GBN ACK covers all earlier packets; losing one intermediate ACK is harmless if a later one arrives in time.",
+    "flow": [
+      "0–5 arrive",
+      "ACK2 lost",
+      "ACK3 covers 0–3",
+      "ACK4 → ACK5 → base 6"
+    ],
+    "rows": [
+      [
+        "ACK0/1",
+        "Base 1 then 2"
+      ],
+      [
+        "ACK2",
+        "Lost, no change"
+      ],
+      [
+        "ACK3",
+        "Base 4, covers missing ACK2"
+      ],
+      [
+        "ACK4/5",
+        "Base 5 then 6"
+      ],
+      [
+        "Retries",
+        "0"
+      ]
+    ],
+    "end": "Do not confuse a lost individual ACK with a lost data packet."
+  },
+  "035": {
+    "intro": "SR maintains a receive window anchored at the first missing packet. Later arrivals are individually acknowledged but held until the gap fills.",
+    "flow": [
+      "Initial [2,3,4,5]",
+      "3 → buffer",
+      "4 → buffer",
+      "5 → buffer",
+      "2 → release all"
+    ],
+    "rows": [
+      [
+        "Arrival 3",
+        "ACK3; delivered —; buffer {3}; base 2"
+      ],
+      [
+        "Arrival 4",
+        "ACK4; delivered —; buffer {3,4}; base 2"
+      ],
+      [
+        "Arrival 5",
+        "ACK5; delivered —; buffer {3,4,5}; base 2"
+      ],
+      [
+        "Arrival 2",
+        "ACK2; deliver 2,3,4,5; buffer ∅; base 6"
+      ]
+    ],
+    "end": "The new window is [6,7,8,9] absent sequence-number wrap."
+  },
+  "036": {
+    "intro": "Each batch ends with its lost packet, so no later packet within that batch is discarded. The next batch waits for completion.",
+    "flow": [
+      "1,2,3 ✓; 4 lost → retry 4",
+      "5,6,7 ✓; 8 lost → retry 8",
+      "9,10,11 ✓; 12 lost → retry 12"
+    ],
+    "rows": [
+      [
+        "Batch 1",
+        "4 originals +1 retry=5"
+      ],
+      [
+        "Batch 2",
+        "4+1=5"
+      ],
+      [
+        "Batch 3",
+        "4+1=5"
+      ],
+      [
+        "GBN total",
+        "15"
+      ],
+      [
+        "SR total",
+        "15"
+      ]
+    ],
+    "end": "The equality depends on the specified batch boundaries and successful retries."
+  },
+  "037": {
+    "intro": "The sender has already sent every original packet before processing ACKs. In GBN, the gap at 5 makes all later arrivals unusable; SR retains them.",
+    "flow": [
+      "1–4 ✓",
+      "5 lost",
+      "6–9 arrive; GBN discards / SR buffers",
+      "10 lost",
+      "GBN retries 5–10; SR retries 5,10"
+    ],
+    "rows": [
+      [
+        "GBN accepted",
+        "1–4, highest ACK4"
+      ],
+      [
+        "GBN retries",
+        "5,6,7,8,9,10 → 6"
+      ],
+      [
+        "GBN total",
+        "10+6=16"
+      ],
+      [
+        "SR retries",
+        "5,10 → 2"
+      ],
+      [
+        "SR total",
+        "10+2=12"
+      ]
+    ],
+    "end": "The large window and no-fast-retransmit assumption make the retransmission suffix explicit."
+  },
+  "038": {
+    "intro": "A four-bit field gives sixteen cyclic labels. GBN must reserve one label; equal SR windows must not overlap old and new sequence ranges.",
+    "flow": [
+      "Sequence labels 0–15",
+      "GBN: 15 usable + 1 spare",
+      "SR: 8 old + 8 new"
+    ],
+    "rows": [
+      [
+        "Space",
+        "2⁴=16"
+      ],
+      [
+        "GBN",
+        "max N=16−1=15"
+      ],
+      [
+        "SR",
+        "max N=16/2=8"
+      ]
+    ],
+    "end": "These are sequence-space bounds, not throughput guarantees."
+  },
+  "039": {
+    "intro": "Reverse the sequence-space limits for the required 20-packet window. Test consecutive powers of two.",
+    "flow": [
+      "GBN needs 21 labels → 32",
+      "SR needs 40 labels → 64"
+    ],
+    "rows": [
+      [
+        "GBN",
+        "2⁴=16<21≤32=2⁵"
+      ],
+      [
+        "SR",
+        "2⁵=32<40≤64=2⁶"
+      ]
+    ],
+    "end": "The minimum widths are five and six bits respectively."
+  },
+  "040": {
+    "intro": "TCP numbers bytes, not segments. A 25-byte segment starting at 100 covers 25 consecutive values.",
+    "flow": [
+      "First 100",
+      "Data bytes 100–124",
+      "Next expected 125"
+    ],
+    "rows": [
+      [
+        "First",
+        "100"
+      ],
+      [
+        "Last",
+        "100+25−1=124"
+      ],
+      [
+        "ACK",
+        "100+25=125"
+      ]
+    ],
+    "end": "ACK is the next expected byte, not the last received byte."
+  },
+  "041": {
+    "intro": "The receiver uses cumulative byte acknowledgements and buffers out-of-order segments above a gap.",
+    "flow": [
+      "100–119 ✓",
+      "120–139 lost",
+      "140–159 buffered",
+      "160–179 buffered",
+      "180–199 buffered",
+      "120–139 retry → ACK200"
+    ],
+    "rows": [
+      [
+        "Seq100",
+        "ACK120"
+      ],
+      [
+        "Seq140",
+        "Duplicate ACK120 (1)"
+      ],
+      [
+        "Seq160",
+        "Duplicate ACK120 (2)"
+      ],
+      [
+        "Seq180",
+        "Duplicate ACK120 (3)"
+      ],
+      [
+        "Seq120 retry",
+        "Gap filled, ACK200"
+      ]
+    ],
+    "end": "Three duplicate ACKs can trigger fast retransmit of Seq120; ACK200 covers all contiguous bytes."
+  },
+  "042": {
+    "intro": "The two directions maintain separate sequence spaces. A data byte consumes one sequence number; a pure ACK consumes none.",
+    "flow": [
+      "A → B: Seq42 ACK79 Len1",
+      "B → A: Seq79 ACK43 Len1",
+      "A → B: Seq43 ACK80 Len0"
+    ],
+    "rows": [
+      [
+        "A character",
+        "A next=42+1=43"
+      ],
+      [
+        "B echo",
+        "B next=79+1=80"
+      ],
+      [
+        "Final ACK",
+        "Seq43, ACK80, length 0"
+      ]
+    ],
+    "end": "The ACK field always refers to the opposite direction's next expected byte."
+  },
+  "043": {
+    "intro": "Data Offset counts 32-bit words, so multiply by four to get header bytes.",
+    "flow": [
+      "Fixed header 20 B",
+      "Options/pad 12 B",
+      "Payload 68 B"
+    ],
+    "rows": [
+      [
+        "Header",
+        "8×4=32 B"
+      ],
+      [
+        "Options and padding",
+        "32−20=12 B"
+      ],
+      [
+        "Data",
+        "100−32=68 B"
+      ]
+    ],
+    "end": "The offset is not itself a byte length."
+  },
+  "044": {
+    "intro": "Subtract the IP and TCP headers from MTU to get effective payload capacity, then fill all but the final segment.",
+    "flow": [
+      "1500 B MTU: 20 IP + 32 TCP + 1448 data",
+      "6 full segments: 8688 B",
+      "Final segment: 1312 B"
+    ],
+    "rows": [
+      [
+        "MSS",
+        "1500−20−32=1448 B"
+      ],
+      [
+        "Segments",
+        "ceil(10000/1448)=7"
+      ],
+      [
+        "Full payload",
+        "6×1448=8688 B"
+      ],
+      [
+        "Remainder",
+        "10000−8688=1312 B"
+      ]
+    ],
+    "end": "Headers do not consume TCP data sequence numbers."
+  },
+  "045": {
+    "intro": "Sequence numbers wrap modulo 2³². Split the 40-byte range at the wrap boundary.",
+    "flow": [
+      "4294967280…4294967295: 16 B",
+      "Wrap → 0…23: 24 B",
+      "ACK24"
+    ],
+    "rows": [
+      [
+        "Modulus",
+        "4294967296"
+      ],
+      [
+        "Before wrap",
+        "4294967296−4294967280=16 B"
+      ],
+      [
+        "After wrap",
+        "40−16=24 B"
+      ],
+      [
+        "Last and ACK",
+        "23; (4294967280+40) mod 2³²=24"
+      ]
+    ],
+    "end": "The ACK is 24 even though the original sequence number was very large."
+  },
+  "046": {
+    "intro": "Under the course convention update the estimated RTT first, then compute deviation using that new estimate.",
+    "flow": [
+      "Old E=100, D=10",
+      "Sample 140",
+      "New E=105",
+      "New D=16.25",
+      "Timeout=170"
+    ],
+    "rows": [
+      [
+        "Estimate",
+        "0.875×100+0.125×140=105 ms"
+      ],
+      [
+        "Deviation",
+        "0.75×10+0.25×|140−105|=16.25 ms"
+      ],
+      [
+        "Timeout",
+        "105+4×16.25=170 ms"
+      ]
+    ],
+    "end": "Using the old estimate in the deviation would give a different answer."
+  },
+  "047": {
+    "intro": "Each sample updates the state inherited from the previous sample. Keep full precision through every round, using the new estimate in the deviation.",
+    "flow": [
+      "E=120, D=6",
+      "112 → 119",
+      "140 → 121.625",
+      "110 → 120.171875",
+      "90 → 116.40039",
+      "90 → 113.10034"
+    ],
+    "rows": [
+      [
+        "112 ms",
+        "E=119; D=6.25; T=144"
+      ],
+      [
+        "140 ms",
+        "E=121.625; D=9.28125; T=158.75"
+      ],
+      [
+        "110 ms",
+        "E=120.171875; D=9.50390625; T=158.1875"
+      ],
+      [
+        "90 ms",
+        "E=116.400390625; D=13.72802734375; T=171.3125"
+      ],
+      [
+        "90 ms",
+        "E=113.100341796875; D=16.07110595703125; T=177.384765625"
+      ]
+    ],
+    "end": "Every row uses E=0.875Eold+0.125S, D=0.75Dold+0.25|S−E|, and T=E+4D; values in ms."
+  },
+  "048": {
+    "intro": "Invert the weighted average to find the sample that moved the estimate upward by 10 ms.",
+    "flow": [
+      "Old estimate 80",
+      "87.5% weight → 70",
+      "12.5% sample → 20",
+      "New estimate 90"
+    ],
+    "rows": [
+      [
+        "Equation",
+        "90=0.875×80+0.125S"
+      ],
+      [
+        "Isolate",
+        "20=0.125S"
+      ],
+      [
+        "Sample",
+        "160 ms"
+      ]
+    ],
+    "end": "The new estimate lies between the old estimate and the higher sample."
+  },
+  "049": {
+    "intro": "The course and RFC-style formulas differ in which estimate is used for deviation. Compute them separately without a minimum timeout clamp.",
+    "flow": [
+      "Old E=100, D=10; sample=140",
+      "RFC deviation uses 100 → 17.5",
+      "Course uses 105 → 16.25"
+    ],
+    "rows": [
+      [
+        "New E",
+        "0.875×100+0.125×140=105 ms"
+      ],
+      [
+        "RFC D",
+        "0.75×10+0.25×40=17.5 ms"
+      ],
+      [
+        "RFC raw RTO",
+        "105+max(1,70)=175 ms"
+      ],
+      [
+        "Course D",
+        "0.75×10+0.25×35=16.25 ms"
+      ],
+      [
+        "Course timeout",
+        "105+65=170 ms"
+      ]
+    ],
+    "end": "The raw timeout comparison omits the minimum RTO clamp as requested."
+  },
+  "050": {
+    "intro": "Received but unread bytes occupy the buffer; the receiver advertises only remaining capacity.",
+    "flow": [
+      "8000 B total",
+      "4500 B received, unread",
+      "3500 B free"
+    ],
+    "rows": [
+      [
+        "Occupied",
+        "12000−7500=4500 B"
+      ],
+      [
+        "Advertised rwnd",
+        "8000−4500=3500 B"
+      ]
+    ],
+    "end": "Flow control protects the receiver's buffer, not the network path."
+  },
+  "051": {
+    "intro": "The sender must obey both congestion control and receiver flow control. Already outstanding bytes consume part of the smaller window.",
+    "flow": [
+      "cwnd=12 MSS",
+      "rwnd=8 MSS → effective 8",
+      "6 outstanding + 2 available"
+    ],
+    "rows": [
+      [
+        "Effective",
+        "min(12,8)=8 MSS"
+      ],
+      [
+        "New allowance",
+        "8−6=2 MSS"
+      ]
+    ],
+    "end": "This is the allowance at this instant; ACKs or window updates can change it."
+  },
+  "052": {
+    "intro": "Compare the receiver window with the bandwidth-delay product. A small window limits the number of bytes in flight even on a fast link.",
+    "flow": [
+      "65,535 B per 40 ms → 13.107 Mb/s",
+      "Full path needs 500,000 B",
+      "Scale 2 too small; scale 3 sufficient"
+    ],
+    "rows": [
+      [
+        "Window bound",
+        "65535×8/0.040=13.107 Mb/s"
+      ],
+      [
+        "BDP",
+        "100,000,000×0.040/8=500000 B"
+      ],
+      [
+        "Shift 2",
+        "65535×4=262140 B"
+      ],
+      [
+        "Shift 3",
+        "65535×8=524280 B"
+      ],
+      [
+        "Exact field",
+        "500000/8=62500"
+      ]
+    ],
+    "end": "The minimum scale shift is three, assuming congestion control is not limiting."
+  },
+  "053": {
+    "intro": "ACK marks the left edge and ACK+rwnd the exclusive right edge. Outstanding data occupies the first part of the advertised interval.",
+    "flow": [
+      "ACK5000 → outstanding 5000–6199",
+      "Free range 6200–7999",
+      "Exclusive edge 8000"
+    ],
+    "rows": [
+      [
+        "Outstanding",
+        "6200−5000=1200 B"
+      ],
+      [
+        "Right edge",
+        "5000+3000=8000"
+      ],
+      [
+        "New data",
+        "8000−6200=1800 B"
+      ]
+    ],
+    "end": "The highest permitted byte is 7999, not 8000."
+  },
+  "054": {
+    "intro": "Window scaling is a negotiated binary shift on the raw 16-bit field.",
+    "flow": [
+      "Raw field 40000",
+      "Shift 5 → multiply by 32",
+      "Effective 1,280,000 B"
+    ],
+    "rows": [
+      [
+        "Multiplier",
+        "2⁵=32"
+      ],
+      [
+        "Effective",
+        "40000×32=1280000 B"
+      ],
+      [
+        "Maximum",
+        "65535×32=2097120 B"
+      ]
+    ],
+    "end": "The SYN window field itself is not scaled."
+  },
+  "055": {
+    "intro": "Reading from the application buffer frees space without changing the physical buffer capacity. The sender can use it after learning the updated advertisement.",
+    "flow": [
+      "Before: 4096 occupied / 0 free",
+      "Application reads 1500 B",
+      "After: 2596 occupied / 1500 free"
+    ],
+    "rows": [
+      [
+        "New occupied",
+        "4096−1500=2596 B"
+      ],
+      [
+        "Free",
+        "4096−2596=1500 B"
+      ],
+      [
+        "Sender allowance",
+        "1500−0=1500 B"
+      ]
+    ],
+    "end": "The sender must receive the window update; congestion window is assumed sufficient."
+  },
+  "056": {
+    "intro": "SYN consumes one sequence number in each direction; the third handshake message is an ACK without data.",
+    "flow": [
+      "Client → server: SYN Seq1000",
+      "Server → client: SYN-ACK Seq5000 ACK1001",
+      "Client → server: ACK Seq1001 ACK5001"
+    ],
+    "rows": [
+      [
+        "SYN",
+        "Seq1000, ACK unset; client next 1001"
+      ],
+      [
+        "SYN-ACK",
+        "Seq5000, ACK1001; server next 5001"
+      ],
+      [
+        "Final ACK",
+        "Seq1001, ACK5001; no consumption"
+      ]
+    ],
+    "end": "First data sequence numbers are 1001 and 5001."
+  },
+  "057": {
+    "intro": "Data and FIN both consume sequence numbers, while a pure ACK consumes none. Track the two directions independently.",
+    "flow": [
+      "A → B: Seq8000 ACK9000, 200 B + FIN",
+      "B → A: Seq9000 ACK8201",
+      "B → A: FIN Seq9000 ACK8201",
+      "A → B: Seq8201 ACK9001"
+    ],
+    "rows": [
+      [
+        "A data+FIN",
+        "8000+200+1=8201"
+      ],
+      [
+        "B pure ACK",
+        "Seq9000 ACK8201"
+      ],
+      [
+        "B FIN",
+        "9000+1=9001"
+      ],
+      [
+        "A final ACK",
+        "Seq8201 ACK9001"
+      ]
+    ],
+    "end": "FIN occupies one sequence position even when it carries no data."
+  },
+  "058": {
+    "intro": "Separate the initial connection setup, application response, and teardown timer. TIME_WAIT is not a component of the first response latency.",
+    "flow": [
+      "0–80 ms: TCP setup",
+      "80–160 ms: request/response RTT",
+      "160–175 ms: response serialization",
+      "After close: TIME_WAIT 60 s"
+    ],
+    "rows": [
+      [
+        "Setup",
+        "1 RTT=80 ms"
+      ],
+      [
+        "First response",
+        "2×80+15=175 ms"
+      ],
+      [
+        "TIME_WAIT",
+        "2×30=60 s"
+      ]
+    ],
+    "end": "The final 60-second timer belongs to connection teardown, not page-load time."
+  }
+}
