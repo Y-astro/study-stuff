@@ -14,3 +14,5 @@ await import('./audit/numericals/patch-unit3.mjs');
 await import('./audit/numericals/patch-unit4.mjs');
 await import('./audit/patch-source-reconciliation.mjs');
 await import('./reader/patch.mjs');
+
+await import('./audit/patch-diagrams.mjs');
