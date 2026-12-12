@@ -7,3 +7,6 @@
 #v-lab .lr-line::before{position:static}
 #v-lab .lr-src{flex:1 1 0;min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
 #v-lab pre:not(.lab-listing){white-space:pre-wrap;overflow-wrap:anywhere}
+/* The explanation pane scrolls; its contents must retain their natural heights. */
+#v-lab .lr-panel > *{flex:0 0 auto;min-width:0;max-width:100%}
+#v-lab .lr-panel .lr-selected{height:auto;max-height:none;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
