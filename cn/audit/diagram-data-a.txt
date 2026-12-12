@@ -42,9 +42,9 @@
 41§UDP checksum input over IPv4§R§Source IPv4 address|Destination IPv4 address;Zero|Protocol = 17|UDP length;Source port|Destination port;UDP length|Checksum initially 0;Application data|Optional zero pad§First two rows form the pseudo-header; next two form the UDP header.
 42§Reliable data transfer interface§G§Sending app|Receiving app;Reliable sender RDT|Reliable receiver RDT;Unreliable channel§0>2,3>1,2>4,4>3,3>2§rdt_send(data), udt_send(packet), rdt_rcv(packet), deliver_data(data); receiver returns ACK/feedback.
 43§RDT sender and receiver states§G§Sender: wait for call from above|Receiver: wait for call from below;rdt_send(data): makepkt, udt_send|rdt_rcv(packet): extract, deliver_data;Return to sender state|Return to receiver state§0>2,1>3,2>4,3>5§Both FSMs return to their original waiting state.
-44§Corrupted acknowledgement ambiguity§S§Sender|Receiver§0>1:A;1:Deliver A;1>0:Corrupted ACK;0>1:A retransmitted;1:Cannot identify duplicate; may deliver twice
+44§Corrupted acknowledgement ambiguity§S§Sender|Receiver§0>1:A;1:Deliver A;1>0:Corrupted ACK;0>1:A retransmitted;1:Cannot identify duplicate, may deliver twice
 45§Alternating-bit sender FSM§G§Wait for data 0|Wait for ACK0;Wait for ACK1|Wait for data 1§0>1,1>3,3>2,2>0§Send packet 0/1 and start timer on data; valid ACK stops timer and advances state. Timeout resends current packet and restarts timer (self-loop).
-46§Stop-and-wait timing§S§Sender A|Receiver B§0>1:First bit at t=0;0>1:Last bit at t=L/R;1:Last bit arrives; send ACK;1>0:ACK arrives;0:Next packet starts at L/R + RTT§Sender active for L/R, then idle while waiting.
+46§Stop-and-wait timing§S§Sender A|Receiver B§0>1:First bit at t=0;0>1:Last bit at t=L/R;1:Last bit arrives, send ACK;1>0:ACK arrives;0:Next packet starts at L/R + RTT§Sender active for L/R, then idle while waiting.
 47§Stop-and-wait versus pipelining§S§Stop-and-wait S|Stop-and-wait R|Pipelined S|Pipelined R§0>1:pkt0;2>3:pkt0;2>3:pkt1;2>3:pkt2;1>0:ACK0;3>2:ACK0;0>1:pkt1;2>3:pkt3;3>2:ACK1§Pipelined sender can have three packets outstanding; events in each pair are ordered independently.
 48§Sender sliding window§R§Index|0|1|2|3|4|5|6|7|8|9;Status|ACK|ACK|Sent|Sent|Free|Free|Out|Out|Out|Out§Base=2; next new packet=4; N=4 covers 2,3,4,5.
 49§Go-Back-N with a lost packet§S§Sender|Receiver§0>1:pkt0: accept, expect 1;0x1:pkt1 lost;0>1:pkt2: discard (gap);0>1:pkt3: discard (gap);1>0:ACK0;1>0:Duplicate ACK0;1>0:Duplicate ACK0;0:Timeout at base=1;0>1:pkt1: accept;0>1:pkt2: accept;0>1:pkt3: accept;1>0:ACK3 cumulative completion
@@ -69,7 +69,7 @@
 68§Reno congestion-control state transitions§G§Slow start;Congestion avoidance;Fast recovery§0>1,1>2,2>1,2>0,1>0,0>2§SS: +MSS per new ACK; ssthresh triggers CA. Three duplicate ACKs enter FR, threshold=W/2; more duplicate ACKs inflate by MSS. New recovery ACK deflates to threshold and enters CA. Timeout returns to SS, cwnd=1 MSS. Tahoe uses fast retransmit then SS.
 69§Reno congestion-window evolution§P§Round§cwnd (MSS)§1,2,4,8,16,20,24,12,13,14,15,16,1,2,4,8,9,10§Illustrative SS then CA; three duplicate ACKs halve cwnd from 24 to 12; timeout resets to 1.
 70§CUBIC window evolution after loss§W§cubic
-71§Explicit congestion notification§S§TCP sender|Router queue|TCP receiver§0>1:ECT packet;1>2:Mark CE;2>0:ACK with ECE;0>2:Reduce cwnd; indicate CWR on appropriate packet
+71§Explicit congestion notification§S§TCP sender|Router queue|TCP receiver§0>1:ECT packet;1>2:Mark CE;2>0:ACK with ECE;0>2:Reduce cwnd, indicate CWR on appropriate packet
 72§AIMD fairness and efficiency§W§aimd
 73§HTTPS over TCP versus HTTP/3§R§HTTPS over TCP|HTTP/3;HTTP/1.1 or HTTP/2|HTTP/3;TLS records|QUIC streams: TLS 1.3, reliability, congestion;TCP byte stream|UDP;IP|IP
 74§Head-of-line blocking comparison§R§HTTP/2 TCP byte range|1–1000|1001–2000|2001–3000;HTTP stream|A|A|B;Arrival|Received|Lost|Received;Application|Deliver A|Wait for A|B blocked by TCP gap;QUIC packet|P1|P2|P3;Stream frame|A|A|B;Arrival|Received|Lost|Received;Application|Deliver A|A has a gap|Deliver B if complete
