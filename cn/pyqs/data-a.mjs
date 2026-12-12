@@ -103,4 +103,4 @@ const commonMay=`
 4.d§6§20§switch§Six nodes A–F star-connected to empty learning switch. Events B→E, E→B, A→B, B→A. Show table before/after, egress links and explanation.§Before {}; B→E learn B, flood A,C,D,E,F. E→B learn E, forward B. A→B learn A, forward B. B→A refresh B, forward A. Final {B,E,A} mapped to respective ports.§star
 `;
 paper('may25-set1','May 2025 · set 1','UE23CS252B','13–20',commonMay);
-paper('may24-set1','Jan–May 2024 · paper A','UE22CS252B','49–56',commonMay.trim().split('\n').map(l=>{const a=l.split('§');a[2]=String(+a[2]+36);if(a[0]==='3.d')a[2]='52';return a.join('§')}).join('\n'));
+paper('may24-set1','Jan–May 2024 · paper A','UE22CS252B','49–56',commonMay.trim().split('\n').map(l=>{const a=l.split('§');a[2]=String(+a[2]+36);if(a[0]==='2.c')a[2]='50';if(a[0]==='3.d')a[2]='52';return a.join('§')}).join('\n'));
