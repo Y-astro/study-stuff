@@ -9,12 +9,17 @@ const assert=(x,m)=>{if(!x)throw Error('CN exam: '+m)};
 const order=['jul25-combined','jul25-legacy','may25-set1','may25-set2','may25-legacy','jul25-standalone','dec25','may24-set1','may24-set2','may24-legacy','dec24'];
 papers.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
 const lessons=JSON.parse(readFileSync('audit/learn.json','utf8')).flatMap((rows,u)=>rows.map(([pages,title,q,a],i)=>({id:'CN'+(u+1)+'L'+String(i+1).padStart(2,'0'),unit:u+1,title,pages,q,a})));
-const bank=papers.flatMap(p=>p.rows.map(q=>{const [u,l,t]=topics[q.topic];return {id:'CN-PYQ-'+p.id+'-'+q.q.replace('.',''),paper:p.id,number:q.q,group:Number(q.q.split('.')[0]),marks:q.marks,unit:u,lesson:'CN'+u+'L'+String(l).padStart(2,'0'),topic:t,warning:q.warning||'',missingFigure:/missing graph/i.test(q.warning||'')}}));
+const bank=papers.flatMap(p=>p.rows.map(q=>{const [u,l,t]=topics[q.topic];return {id:'CN-PYQ-'+p.id+'-'+q.q.replace('.',''),paper:p.id,number:q.q,group:Number(q.q.split('.')[0]),marks:q.marks,unit:u,lesson:'CN'+u+'L'+String(l).padStart(2,'0'),topic:t,warning:q.warning||'',missingFigure:/missing graph/i.test(q.warning||''),codeRequired:['tcpcode','udpcode'].includes(q.topic)}}));
 const groups=Array.from({length:4},(_,i)=>papers.map(p=>bank.filter(q=>q.paper===p.id&&q.group===i+1)).filter(qs=>qs.reduce((s,q)=>s+q.marks,0)===25&&!qs.some(q=>q.missingFigure)).map(qs=>({paper:qs[0].paper,ids:qs.map(q=>q.id)})));
 assert(bank.length===173&&papers.length===11&&lessons.length===70,'source inventories');assert(bank.reduce((s,q)=>s+q.marks,0)===1100,'marks');assert(groups.every(a=>a.length),'mock groups');assert(new Set(bank.map(q=>q.id)).size===173,'unique questions');
 for(const q of bank)assert(html.includes('id="'+q.id+'"')&&lessons.some(l=>l.id===q.lesson),'unresolved '+q.id);
 for(const l of lessons)assert(html.includes('id="'+l.id+'"'),'lesson '+l.id);
-const data={bank,lessons,groups,papers:papers.map(p=>({id:p.id,title:p.title,code:p.code,range:p.range}))};
+// Current ESA groups by current syllabus unit, not the historical paper’s question order.
+const eligible=Array.from({length:4},(_,i)=>bank.filter(q=>q.unit===i+1&&!q.codeRequired&&!q.missingFigure));
+function canMake25(pool){let sums=new Set([0]);for(const q of pool)for(const n of [...sums])if(n+q.marks<=25)sums.add(n+q.marks);return sums.has(25)}
+assert(eligible.every(canMake25),'exact 25-mark current-unit pools');
+assert(bank.filter(q=>q.codeRequired).length===2,'historical code requirements');
+const data={bank,lessons,groups,currentPools:eligible.map(qs=>qs.map(q=>q.id)),papers:papers.map(p=>({id:p.id,title:p.title,code:p.code,range:p.range}))};
 const fragment='<nav class="ce-nav" aria-label="Exam centre tools">'+[['blueprint','Blueprint'],['mock','Mock ESA'],['recall','Active recall'],['history','Attempts & weak topics']].map(([k,t],i)=>'<button type="button" class="ce-btn" data-ce-tab="'+k+'" aria-pressed="'+(i===0)+'">'+E(t)+'</button>').join('')+'</nav><div id="ce-content" class="ce-content"></div>';
 const anchor='<p>Reserved for OS-style exam preparation, timed practice and self-assessment.</p></div></div></section>';
 assert(html.split(anchor).length===2,'placeholder anchor');html=html.replace(anchor,()=>'<p>Prepare, attempt, evaluate and improve. Based on 11 archived ESA papers and the current four-unit CN syllabus.</p></div>'+fragment+'</div></section>');

@@ -19,6 +19,10 @@ for(const l of labs){
 const by=id=>labs.find(l=>l.id===id);
 const assert=(condition,label)=>{if(!condition)throw Error('Playground regression: '+label)};
 const run=(id,overrides={})=>by(id).run({...Object.fromEntries(by(id).fields.map(d=>[d.k,d.v])),...overrides});
+assert(run('arq',{protocol:'Go-Back-N',packets:10,window:10,seqBits:5,lossModel:'Every Nth transmission',lossEvery:5}).metrics[0][1]===18,'ESA GBN every fifth attempt');
+assert(run('arq',{protocol:'Selective Repeat',packets:10,window:10,seqBits:5,lossModel:'Every Nth transmission',lossEvery:5}).metrics[0][1]===12,'ESA SR every fifth attempt');
+assert(run('arq',{protocol:'Go-Back-N',packets:10,window:10,seqBits:5,lossModel:'First attempts only',loss:'4 9'}).metrics[0][1]===16,'GBN original-only variant');
+assert(Math.abs(parseFloat(run('queue',{rate:1.8,bits:7300,arrival:76}).metrics[1][1])-1.8069)<.002,'ESA queue estimate');
 assert(run('path',{rates:'10 10 10',distances:'0 0 0',bits:10000,packets:3}).metrics[1][1]==='5 ms','equal-link pipeline');
 assert(run('link').metrics[2][1]==='100,000 bits','link BDP');
 assert(run('crc',{data:'1101',generator:'101',flips:''}).metrics[0][1]==='10','CRC correction');
@@ -75,4 +79,4 @@ const js='(function(){\n'+sourceA+'\n'+sourceBC+'\n'+readFileSync('playground/ui
 new Script(js);
 one('</body>','<script id="cn-playground-script">'+js+'</script></body>');
 writeFileSync(path,html);
-console.log('CN Playground: '+labs.length+' working labs; '+presetCount+' defaults/presets executed; 18 numerical assertions passed; '+linked+' linked numerical cards; client JS syntax verified.');
+console.log('CN Playground: '+labs.length+' working labs; '+presetCount+' defaults/presets executed; 22 numerical assertions passed; '+linked+' linked numerical cards; client JS syntax verified.');

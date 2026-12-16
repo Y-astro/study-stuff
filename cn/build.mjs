@@ -18,6 +18,7 @@ await import('./reader/patch.mjs');
 await import('./audit/patch-diagrams.mjs');
 
 await import('./audit/patch-formulas.mjs');
+await import('./audit/patch-esa-alignment.mjs');
 
 await import('./playground/patch.mjs');
 
